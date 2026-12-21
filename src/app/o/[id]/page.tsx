@@ -34,7 +34,8 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             <div><dt className="kicker">Deadline</dt><dd className="mt-1">{fmtDateTime(o.deadline)}</dd></div>
           </dl>
         </div>
-        <aside className="panel self-start md:sticky md:top-[92px]">
+        {/* on phones an open opportunity uses the sticky apply bar below instead of this panel */}
+        <aside className={'panel self-start md:sticky md:top-[92px] ' + (!closed && ok ? 'max-md:hidden' : '')}>
           {closed ? (
             <><h3 className="text-lg font-bold">Closed</h3><p className="text-muted">This one is no longer open. <Link href="/" className="text-crimson">Browse open opportunities</Link>.</p></>
           ) : (
@@ -47,6 +48,14 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           )}
         </aside>
       </div>
+      {!closed && ok && (
+        <div className="apply-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 pt-3 shadow-[0_-12px_32px_-16px_rgba(11,19,43,.28)] backdrop-blur md:hidden">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1"><span className="kicker block !text-[10px]">Closes in</span><Countdown deadline={o.deadline} compact /></div>
+            <a className="btn shrink-0 px-6" href={o.external_url!} target="_blank" rel="noreferrer">Apply now &rarr;</a>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

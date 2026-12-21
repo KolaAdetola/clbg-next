@@ -33,13 +33,14 @@ export default function ImportClient() {
   })
   return (
     <div className="max-w-[900px]">
-      <h1 className="mb-1.5 text-[28px] font-extrabold tracking-tight">Import opportunities</h1>
+      <h1 className="mb-1.5 text-[24px] font-extrabold tracking-tight md:text-[28px]">Import opportunities</h1>
       <p className="mt-0 text-muted">Upload an Excel (.xlsx), CSV or Markdown (.md) file. Imported items are saved as drafts so you can review before publishing.</p>
       <div className="panel">
-        <input type="file" accept=".xlsx,.csv,.md,.txt" onChange={onFile} />
-        <details className="mt-3.5"><summary className="cursor-pointer font-semibold">File format help</summary>
+        <label htmlFor="import-file" className="sr-only">File to import</label>
+        <input id="import-file" type="file" accept=".xlsx,.csv,.md,.txt" onChange={onFile} className="min-h-[44px] cursor-pointer file:mr-3 file:min-h-[36px] file:cursor-pointer file:rounded-lg file:border-0 file:bg-navy file:px-4 file:text-sm file:font-semibold file:text-white" />
+        <details className="mt-3.5"><summary className="flex min-h-[44px] cursor-pointer items-center font-semibold">File format help</summary>
           <p className="mt-2 text-xs text-muted"><b>Sheet or CSV:</b> first row is headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year.</p>
-          <pre className="whitespace-pre-wrap rounded-[10px] border border-line bg-off p-3.5 text-[13px]">{`## Nile Founders Pitch Challenge
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] border border-line bg-off p-3.5 text-[13px]">{`## Nile Founders Pitch Challenge
 Type: Competition
 Organiser: CLBG
 Offer: N500,000 seed grant
@@ -58,12 +59,12 @@ Description: Pitch your startup live to a panel of founders.`}</pre>
           <div className="tablewrap"><table>
             <thead><tr><th>Title</th><th>Type</th><th>Deadline</th><th>Apply link</th><th></th></tr></thead>
             <tbody>{items.map((o, i) => (
-              <tr key={i}><td className="font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.offer}</div></td><td>{o.type}</td>
-                <td>{o.deadline ? fmtDate(o.deadline) : <span className="text-[#991B1B]">missing</span>}</td>
-                <td>{o.external_url ? 'Link added' : <span className="text-[#991B1B]">no link</span>}</td>
-                <td><button className="btn btn-sm btn-danger" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove</button></td></tr>
+              <tr key={i}><td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.offer}</div></td><td className="max-lg:text-sm max-lg:text-muted">{o.type}</td>
+                <td data-label="Deadline">{o.deadline ? fmtDate(o.deadline) : <span className="text-[#991B1B]">missing</span>}</td>
+                <td className="max-lg:text-sm">{o.external_url ? 'Link added' : <span className="text-[#991B1B]">no link</span>}</td>
+                <td className="cell-actions lg:text-right"><button className="btn btn-sm btn-danger max-lg:w-full" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove</button></td></tr>
             ))}</tbody></table></div>
-          <div className="mt-4"><button className="btn" disabled={pending || items.length === bad} onClick={save}>{pending ? 'Saving...' : `Save ${items.length - bad} as drafts`}</button></div>
+          <div className="mt-4"><button className="btn w-full sm:w-auto" disabled={pending || items.length === bad} onClick={save}>{pending ? 'Saving...' : `Save ${items.length - bad} as drafts`}</button></div>
         </>
       )}
     </div>

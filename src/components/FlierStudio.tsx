@@ -29,28 +29,31 @@ export default function FlierStudio({ o, initialMode }: { o: Opportunity; initia
   return (
     <>
       <p><Link href="/admin" className="text-crimson">&larr; Deadlines</Link></p>
-      <h1 className="mb-1.5 text-[28px] font-extrabold tracking-tight">Flier and message: {o.title}</h1>
+      <h1 className="mb-1.5 text-[22px] font-extrabold leading-tight tracking-tight md:text-[28px]">Flier and message: {o.title}</h1>
       <p className="mt-0 text-xs text-muted">Deadline in {left > 0 ? `${left} day${left === 1 ? '' : 's'}` : 'the past'}.</p>
       {o.status !== 'published' && <div className="notice notice-info">This opportunity is a {o.status}. Set it to Open if you want it on the board.</div>}
-      <div className="my-3 flex flex-wrap gap-2">
-        <button className={'chip ' + (mode === 'new' ? 'chip-on' : '')} onClick={() => setMode('new')}>New opportunity</button>
-        <button className={'chip ' + (mode === 'reminder' ? 'chip-on' : '')} onClick={() => setMode('reminder')}>Deadline reminder</button>
+      <div className="no-scrollbar fade-x -mx-4 my-3 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+        <button aria-pressed={mode === 'new'} className={'chip ' + (mode === 'new' ? 'chip-on' : '')} onClick={() => setMode('new')}>New opportunity</button>
+        <button aria-pressed={mode === 'reminder'} className={'chip ' + (mode === 'reminder' ? 'chip-on' : '')} onClick={() => setMode('reminder')}>Deadline reminder</button>
       </div>
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,440px)_1fr]">
-        <div>
-          <div className="mb-2.5 flex flex-wrap gap-2">
-            {Object.keys(FLIER_SIZES).map((k) => <button key={k} className={'chip ' + (size === k ? 'chip-on' : '')} onClick={() => setSize(k)}>{k === 'status' ? 'Status (9:16)' : k}</button>)}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-7">
+        <div className="min-w-0">
+          <div className="no-scrollbar fade-x -mx-4 mb-2.5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+            {Object.keys(FLIER_SIZES).map((k) => <button key={k} aria-pressed={size === k} className={'chip capitalize ' + (size === k ? 'chip-on' : '')} onClick={() => setSize(k)}>{k === 'status' ? 'Status (9:16)' : k}</button>)}
           </div>
-          <canvas ref={ref} className="block w-full max-w-[440px] rounded-[14px] border border-line bg-white shadow-lift" />
+          <canvas ref={ref} className="block w-full rounded-[14px] border border-line bg-white shadow-lift md:max-w-[440px]" />
         </div>
-        <div>
-          <label>Message (editable)</label>
-          <textarea className="!min-h-[320px] text-[13px] leading-relaxed" value={caption} onChange={(e) => setCaption(e.target.value)} />
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button className="btn" onClick={share}>Share flier + message</button>
-            <button className="btn btn-ghost" onClick={png}>Download flier</button>
-            <button className="btn btn-ghost" onClick={copy}>Copy message</button>
-            <a className="btn btn-ghost" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(caption)}`}>Message only in WhatsApp</a>
+        <div className="min-w-0">
+          <label htmlFor="flier-message">Message (editable)</label>
+          <textarea id="flier-message" className="!min-h-[260px] text-[13px] leading-relaxed md:!min-h-[320px]" value={caption} onChange={(e) => setCaption(e.target.value)} />
+          <div className="mt-3 md:flex md:flex-wrap md:gap-2">
+            {/* phones: fixed action bar above the admin tab bar; desktop: display:contents puts the buttons back in this row */}
+            <div className="flier-bar fixed inset-x-0 z-30 grid grid-cols-2 gap-2 border-t border-line bg-white/95 p-3 shadow-[0_-12px_32px_-16px_rgba(11,19,43,.28)] backdrop-blur md:contents">
+              <button className="btn col-span-2" onClick={share}>Share flier + message</button>
+              <button className="btn btn-ghost" onClick={png}>Download flier</button>
+              <button className="btn btn-ghost" onClick={copy}>Copy message</button>
+            </div>
+            <a className="btn btn-ghost w-full md:w-auto" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(caption)}`}>Message only in WhatsApp</a>
           </div>
           {msg && <div className="notice notice-ok">{msg}</div>}
           <p className="text-xs text-muted">On a phone, "Share flier + message" opens the share sheet with the flier and message together: choose WhatsApp, then the group. On a computer it downloads the flier and copies the message.</p>

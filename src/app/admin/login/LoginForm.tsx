@@ -20,8 +20,8 @@ export default function LoginForm({ demo }: { demo: boolean }) {
     <form onSubmit={submit}>
       {demo ? <div className="notice notice-info">Demo mode: no password needed. Press the button to explore the admin area.</div> : (
         <>
-          <div className="mb-4"><label>Email</label><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></div>
-          <div className="mb-4"><label>Password</label><input type="password" required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></div>
+          <div className="mb-4"><label htmlFor="login-email">Email</label><input id="login-email" type="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" /></div>
+          <div className="mb-5"><label htmlFor="login-pw">Password</label><input id="login-pw" type="password" required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" enterKeyHint="go" /></div>
         </>
       )}
       {err && <div className="notice notice-err">{err}</div>}

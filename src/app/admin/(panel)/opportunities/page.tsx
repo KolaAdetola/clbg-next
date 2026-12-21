@@ -18,10 +18,10 @@ export default async function Opps() {
           <tbody>
             {list.map((o) => (
               <tr key={o.id}>
-                <td className="font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.type}</div></td>
-                <td><div className="flex flex-wrap gap-1.5"><span className="pill">{o.status}</span>{o.status === 'published' && <DeadlinePill o={o} />}</div></td>
-                <td>{fmtDate(o.deadline)}</td>
-                <td><RowActions id={o.id} status={o.status} title={o.title} /></td>
+                <td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.type}</div></td>
+                <td className="max-lg:order-2"><div className="flex flex-wrap gap-1.5"><span className="pill">{o.status}</span>{o.status === 'published' && <DeadlinePill o={o} />}</div></td>
+                <td data-label="Deadline" className="max-lg:order-1">{fmtDate(o.deadline)}</td>
+                <td className="cell-actions max-lg:order-3"><RowActions id={o.id} status={o.status} title={o.title} /></td>
               </tr>
             ))}
             {!list.length && <tr><td colSpan={4} className="py-16 text-center text-muted">No opportunities yet. Create one or import a file.</td></tr>}

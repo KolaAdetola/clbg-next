@@ -14,7 +14,7 @@ export default async function Home() {
   return (
     <>
       <section className="hero-bg hero-grid relative isolate overflow-hidden pb-14 pt-12 text-white md:pb-20 md:pt-[72px]">
-        <div className="wrap grid items-center gap-8 md:grid-cols-[1.5fr_1fr] md:gap-12">
+        <div className="wrap grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] md:gap-12">
           <div>
             <div className="eyebrow before:h-px before:w-8 before:bg-gold before:content-['']">CLBG Opportunities</div>
             <h1 className="mt-[18px] max-w-[15ch] text-[clamp(34px,5.4vw,58px)] font-extrabold leading-[1.03] tracking-[-.035em]">Where student builders find their next break.</h1>
