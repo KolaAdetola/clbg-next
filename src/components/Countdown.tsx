@@ -14,7 +14,7 @@ export default function Countdown({ deadline, dark = false, compact = false }: {
   return (
     <div className="grid grid-cols-4 gap-2" role="timer" aria-label="Time left">
       {parts.map(([l, v]) => (
-        <div key={l} className={'rounded-xl border px-1 py-3 text-center ' + (dark ? 'border-white/[.12] bg-navy-deep/55' : 'border-line bg-off')}>
+        <div key={l} className={'rounded-xl border px-1 py-3 text-center ' + (dark ? 'border-white/10 bg-navy-deep/45' : 'border-line bg-off')}>
           <b className={'block font-head text-[26px] font-extrabold tabular-nums tracking-tight ' + (dark ? 'text-white' : '')}>{now === null ? '--' : String(v).padStart(2, '0')}</b>
           <span className={'text-[10px] font-semibold uppercase tracking-[.12em] ' + (dark ? 'text-[#8e99b5]' : 'text-muted')}>{l}</span>
         </div>

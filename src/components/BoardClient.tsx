@@ -1,6 +1,7 @@
 'use client'
 import { useMemo, useState } from 'react'
 import OppCard from './OppCard'
+import EmptyState from './EmptyState'
 import { TYPES, STAGES, isClosed } from '@/lib/util'
 import type { Opportunity } from '@/lib/types'
 
@@ -21,6 +22,8 @@ export default function BoardClient({ list }: { list: Opportunity[] }) {
     .sort((a, b) => Number(isClosed(a)) - Number(isClosed(b)) || +new Date(a.deadline) - +new Date(b.deadline)), [list, type, showClosed, q, sector, stage])
   const types = ['All', ...TYPES.filter((t) => list.some((o) => o.type === t))]
   const active = Number(showClosed) + Number(sector !== 'All') + Number(stage !== 'All')
+  const filtered = active > 0 || type !== 'All' || q !== ''
+  const clear = () => { setType('All'); setShowClosed(false); setSector('All'); setStage('All'); setQ('') }
   const pillSelect = 'min-h-[44px] !w-full !rounded-full !px-4 !py-2 md:!w-auto mouse:min-h-[36px] md:!px-3.5 md:!py-[7px] md:!text-[13.5px]'
   // Phones: search on its own row, type chips in one scrolling row, sector/stage/closed behind "Filters".
   // Desktop: one wrapping row as before.
@@ -46,7 +49,9 @@ export default function BoardClient({ list }: { list: Opportunity[] }) {
           <select aria-label="Stage" className={pillSelect} value={stage} onChange={(e) => setStage(e.target.value)}><option value="All">All stages</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
         </div>
       </div>
-      {!shown.length && <div className="py-16 text-center text-muted">No opportunities match right now. Check back soon.</div>}
+      {!shown.length && (filtered
+        ? <EmptyState title="Nothing matches these filters" actions={<button className="btn btn-ghost" onClick={clear}>Clear filters</button>}>Try another type or stage, or clear the filters to see everything that is open.</EmptyState>
+        : <EmptyState icon="calendar" title="No open opportunities right now">New competitions, grants and programmes are posted here first. Check back soon.</EmptyState>)}
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))] md:gap-[22px]">{shown.map((o, i) => <OppCard key={o.id} o={o} i={i} />)}</div>
     </main>
   )

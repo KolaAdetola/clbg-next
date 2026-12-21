@@ -15,7 +15,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const ok = /^https?:\/\//.test(o.external_url || '')
   return (
     <main>
-      <section className="relative overflow-hidden bg-navy pb-14 pt-9 text-white" style={{ backgroundImage: 'radial-gradient(700px 300px at 90% -20%, rgba(139,30,63,.5), transparent 65%)' }}>
+      <section className="hero-bg hero-grid relative isolate overflow-hidden pb-14 pt-9 text-white">
         <div className="wrap">
           <Link href="/" className="text-sm font-medium text-[#aeb7cd]">&larr; All opportunities</Link>
           <div className="mb-3 mt-[18px] flex flex-wrap items-center gap-2.5"><span className="tag !text-gold">{o.type}</span><DeadlinePill o={o} /></div>

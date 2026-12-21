@@ -5,8 +5,11 @@
 @layer base {
   :root { --tabbar: 64px; --safe-b: env(safe-area-inset-bottom, 0px); }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-off font-sans text-navy antialiased; text-rendering: optimizeLegibility; overflow-wrap: break-word; }
-  h1, h2, h3 { @apply font-head tracking-tight; }
+  body { @apply bg-off font-sans text-navy antialiased; text-rendering: optimizeLegibility; overflow-wrap: break-word; line-height: 1.6; }
+  h1, h2, h3 { @apply font-head; text-wrap: balance; }
+  h1 { letter-spacing: -0.03em; line-height: 1.08; }
+  h2, h3 { letter-spacing: -0.018em; line-height: 1.2; }
+  p { text-wrap: pretty; }
   ::selection { background: #8B1E3F; color: #fff; }
   :focus-visible { outline: 2px solid #C6A15B; outline-offset: 2px; }
   input, select, textarea { @apply w-full rounded-[10px] border border-line bg-white px-3 py-2.5 text-[14.5px] text-navy transition; }
@@ -20,7 +23,7 @@
 @layer components {
   .wrap { @apply mx-auto max-w-[1160px]; padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
   @media (min-width: 640px) { .wrap { padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); } }
-  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] text-center border border-transparent bg-crimson px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-px hover:bg-crimson-dark disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0; box-shadow: 0 6px 16px -8px rgba(139,30,63,.7); }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] text-center border border-transparent bg-crimson px-5 py-2.5 text-sm font-semibold text-white transition duration-150 ease-out hover:-translate-y-px hover:bg-crimson-dark active:translate-y-0 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0 disabled:scale-100; box-shadow: 0 6px 16px -8px rgba(139,30,63,.7); }
   .btn-ghost { @apply border-line bg-white text-navy shadow-soft hover:bg-off; box-shadow: 0 1px 2px rgba(11,19,43,.05); }
   .btn-navy { @apply bg-navy shadow-none hover:bg-navy-2; box-shadow: none; }
   .btn-danger { @apply border-[#F3C5C5] bg-white text-[#991B1B] hover:bg-[#FEF2F2]; box-shadow: none; }
@@ -28,7 +31,7 @@
   .btn-sm { @apply px-4 text-sm; }
   @media (min-width: 768px) and (pointer: fine) { .btn-sm { @apply min-h-0 rounded-lg px-3.5 py-1.5 text-[13px]; } }
   .btn-lg { @apply w-full rounded-xl px-5 py-3.5 text-[15px]; }
-  .chip { @apply inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border border-line bg-white px-4 text-[14px] font-medium text-navy shadow-soft transition hover:border-[#c5cbd8]; }
+  .chip { @apply inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border border-line bg-white px-4 text-[14px] font-medium text-navy shadow-soft transition duration-150 hover:border-[#c5cbd8] active:scale-[.97]; }
   @media (min-width: 768px) and (pointer: fine) { .chip { @apply min-h-[36px] px-3.5 text-[13.5px]; } }
   .chip-on { @apply border-navy bg-navy text-white hover:border-navy; }
   .pill { @apply whitespace-nowrap rounded-full border border-line bg-off px-[11px] py-1 text-xs font-semibold text-muted; }
@@ -83,11 +86,24 @@
     .sheet { position: fixed; inset: 0; z-index: 50; overflow-y: auto; overscroll-behavior: contain; border-radius: 0 !important; border: 0 !important; padding-top: calc(20px + env(safe-area-inset-top)); }
     .sheet-foot { position: sticky; bottom: 0; margin: 24px -20px 0; padding: 12px 20px calc(16px + var(--safe-b)); background: #0F1830; border-top: 1px solid #1F2A4D; }
   }
-  .hero-bg { background: radial-gradient(900px 420px at 88% -10%, rgba(139,30,63,.55), transparent 62%), radial-gradient(700px 380px at 0% 110%, rgba(198,161,91,.10), transparent 60%), #0B132B; }
-  .hero-grid::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(180deg, #000, transparent 85%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); }
+  .tnum { font-variant-numeric: tabular-nums; }
+  /* hero: a quiet gradient mesh plus a fine grid that fades out */
+  .hero-bg { background:
+      radial-gradient(60% 70% at 92% -8%, rgba(139,30,63,.55), transparent 62%),
+      radial-gradient(45% 55% at 62% 18%, rgba(104,27,45,.28), transparent 70%),
+      radial-gradient(50% 60% at -6% 108%, rgba(198,161,91,.11), transparent 62%),
+      radial-gradient(70% 80% at 30% 40%, #101A38, transparent 75%),
+      #0B132B; }
+  .hero-grid::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(120% 90% at 70% 0%, #000 30%, transparent 78%); -webkit-mask-image: radial-gradient(120% 90% at 70% 0%, #000 30%, transparent 78%); }
+  /* frosted panel on dark backgrounds */
+  .glass { @apply border border-white/[.14] bg-white/[.06] backdrop-blur-xl; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 30px 60px -30px rgba(0,0,0,.65); }
+  /* skeleton placeholders for loading.tsx (the shimmer stops under prefers-reduced-motion) */
+  .skel { @apply rounded-lg; background: linear-gradient(90deg, #ECEEF3 0%, #F5F6F9 45%, #ECEEF3 90%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+  .skel-dark { @apply rounded-lg; background: linear-gradient(90deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.11) 45%, rgba(255,255,255,.06) 90%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
   /* dark form (modal look) */
   .dark-form label { @apply text-white; }
-  .dark-form input, .dark-form select, .dark-form textarea { @apply border-[#26325A] bg-navy text-white placeholder:text-[#5D6A8F]; }
+  .dark-form input, .dark-form select, .dark-form textarea { @apply border-[#26325A] bg-navy text-white placeholder:text-[#7380A6]; }
   .dark-form input[type=date] { color-scheme: dark; }
   .dark-form .chip { @apply border-[#26325A] bg-navy text-[#C9D0E3] shadow-none; }
   .dark-form .chip-on { border-color: #8B1E3F; background: rgba(139,30,63,.28); color: #fff; }
