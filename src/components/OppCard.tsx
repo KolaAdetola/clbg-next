@@ -1,0 +1,29 @@
+import Link from 'next/link'
+import DeadlinePill from './DeadlinePill'
+import { fmtDate, isClosed } from '@/lib/util'
+import type { Opportunity } from '@/lib/types'
+
+export default function OppCard({ o, i = 0 }: { o: Opportunity; i?: number }) {
+  const closed = isClosed(o)
+  return (
+    <Link href={`/o/${o.id}`} style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
+      className={'group relative flex animate-rise flex-col gap-4 overflow-hidden rounded-2xl border border-line bg-white p-6 text-inherit shadow-soft transition duration-300 hover:-translate-y-1 hover:border-[#d6dae5] hover:shadow-lift ' + (closed ? 'opacity-70' : '')}>
+      <span className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-crimson to-gold transition-transform duration-300 group-hover:scale-x-100" />
+      <div className="flex items-center justify-between gap-2"><span className="tag">{o.type}</span><DeadlinePill o={o} /></div>
+      <div>
+        <h3 className="text-xl font-bold leading-tight">{o.title}</h3>
+        {o.organiser && <div className="mt-1 text-[13.5px] text-muted">by {o.organiser}</div>}
+      </div>
+      {o.offer && (
+        <div className="rounded-[10px] border border-[#EBDDB8] px-3.5 py-2.5 text-[15px] font-semibold text-[#4a3a14]" style={{ background: 'linear-gradient(180deg,#FCF8EE,#F8F1DE)' }}>
+          <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-[.14em] text-[#9c7a2e]">Worth</span>{o.offer}
+        </div>
+      )}
+      {!!o.sectors?.length && <div className="flex flex-wrap gap-1.5">{o.sectors.slice(0, 4).map((s) => <span key={s} className="pill">{s}</span>)}</div>}
+      <div className="mt-auto flex items-center justify-between border-t border-line pt-4">
+        <div><span className="block text-[10px] font-semibold uppercase tracking-[.14em] text-muted">Deadline</span><b className="text-sm">{fmtDate(o.deadline, { month: 'short' })}</b></div>
+        <span className="text-sm font-semibold text-crimson">{closed ? 'View' : 'Details'} <i className="inline-block not-italic transition-transform group-hover:translate-x-1">&rarr;</i></span>
+      </div>
+    </Link>
+  )
+}
