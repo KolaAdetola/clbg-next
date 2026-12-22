@@ -29,7 +29,13 @@
   .btn-danger { @apply border-[#F3C5C5] bg-white text-[#991B1B] hover:bg-[#FEF2F2]; box-shadow: none; }
   /* compact buttons and chips only where there is a mouse; touch screens keep 44px targets */
   .btn-sm { @apply px-4 text-sm; }
-  @media (min-width: 768px) and (pointer: fine) { .btn-sm { @apply min-h-0 rounded-lg px-3.5 py-1.5 text-[13px]; } }
+  @media (min-width: 768px) and (pointer: fine) { .btn-sm { @apply min-h-0 h-[34px] rounded-lg px-3.5 py-0 text-[13px]; } }
+  /* .btn-icon: labelled button on phones/tablets, square icon-only button in desktop tables (label stays for screen readers) */
+  @media (min-width: 1280px) {
+    .btn-icon { @apply w-11 shrink-0 px-0; }
+    .btn-icon .btn-label { @apply sr-only; }
+  }
+  @media (min-width: 1280px) and (pointer: fine) { .btn-icon { @apply h-[34px] w-[34px]; } }
   .btn-lg { @apply w-full rounded-xl px-5 py-3.5 text-[15px]; }
   .chip { @apply inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border border-line bg-white px-4 text-[14px] font-medium text-navy shadow-soft transition duration-150 hover:border-[#c5cbd8] active:scale-[.97]; }
   @media (min-width: 768px) and (pointer: fine) { .chip { @apply min-h-[36px] px-3.5 text-[13.5px]; } }
@@ -56,9 +62,9 @@
   .tablewrap td { @apply border-b border-line px-[18px] py-[15px] align-middle; }
   .tablewrap tr:last-child td { @apply border-b-0; }
   .tablewrap tbody tr:hover { background: #FAFBFD; }
-  /* Under lg (the admin sidebar leaves too little room for tables on tablets) every .tablewrap table becomes a stack of cards: .cell-main and .cell-actions take a full row,
+  /* Under xl (next to the 240px admin sidebar, tables need at least 1280px) every .tablewrap table becomes a stack of cards: .cell-main and .cell-actions take a full row,
      other cells sit inline; a cell's data-label is shown before it. */
-  @media (max-width: 1023.98px) {
+  @media (max-width: 1279.98px) {
     .tablewrap { @apply overflow-visible rounded-none border-0 bg-transparent shadow-none; }
     .tablewrap table, .tablewrap tbody { display: block; }
     .tablewrap thead { display: none; }

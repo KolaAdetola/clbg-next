@@ -17,9 +17,9 @@ function Group({ title, hint, items, reminder = false }: { title: string; hint?:
         {items.map((o) => (
           <tr key={o.id}>
             <td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.type}{o.organiser ? ` | ${o.organiser}` : ''}</div></td>
-            <td data-label="Deadline">{fmtDate(o.deadline, { weekday: 'short' })}</td>
+            <td data-label="Deadline" className="xl:whitespace-nowrap">{fmtDate(o.deadline, { weekday: 'short' })}</td>
             <td><DeadlinePill o={o} /></td>
-            <td className="cell-actions"><div className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:justify-end [&>*:only-child]:col-span-2">
+            <td className="cell-actions xl:w-px"><div className="grid grid-cols-2 gap-2 xl:flex xl:flex-nowrap xl:justify-end [&>*:only-child]:col-span-2">
               {reminder && <Link className="btn btn-sm" href={`/admin/flier/${o.id}?mode=reminder`}>Reminder flier</Link>}
               <Link className="btn btn-sm btn-navy" href={`/admin/flier/${o.id}`}>Flier</Link>
             </div></td>

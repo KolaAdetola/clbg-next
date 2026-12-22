@@ -59,10 +59,10 @@ Description: Pitch your startup live to a panel of founders.`}</pre>
           <div className="tablewrap"><table>
             <thead><tr><th>Title</th><th>Type</th><th>Deadline</th><th>Apply link</th><th></th></tr></thead>
             <tbody>{items.map((o, i) => (
-              <tr key={i}><td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.offer}</div></td><td className="max-lg:text-sm max-lg:text-muted">{o.type}</td>
+              <tr key={i}><td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.offer}</div></td><td className="max-xl:text-sm max-xl:text-muted">{o.type}</td>
                 <td data-label="Deadline">{o.deadline ? fmtDate(o.deadline) : <span className="text-[#991B1B]">missing</span>}</td>
-                <td className="max-lg:text-sm">{o.external_url ? 'Link added' : <span className="text-[#991B1B]">no link</span>}</td>
-                <td className="cell-actions lg:text-right"><button className="btn btn-sm btn-danger max-lg:w-full" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove</button></td></tr>
+                <td className="max-xl:text-sm">{o.external_url ? 'Link added' : <span className="text-[#991B1B]">no link</span>}</td>
+                <td className="cell-actions xl:text-right"><button className="btn btn-sm btn-danger max-xl:w-full" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove</button></td></tr>
             ))}</tbody></table></div>
           <div className="mt-4"><button className="btn w-full sm:w-auto" disabled={pending || items.length === bad} onClick={save}>{pending ? 'Saving...' : `Save ${items.length - bad} as drafts`}</button></div>
         </>
