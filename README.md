@@ -34,7 +34,7 @@ With no `DATABASE_URL`, sample data is kept in `.data/demo.json` and the admin n
 ## Pages
 - `/` public board with deadline countdowns, type/sector/stage filters and search
 - `/o/[id]` details page with live countdown and an Apply button (your link)
-- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes)
+- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code for the apply link)
 
 ## Sharing to WhatsApp
 WhatsApp links cannot attach images. On a phone, **Share flier + message** opens the share sheet with both, so choose WhatsApp and then the group. On a computer it downloads the flier and copies the message to paste as the caption.

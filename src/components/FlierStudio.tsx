@@ -1,19 +1,22 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { drawFlier, FLIER_SIZES } from '@/lib/flier'
+import { drawFlier, FLIER_SIZES, FLIER_THEMES } from '@/lib/flier'
 import { whatsappCaption, daysLeft } from '@/lib/util'
 import type { Opportunity } from '@/lib/types'
+
+const SWATCH: Record<string, string> = { navy: 'bg-navy', crimson: 'bg-crimson', light: 'bg-off', gold: 'bg-gold' }
 
 export default function FlierStudio({ o, initialMode }: { o: Opportunity; initialMode: 'new' | 'reminder' }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState('portrait')
+  const [theme, setTheme] = useState<(typeof FLIER_THEMES)[number]['key']>('navy')
   const [mode, setMode] = useState<'new' | 'reminder'>(initialMode)
   const [caption, setCaption] = useState('')
   const [msg, setMsg] = useState('')
   useEffect(() => { setCaption(whatsappCaption(o, mode)) }, [o, mode])
-  useEffect(() => { if (ref.current) drawFlier(ref.current, o, size, mode) }, [o, size, mode])
-  const name = `${o.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${mode}-${size}.png`
+  useEffect(() => { if (ref.current) drawFlier(ref.current, o, size, mode, theme) }, [o, size, mode, theme])
+  const name = `${o.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${mode}-${theme}-${size}.png`
   const blob = () => new Promise<Blob>((res) => ref.current!.toBlob((b) => res(b!), 'image/png'))
   const png = async () => { const b = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click() }
   const copy = async () => { try { await navigator.clipboard.writeText(caption); setMsg('Message copied. Paste it under the flier in WhatsApp.') } catch { setMsg('Select the message text and copy it manually.') } }
@@ -38,7 +41,10 @@ export default function FlierStudio({ o, initialMode }: { o: Opportunity; initia
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-7">
         <div className="min-w-0">
-          <div className="no-scrollbar fade-x -mx-4 mb-2.5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+          <div role="group" aria-label="Theme" className="no-scrollbar fade-x -mx-4 mb-2.5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+            {FLIER_THEMES.map((t) => <button key={t.key} aria-pressed={theme === t.key} className={'chip ' + (theme === t.key ? 'chip-on' : '')} onClick={() => setTheme(t.key)}><span aria-hidden="true" className={'mr-2 h-3.5 w-3.5 rounded-full ring-1 ' + (theme === t.key ? 'ring-white/50 ' : 'ring-black/10 ') + SWATCH[t.key]} />{t.label}</button>)}
+          </div>
+          <div role="group" aria-label="Size" className="no-scrollbar fade-x -mx-4 mb-2.5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
             {Object.keys(FLIER_SIZES).map((k) => <button key={k} aria-pressed={size === k} className={'chip capitalize ' + (size === k ? 'chip-on' : '')} onClick={() => setSize(k)}>{k === 'status' ? 'Status (9:16)' : k}</button>)}
           </div>
           <canvas ref={ref} className="block w-full rounded-[14px] border border-line bg-white shadow-lift md:max-w-[440px]" />
