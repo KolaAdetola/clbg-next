@@ -25,7 +25,7 @@ export default function Header({ admin, demo }: { admin: boolean; demo: boolean 
                 <Link href="/admin" className={link}>Deadlines</Link>
                 <form action={logoutAction}><button className={link}>Sign out</button></form>
               </>
-            ) : <Link href="/admin" className={link}>Admin</Link>}
+            ) : null}
           </nav>
         </div>
       </header>

@@ -106,6 +106,8 @@
       #0B132B; }
   .hero-grid::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(120% 90% at 70% 0%, #000 30%, transparent 78%); -webkit-mask-image: radial-gradient(120% 90% at 70% 0%, #000 30%, transparent 78%); }
   /* frosted panel on dark backgrounds */
+  /* home hero cards: layered glass with a top highlight */
+  .glass-card { @apply border border-white/15 backdrop-blur-xl; background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 40px 80px -32px rgba(0,0,0,.75); }
   .glass { @apply border border-white/[.14] bg-white/[.06] backdrop-blur-xl; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 30px 60px -30px rgba(0,0,0,.65); }
   /* skeleton placeholders for loading.tsx (the shimmer stops under prefers-reduced-motion) */
   .skel { @apply rounded-lg; background: linear-gradient(90deg, #ECEEF3 0%, #F5F6F9 45%, #ECEEF3 90%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
@@ -119,4 +121,5 @@
   .dark-form .chip-on { border-color: #8B1E3F; background: rgba(139,30,63,.28); color: #fff; }
   .dark-form .hint { @apply text-[#8C97B5]; }
 }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

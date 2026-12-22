@@ -46,7 +46,7 @@ export default function MobileMenu({ admin }: { admin: boolean }) {
               <button onClick={close} className={item('#')}>Sign out</button>
             </form>
           </>
-        ) : <Link href="/admin" onClick={close} className={item('/admin')}>Admin <Chevron /></Link>}
+        ) : null}
       </nav>
     </div>
   )

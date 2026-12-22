@@ -14,7 +14,6 @@ export default function Footer() {
         </div>
         <nav aria-label="Footer" className="-ml-3 flex flex-wrap text-[13.5px] font-medium md:ml-0 md:-mr-3">
           <Link href="/" className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-navy transition-colors hover:text-crimson">Opportunities</Link>
-          <Link href="/admin" className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-navy transition-colors hover:text-crimson">Exec sign in</Link>
         </nav>
       </div>
       <div className="border-t border-line">

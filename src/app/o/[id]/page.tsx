@@ -19,7 +19,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         <div className="wrap">
           <Link href="/" className="text-sm font-medium text-[#aeb7cd]">&larr; All opportunities</Link>
           <div className="mb-3 mt-[18px] flex flex-wrap items-center gap-2.5"><span className="tag !text-gold">{o.type}</span><DeadlinePill o={o} /></div>
-          <h1 className="max-w-[22ch] text-[clamp(30px,4.6vw,46px)] font-extrabold tracking-[-.03em]">{o.title}</h1>
+          <h1 className="max-w-[22ch] [font-size:clamp(30px,4.6vw,46px)] font-extrabold tracking-[-.03em]">{o.title}</h1>
           {o.organiser && <p className="mt-3 text-base text-[#aeb7cd]">by {o.organiser}</p>}
         </div>
       </section>
