@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { listOpportunities } from '@/lib/db'
 import DeadlinePill from '@/components/DeadlinePill'
 import EmptyState from '@/components/EmptyState'
+import Icon from '@/components/Icon'
 import { isClosed, daysLeft, fmtDate } from '@/lib/util'
 import type { Opportunity } from '@/lib/types'
 
@@ -19,9 +20,9 @@ function Group({ title, hint, items, reminder = false }: { title: string; hint?:
             <td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.type}{o.organiser ? ` | ${o.organiser}` : ''}</div></td>
             <td data-label="Deadline" className="xl:whitespace-nowrap">{fmtDate(o.deadline, { weekday: 'short' })}</td>
             <td><DeadlinePill o={o} /></td>
-            <td className="cell-actions xl:w-px"><div className="grid grid-cols-2 gap-2 xl:flex xl:flex-nowrap xl:justify-end [&>*:only-child]:col-span-2">
-              {reminder && <Link className="btn btn-sm" href={`/admin/flier/${o.id}?mode=reminder`}>Reminder flier</Link>}
-              <Link className="btn btn-sm btn-navy" href={`/admin/flier/${o.id}`}>Flier</Link>
+            <td className="cell-actions cell-icons xl:w-px"><div className="flex items-center justify-end gap-2">
+              {reminder && <Link className="btn btn-sm btn-sq" href={`/admin/flier/${o.id}?mode=reminder`} title="Reminder flier" aria-label={`Reminder flier for ${o.title}`}><Icon name="bell" /></Link>}
+              <Link className="btn btn-sm btn-navy btn-sq" href={`/admin/flier/${o.id}`} title="Flier" aria-label={`Flier for ${o.title}`}><Icon name="flier" /></Link>
             </div></td>
           </tr>
         ))}

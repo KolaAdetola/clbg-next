@@ -23,7 +23,7 @@ export default async function Opps() {
                 <td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.type}</div></td>
                 <td className="max-xl:order-2"><div className="flex flex-wrap gap-1.5"><span className="pill">{o.status}</span>{o.status === 'published' && <DeadlinePill o={o} />}</div></td>
                 <td data-label="Deadline" className="max-xl:order-1 xl:whitespace-nowrap">{fmtDate(o.deadline)}</td>
-                <td className="cell-actions max-xl:order-3 xl:w-px"><RowActions id={o.id} status={o.status} title={o.title} /></td>
+                <td className="cell-actions cell-icons max-xl:order-3 xl:w-px"><RowActions id={o.id} status={o.status} title={o.title} /></td>
               </tr>
             ))}
           </tbody>

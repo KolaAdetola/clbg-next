@@ -30,12 +30,14 @@
   /* compact buttons and chips only where there is a mouse; touch screens keep 44px targets */
   .btn-sm { @apply px-4 text-sm; }
   @media (min-width: 768px) and (pointer: fine) { .btn-sm { @apply min-h-0 h-[34px] rounded-lg px-3.5 py-0 text-[13px]; } }
-  /* .btn-icon: labelled button on phones/tablets, square icon-only button in desktop tables (label stays for screen readers) */
-  @media (min-width: 1280px) {
-    .btn-icon { @apply w-11 shrink-0 px-0; }
-    .btn-icon .btn-label { @apply sr-only; }
-  }
-  @media (min-width: 1280px) and (pointer: fine) { .btn-icon { @apply h-[34px] w-[34px]; } }
+  /* .btn-sq: square icon-only button (44px on touch, 34px with a mouse); label goes in aria-label/title */
+  .btn-sq { @apply w-11 shrink-0 px-0; }
+  @media (min-width: 768px) and (pointer: fine) { .btn-sq { @apply h-[34px] w-[34px]; } }
+  /* row "⋯" menu */
+  .menu-item { @apply flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-semibold outline-none transition-colors duration-100; }
+  @media (pointer: fine) { .menu-item { @apply min-h-[36px]; } }
+  .menu-pop { animation: menu-in .14s ease-out; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-3px) scale(.98); } }
   .btn-lg { @apply w-full rounded-xl px-5 py-3.5 text-[15px]; }
   .chip { @apply inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border border-line bg-white px-4 text-[14px] font-medium text-navy shadow-soft transition duration-150 hover:border-[#c5cbd8] active:scale-[.97]; }
   @media (min-width: 768px) and (pointer: fine) { .chip { @apply min-h-[36px] px-3.5 text-[13.5px]; } }
@@ -73,6 +75,8 @@
     .tablewrap td { @apply block border-0 p-0; }
     .tablewrap td.cell-main, .tablewrap td.cell-actions { flex-basis: 100%; }
     .tablewrap td.cell-actions { @apply pt-1.5; }
+    /* icon-only actions sit at the right end of the pills/deadline line, or on their own line, right-aligned, when there is no room */
+    .tablewrap td.cell-actions.cell-icons { flex-basis: auto; margin-left: auto; padding-top: 0; }
     .tablewrap td[data-label]::before { content: attr(data-label); @apply mr-1.5 text-[11px] font-bold uppercase tracking-[.12em] text-muted; }
   }
   /* horizontal scroller with hidden scrollbar and faded edges */
