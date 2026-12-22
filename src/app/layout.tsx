@@ -2,6 +2,7 @@ import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PublicOnly from '@/components/PublicOnly'
 import { getSession } from '@/lib/auth'
 import { hasDb } from '@/lib/db'
 
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <Header admin={!!session} demo={!hasDb} />
         {children}
-        <Footer />
+        <PublicOnly><Footer /></PublicOnly>
       </body>
     </html>
   )

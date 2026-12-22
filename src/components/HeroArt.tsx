@@ -48,15 +48,18 @@ export default function HeroArt() {
       <polygon points="330,900 560,900 1240,0 1010,0" fill="url(#ha-beam)" />
       <polygon points="700,900 770,900 1450,0 1380,0" fill="url(#ha-beam)" />
 
-      <g stroke="#C6A15B" strokeOpacity=".45" strokeWidth="1">
-        {LINKS.map(([a, b]) => <line key={`${a}-${b}`} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} />)}
-      </g>
-      {NODES.map(([x, y], i) => (
-        <g key={i}>
-          <circle cx={x} cy={y} r="16" fill="url(#ha-node)" />
-          <circle cx={x} cy={y} r={i % 2 ? 3.2 : 4.2} fill="#D9B56E" />
+      {/* gold node network: hidden on phones, where it would run behind the intro text */}
+      <g className="max-sm:hidden">
+        <g stroke="#C6A15B" strokeOpacity=".45" strokeWidth="1">
+          {LINKS.map(([a, b]) => <line key={`${a}-${b}`} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} />)}
         </g>
-      ))}
+        {NODES.map(([x, y], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r="16" fill="url(#ha-node)" />
+            <circle cx={x} cy={y} r={i % 2 ? 3.2 : 4.2} fill="#D9B56E" />
+          </g>
+        ))}
+      </g>
     </svg>
   )
 }
