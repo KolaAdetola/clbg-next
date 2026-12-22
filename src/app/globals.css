@@ -106,6 +106,12 @@
       #0B132B; }
   .hero-grid::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(120% 90% at 70% 0%, #000 30%, transparent 78%); -webkit-mask-image: radial-gradient(120% 90% at 70% 0%, #000 30%, transparent 78%); }
   /* frosted panel on dark backgrounds */
+  /* hero search: transparent input inside the glass pill; the pill's border turns gold on focus instead */
+  .hero-search input { @apply border-0 bg-transparent p-0 text-[15px] text-white shadow-none placeholder:text-[#8F9AB6]; }
+  .hero-search input:focus { @apply border-0; box-shadow: none; }
+  .hero-search input::-webkit-search-cancel-button { filter: invert(1); opacity: .6; }
+  .hero-chip { @apply inline-flex min-h-[44px] items-center rounded-full border border-white/20 bg-white/[.06] px-3.5 font-medium text-white/90 transition-colors hover:border-white/35 hover:bg-white/[.12] hover:text-white; }
+  @media (min-width: 768px) and (pointer: fine) { .hero-chip { @apply min-h-[32px]; } }
   /* home hero cards: layered glass with a top highlight */
   .glass-card { @apply border border-white/15 backdrop-blur-xl; background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 40px 80px -32px rgba(0,0,0,.75); }
   .glass { @apply border border-white/[.14] bg-white/[.06] backdrop-blur-xl; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 30px 60px -30px rgba(0,0,0,.65); }

@@ -23,11 +23,13 @@ export default function Loading() {
         </div>
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))] md:gap-[22px]">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6">
-              <div className="flex justify-between"><div className="skel h-3 w-24" /><div className="skel h-5 w-20 rounded-full" /></div>
-              <div className="skel mt-5 h-6 w-[80%]" /><div className="skel mt-2 h-4 w-[45%]" />
+            <div key={i} className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+              <div className="flex h-[92px] items-center gap-3 bg-navy px-6"><div className="skel-dark h-10 w-10 rounded-xl" /><div className="skel-dark h-3 w-24" /><div className="skel-dark ml-auto h-6 w-20 rounded-full" /></div>
+              <div className="p-6">
+              <div className="skel h-6 w-[80%]" /><div className="skel mt-2 h-4 w-[45%]" />
               <div className="skel mt-5 h-16 w-full rounded-[10px]" />
               <div className="mt-5 flex justify-between border-t border-line pt-4"><div className="skel h-8 w-24" /><div className="skel h-4 w-16" /></div>
+              </div>
             </div>
           ))}
         </div>

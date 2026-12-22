@@ -1,12 +1,20 @@
 import Link from 'next/link'
 import { logoutAction } from '@/app/actions'
 import MobileMenu from './MobileMenu'
+import PublicOnly from './PublicOnly'
+import { WHATSAPP_URL } from '@/lib/community'
 
 export default function Header({ admin, demo }: { admin: boolean; demo: boolean }) {
   const link = 'inline-flex min-h-[44px] items-center rounded-full px-3.5 text-sm font-medium text-[#c3cadb] transition hover:bg-white/10 hover:text-white'
   return (
     <>
       {demo && <div className="bg-gold px-3 py-1.5 text-center text-[12.5px] font-semibold text-[#3b2d0a]">Demo mode: sample data in a local file. Add a Neon DATABASE_URL to go live.</div>}
+      {WHATSAPP_URL && (
+        <PublicOnly><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"
+          className="block bg-crimson px-3 py-2 text-center text-[12.5px] font-semibold text-white transition-colors hover:bg-crimson-dark">
+          New fliers and deadline reminders are shared in the CLBG WhatsApp group. <span className="whitespace-nowrap underline-offset-2 hover:underline">Join here &rarr;</span>
+        </a></PublicOnly>
+      )}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-navy/[.97] text-white backdrop-blur">
         <div className="wrap flex h-[68px] items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-3 text-white">

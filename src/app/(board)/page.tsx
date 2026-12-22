@@ -5,7 +5,7 @@ import Countdown from '@/components/Countdown'
 import DeadlinePill from '@/components/DeadlinePill'
 import HeroArt from '@/components/HeroArt'
 import HowItWorks from '@/components/HowItWorks'
-import { daysLeft, fmtDate, isClosed } from '@/lib/util'
+import { TYPES, daysLeft, fmtDate, isClosed } from '@/lib/util'
 import type { Opportunity } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -59,12 +59,20 @@ function Peek({ o, className }: { o: Opportunity; className: string }) {
   )
 }
 
-export default async function Home() {
+type SP = Promise<{ q?: string | string[]; type?: string | string[] }>
+const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) || ''
+
+export default async function Home({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams
+  const q = one(sp.q).trim().slice(0, 80)
+  const wanted = one(sp.type).trim().toLowerCase()
+  const type = TYPES.find((t) => t.toLowerCase() === wanted) || 'All'
   const list = await listOpportunities(false)
   const open = list.filter((o) => !isClosed(o)).sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline))
   const [next, second, third] = open
   const week = open.filter((o) => daysLeft(o.deadline) <= 7).length
   const types = new Set(open.map((o) => o.type)).size
+  const popular = [...new Set(open.map((o) => o.type))].sort().slice(0, 4)
   const stats: [number, string][] = [[open.length, 'Open now'], [week, 'Closing this week'], [types, types === 1 ? 'Type of call' : 'Types of call']]
 
   return (
@@ -98,9 +106,21 @@ export default async function Home() {
               Competitions, grants and programmes curated by CLBG for Nile University students. Find the right one, check the deadline and apply before the clock runs out.
             </p>
 
-            <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:180ms]">
-              <a href="#opportunities" className="btn group !min-h-[50px] !rounded-full !px-7 !text-[15px]">Browse opportunities <Arrow /></a>
-              <a href="#how" className="btn !min-h-[50px] !rounded-full !text-[15px] border-white/20 bg-white/[.06] !px-7 text-white !shadow-none backdrop-blur-md hover:border-white/30 hover:bg-white/[.12]">How it works</a>
+            {/* plain GET form: works without JavaScript and lands on /?q=...#opportunities */}
+            <form action="/#opportunities" method="get" role="search" aria-label="Search opportunities"
+              className="hero-search mt-8 flex max-w-[540px] animate-rise items-center gap-2 rounded-full border border-white/20 bg-white/[.08] py-1.5 pl-4 pr-1.5 backdrop-blur-md transition-colors duration-200 [animation-delay:180ms] focus-within:border-gold/80 sm:pl-5">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-[#9AA5C2]"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+              <label htmlFor="hero-q" className="sr-only">Search opportunities</label>
+              <input id="hero-q" name="q" type="search" enterKeyHint="search" maxLength={80} autoComplete="off" defaultValue={q}
+                placeholder="Search grants, competitions, accelerators..." className="min-h-[44px] min-w-0 flex-1" />
+              <button type="submit" className="btn !min-h-[46px] shrink-0 !rounded-full !px-5 sm:!px-7">Search</button>
+            </form>
+            <div className="mt-4 flex animate-rise flex-wrap items-center gap-x-2 gap-y-2 text-[13px] [animation-delay:210ms]">
+              {popular.length > 0 && <span className="mr-1 text-[#9AA5C2]">Popular:</span>}
+              {popular.map((t) => (
+                <Link key={t} href={`/?type=${encodeURIComponent(t)}#opportunities`} className="hero-chip">{t}</Link>
+              ))}
+              <a href="#how" className="hero-chip !border-transparent !bg-transparent !px-2 font-semibold !text-gold hover:!text-[#E6C98C]">How it works</a>
             </div>
 
             <dl className="mt-11 flex animate-rise [animation-delay:240ms]">
@@ -152,7 +172,7 @@ export default async function Home() {
       )}
 
       <div id="opportunities" className="scroll-mt-20">
-        <BoardClient list={list} />
+        <BoardClient list={list} initialQ={q} initialType={type} />
       </div>
       <HowItWorks />
     </>
