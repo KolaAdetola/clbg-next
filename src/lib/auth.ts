@@ -3,38 +3,101 @@ import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 import bcrypt from 'bcryptjs'
 import { getAdminByEmail, hasDb } from './db'
+import { getStudent } from './applicants'
 
+/*
+ * Two kinds of session, each in its own cookie and each signed for its own role:
+ *  - admin:   cookie clbg_admin,   audience "admin",   role "admin"
+ *  - student: cookie clbg_student, audience "student", role "student"
+ * Admin checks (middleware, admin layout, every server action, the CSV download) accept only the first.
+ * A student token cannot pass them, even if someone copies it into the admin cookie, because the
+ * audience and role are part of the signed token. Admin tokens from before roles existed carry
+ * neither, so those admins simply sign in again once.
+ */
 export const COOKIE = 'clbg_admin'
+export const STUDENT_COOKIE = 'clbg_student'
+export type Role = 'admin' | 'student'
+export type AdminSession = { role: 'admin'; id: string | null; email: string }
+export type StudentSession = { role: 'student'; id: string; email: string; name: string }
+
 const secretStr = process.env.AUTH_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-only-secret-change-me-please-0123456789')
 const key = () => {
   if (!secretStr) throw new Error('AUTH_SECRET is not set')
   return new TextEncoder().encode(secretStr)
 }
+const WEEK = 60 * 60 * 24 * 7
+const cookieOpts = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: WEEK }
 
-export async function getSession(): Promise<{ email: string } | null> {
-  const token = (await cookies()).get(COOKIE)?.value
-  if (!token) return null
-  try { const { payload } = await jwtVerify(token, key()); return { email: String(payload.email) } } catch { return null }
+async function issue(role: Role, claims: Record<string, string>, cookie: string) {
+  const token = await new SignJWT({ ...claims, role }).setProtectedHeader({ alg: 'HS256' })
+    .setAudience(role).setIssuedAt().setExpirationTime('7d').sign(key())
+  ;(await cookies()).set(cookie, token, cookieOpts)
 }
 
-export async function requireAdmin() {
-  const s = await getSession()
-  if (!s) throw new Error('Not signed in')
+async function read(cookie: string, role: Role) {
+  const token = (await cookies()).get(cookie)?.value
+  if (!token) return null
+  try {
+    const { payload } = await jwtVerify(token, key(), { audience: role, algorithms: ['HS256'] })
+    return payload.role === role ? payload : null
+  } catch { return null }
+}
+
+/* ---------- admins ---------- */
+export async function getAdminSession(): Promise<AdminSession | null> {
+  const p = await read(COOKIE, 'admin')
+  return p ? { role: 'admin', id: p.sub ? String(p.sub) : null, email: String(p.email) } : null
+}
+
+/** Every admin page, server action and download calls this. Throws for students and signed-out visitors. */
+export async function requireAdmin(): Promise<AdminSession> {
+  const s = await getAdminSession()
+  if (!s) throw new Error('Not signed in as an admin')
   return s
 }
 
 export async function signIn(email: string, password: string): Promise<boolean> {
   email = (email || '').trim().toLowerCase()
+  let id: string | null = null
   if (hasDb) {
     const a = await getAdminByEmail(email)
     // compare against a dummy hash when the user does not exist, to keep timing similar
-    const hash = a?.password_hash || '$2a$12$C6UzMDM.H6dfI/f/IKcEeO5G0pS1vqJ3m8mVwTq4h7xk5uH9F0y2y'
-    const ok = await bcrypt.compare(password || '', hash)
+    const ok = await bcrypt.compare(password || '', a?.password_hash || DUMMY_HASH)
     if (!a || !ok) return false
+    id = a.id
   }
-  const token = await new SignJWT({ email: email || 'demo-admin@collectivelabs.local' }).setProtectedHeader({ alg: 'HS256' }).setIssuedAt().setExpirationTime('7d').sign(key())
-  ;(await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 7 })
+  await issue('admin', { email: email || 'demo-admin@collectivelabs.local', ...(id ? { sub: id } : {}) }, COOKIE)
   return true
 }
 
 export async function signOut() { (await cookies()).delete(COOKIE) }
+
+/* ---------- students ---------- */
+export async function getStudentSession(): Promise<StudentSession | null> {
+  if (!hasDb) return null // accounts need the database
+  const p = await read(STUDENT_COOKIE, 'student')
+  return p?.sub ? { role: 'student', id: String(p.sub), email: String(p.email), name: String(p.name || '') } : null
+}
+
+/** A student session whose account still exists (it may have been deleted on another device). */
+export async function getLiveStudent(): Promise<StudentSession | null> {
+  const s = await getStudentSession()
+  if (!s) return null
+  return (await getStudent(s.id)) ? s : null
+}
+
+export async function requireStudent(): Promise<StudentSession> {
+  const s = await getLiveStudent()
+  if (!s) throw new Error('Not signed in')
+  return s
+}
+
+export async function startStudentSession(s: { id: string; email: string; name: string }) {
+  await issue('student', { sub: s.id, email: s.email, name: s.name }, STUDENT_COOKIE)
+}
+
+export async function signOutStudent() { (await cookies()).delete(STUDENT_COOKIE) }
+
+export const DUMMY_HASH = '$2a$12$C6UzMDM.H6dfI/f/IKcEeO5G0pS1vqJ3m8mVwTq4h7xk5uH9F0y2y'
+export const hashPassword = (pw: string) => bcrypt.hash(pw, 12)
+export const checkPassword = (pw: string, hash: string | null | undefined) => bcrypt.compare(pw || '', hash || DUMMY_HASH)

@@ -36,6 +36,7 @@ export default function Footer() {
           <h2 className={colTitle}>Collective Labs</h2>
           <ul className="mt-4">
             <li><Link href="/#how" className={colLink}>How it works</Link></li>
+            <li><Link href="/account" className={colLink}>Student sign in</Link></li>
                         <li className="flex min-h-[40px] items-center text-[14px] text-muted mouse:min-h-[30px]">Nile University of Nigeria</li>
           </ul>
         </div>

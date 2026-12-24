@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import PublicOnly from '@/components/PublicOnly'
-import { getSession } from '@/lib/auth'
+import { getAdminSession, getStudentSession } from '@/lib/auth'
 import { hasDb } from '@/lib/db'
 import { publicList } from '@/lib/board'
 import { isClosed } from '@/lib/util'
@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFFFF', viewportFit: 'cover' }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession()
+  const session = await getAdminSession()
+  const student = await getStudentSession()
   // The navbar hides its Deadlines link when nothing is open (the home page then has no Deadlines section).
   let deadlines = true
   try { deadlines = (await publicList()).some((o) => !isClosed(o)) } catch {}
@@ -29,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <Header email={session?.email ?? null} demo={!hasDb} deadlines={deadlines} />
+        <Header email={session?.email ?? null} demo={!hasDb} deadlines={deadlines} student={student ? student.name || student.email : null} />
         {children}
         <PublicOnly><Footer /></PublicOnly>
       </body>

@@ -33,6 +33,8 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             <div><dt className="kicker">Stages</dt><dd className="mt-2"><Tags items={o.stages} none="Every stage" /></dd></div>
             <div><dt className="kicker">Deadline</dt><dd className="mt-1">{fmtDateTime(o.deadline)}</dd></div>
           </dl>
+          {/* phones: the apply panel is replaced by the sticky bar, so the help offer sits here */}
+          {!closed && ok && <div className="panel md:hidden"><GetHelp id={o.id} /></div>}
         </div>
         {/* on phones an open opportunity uses the sticky apply bar below instead of this panel */}
         <aside className={'panel self-start md:sticky md:top-[92px] ' + (!closed && ok ? 'max-md:hidden' : '')}>
@@ -44,6 +46,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
               <Countdown deadline={o.deadline} />
               <p className="mb-4 mt-3.5 text-sm text-muted">Applications are made on the organiser's page.</p>
               {ok ? <a className="btn btn-lg" href={o.external_url!} target="_blank" rel="noreferrer">Apply now &rarr;</a> : <p>No link has been added yet.</p>}
+              <GetHelp id={o.id} />
             </>
           )}
         </aside>
@@ -67,5 +70,15 @@ function Tags({ items, none }: { items?: string[]; none: string }) {
     <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
       {items.map((t) => <li key={t} className="rounded-full border border-line bg-off px-3 py-1 text-[13.5px] font-medium leading-snug text-navy">{t}</li>)}
     </ul>
+  )
+}
+
+// Optional: students who want support sign in and send a short request. Apply never needs an account.
+function GetHelp({ id }: { id: string }) {
+  return (
+    <div className="mt-4 border-t border-line pt-4 max-md:mt-0 max-md:border-0 max-md:pt-0">
+      <p className="mb-3 mt-0 text-sm text-muted">Want feedback on your idea, pitch deck or form before you apply?</p>
+      <Link href={`/o/${id}/help`} className="btn btn-ghost btn-lg">Get help from Collective Labs</Link>
+    </div>
   )
 }

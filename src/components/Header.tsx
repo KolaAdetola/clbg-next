@@ -3,7 +3,8 @@ import PublicOnly from './PublicOnly'
 import DemoBanner from './DemoBanner'
 import { WHATSAPP_URL } from '@/lib/community'
 
-export default function Header({ email, demo, deadlines }: { email: string | null; demo: boolean; deadlines: boolean }) {
+// `student` is the signed-in student's name (or email), shown as a "My applications" link; null for everyone else.
+export default function Header({ email, demo, deadlines, student }: { email: string | null; demo: boolean; deadlines: boolean; student: string | null }) {
   return (
     <>
       {demo && <DemoBanner email={email} />}
@@ -13,7 +14,7 @@ export default function Header({ email, demo, deadlines }: { email: string | nul
           New fliers and deadline reminders are shared in the Collective Labs WhatsApp group. <span className="whitespace-nowrap underline-offset-2 hover:underline">Join here &rarr;</span>
         </a></PublicOnly>
       )}
-      <NavBar email={email} demo={demo} deadlines={deadlines} />
+      <NavBar email={email} demo={demo} deadlines={deadlines} student={student} />
     </>
   )
 }

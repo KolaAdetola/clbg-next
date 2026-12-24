@@ -6,7 +6,7 @@ import type { Opportunity, OppInput } from './types'
 import { TZ, endOfDayISO } from './util'
 
 export const hasDb = !!process.env.DATABASE_URL
-const sql = hasDb ? neon(process.env.DATABASE_URL!) : (null as any)
+export const sql = hasDb ? neon(process.env.DATABASE_URL!) : (null as any)
 
 const norm = (r: any): Opportunity => ({
   ...r,
@@ -94,9 +94,9 @@ export async function deleteOpportunity(id: string): Promise<void> {
   await sql`delete from opportunities where id=${id}`
 }
 
-export async function getAdminByEmail(email: string): Promise<{ email: string; password_hash: string } | null> {
+export async function getAdminByEmail(email: string): Promise<{ id: string; email: string; password_hash: string } | null> {
   if (!hasDb) return null
-  const rows = await sql`select email, password_hash from admins where email = ${email.toLowerCase()}`
+  const rows = await sql`select id, email, password_hash from admins where email = ${email.toLowerCase()}`
   return (rows[0] as any) || null
 }
 

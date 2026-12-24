@@ -1,0 +1,32 @@
+'use client'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { HELP } from '@/lib/people'
+
+// Opportunity, help and name search filters for the Applicants list. They live in the address,
+// so the CSV download and a shared link use the same filters.
+export default function ApplicantFilters({ opportunities }: { opportunities: { id: string; title: string }[] }) {
+  const router = useRouter()
+  const sp = useSearchParams()
+  const [q, setQ] = useState(sp.get('q') || '')
+  const go = (k: string, v: string) => {
+    const n = new URLSearchParams(sp.toString())
+    if (v) n.set(k, v); else n.delete(k)
+    router.replace('/admin/applicants' + (n.toString() ? '?' + n : ''), { scroll: false })
+  }
+  useEffect(() => { const t = setTimeout(() => { if ((sp.get('q') || '') !== q.trim()) go('q', q.trim()) }, 350); return () => clearTimeout(t) }, [q]) // eslint-disable-line react-hooks/exhaustive-deps
+  const sel = 'min-h-[44px] md:!w-auto mouse:min-h-[40px]'
+  return (
+    <div className="grid gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+      <input type="search" aria-label="Search by name, email or team" placeholder="Search by name, email or team" value={q} onChange={(e) => setQ(e.target.value)} className="min-h-[44px] mouse:min-h-[40px] sm:col-span-2 lg:max-w-[280px]" />
+      <select aria-label="Opportunity" className={sel + ' lg:max-w-[300px]'} value={sp.get('opportunity') || ''} onChange={(e) => go('opportunity', e.target.value)}>
+        <option value="">All opportunities</option>
+        {opportunities.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
+      </select>
+      <select aria-label="Help needed" className={sel} value={sp.get('help') || ''} onChange={(e) => go('help', e.target.value)}>
+        <option value="">Any help needed</option>
+        {HELP.map((h) => <option key={h}>{h}</option>)}
+      </select>
+    </div>
+  )
+}

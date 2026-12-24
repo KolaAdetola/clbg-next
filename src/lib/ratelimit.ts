@@ -34,3 +34,17 @@ export function recordFailure(ip: string, email: string) {
 }
 
 export function clearFailures(ip: string, email: string) { hits.delete(`p:${ip}|${email}`) }
+
+/*
+ * General counters for student sign-up, sign-in and help requests (same in-memory limits as above).
+ * take() counts one use and says whether the caller is still within `max` uses per `windowMs`.
+ */
+export function take(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now()
+  if (hits.size > 5000) for (const [k, h] of hits) if (h.reset <= now) hits.delete(k)
+  const h = live('g:' + key, now)
+  if (!h) { hits.set('g:' + key, { n: 1, reset: now + windowMs }); return true }
+  h.n++
+  return h.n <= max
+}
+export const minutesLeft = (key: string) => { const h = live('g:' + key, Date.now()); return h ? Math.max(1, Math.ceil((h.reset - Date.now()) / 60000)) : 0 }

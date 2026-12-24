@@ -4,7 +4,7 @@ A standalone Collective Labs product with two jobs:
 1. **Send fliers with messages.** Pick an opportunity, get a branded flier (portrait, square or 9:16 status) and a ready WhatsApp message, then share them together.
 2. **Track the dates.** The Deadlines screen shows what is open, what closes in 3 days or less (time for a reminder), this week, later, drafts and recently closed.
 
-It does not track students or applications. Students use the apply link printed on the flier (for example your Google Form).
+Students apply on the organiser's own page (for example a Google Form), with no account needed. Those who want support can press **Get help from Collective Labs** on a listing; that needs a student account and shows up for admins under **Applicants** (see below).
 
 ## Stack
 Next.js 15 (App Router, TypeScript) | Tailwind CSS 3 | Neon serverless Postgres (`@neondatabase/serverless`) | admin login with bcrypt-hashed passwords and a signed cookie (`jose`) | server actions for all writes.
@@ -23,7 +23,7 @@ With no `DATABASE_URL`, sample data is kept in `.data/demo.json` and the admin n
    - `DATABASE_URL` (Neon connection string)
    - `AUTH_SECRET` (run `openssl rand -base64 32`)
    - `NEXT_PUBLIC_SITE_URL` (your final address, printed on share links)
-3. Create the tables: `npm run db:setup` (or paste `db/schema.sql` into the Neon SQL Editor).
+3. Create the tables: `npm run db:setup` (or paste `db/schema.sql` into the Neon SQL Editor). It is safe to run again after an update: every table is created only if it does not exist, so existing rows are kept.
 4. Create each exec's login (min 10 characters):
    ```bash
    npm run admin:create -- you@example.com 'a-strong-password'
@@ -33,8 +33,17 @@ With no `DATABASE_URL`, sample data is kept in `.data/demo.json` and the admin n
 
 ## Pages
 - `/` public board with deadline countdowns, type/sector/stage filters and search
-- `/o/[id]` details page with live countdown and an Apply button (your link)
-- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code for the apply link)
+- `/opportunities` the full board | `/o/[id]` details page with live countdown, Apply (your link) and Get help from Collective Labs
+- `/account` My applications | `/account/sign-in`, `/account/sign-up` | `/account/reset/[token]` one-time set-password link
+- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (filters, stages, assigned exec, private notes, WhatsApp, add by hand, CSV, password links)
+
+## Accounts and applicant tracking
+Needs `DATABASE_URL`: in demo mode these pages show a short note instead, because demo mode lets anyone into the admin area.
+- **Students** sign up with name, email, WhatsApp number, a password (8 or more characters) and a consent tick. Passwords are stored as bcrypt hashes. Sign-up, sign-in and requests are rate limited in memory, and sign-up has a hidden field that turns away bots.
+- **Get help** sends one request per person per opportunity: student or startup, team name, idea and the help needed. **My applications** lists them with their stage; students can mark one as submitted or delete their account (which deletes their requests).
+- **Applicants** (admins): filter by opportunity, stage and help needed; set the stage (New, Helping, Submitted, Won, Not selected), the assigned exec and private notes. Students never see notes or the assigned exec. Message on WhatsApp, add a person by hand, download a CSV.
+- **Forgotten passwords:** confirm the person on their saved WhatsApp number, then make a one-time link on their record (it works once, for 1 hour) and send it on WhatsApp. People added by hand use the same link to set their first password.
+- **Sessions** carry a role. Admins and students have separate cookies, and admin pages, server actions and the CSV download accept only an admin session, so a student can never reach `/admin`. Sessions from before this change carry no role, so admins sign in once more.
 
 ## Sharing to WhatsApp
 WhatsApp links cannot attach images. On a phone, **Share flier + message** opens the share sheet with both, so choose WhatsApp and then the group. On a computer it downloads the flier and copies the message to paste as the caption.
@@ -44,6 +53,6 @@ Sheet or CSV: first row headers. Recognised: Title, Type, Organiser, Offer (or P
 
 ## Notes
 - Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
-- `/admin/*` is protected by middleware and every write also re-checks the session on the server.
+- `/admin/*` is protected by middleware (`src/middleware.ts`), the admin layout and every server action, each checking for an admin session on its own.
 - Login attempts are rate limited in memory (`src/lib/ratelimit.ts`): 5 failed attempts per IP + email and 20 per IP, per 15 minutes. On Vercel each server instance keeps its own count and a cold start resets it, so this slows guessing but is not a hard guarantee. For a hard limit, add a Vercel Firewall rate-limit rule on `/admin/login`.
 - Logo: put the file at `public/logo.png`. It is used in the header and as a small mark on fliers; without it the "CL" mark is shown. The file is detected when the site builds or `npm run dev` starts, so restart the dev server after adding it.
