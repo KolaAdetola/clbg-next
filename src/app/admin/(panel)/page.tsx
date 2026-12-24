@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import { listOpportunities } from '@/lib/db'
-import DeadlinePill from '@/components/DeadlinePill'
 import EmptyState from '@/components/EmptyState'
 import Icon from '@/components/Icon'
+import PageBand from '@/components/PageBand'
+import OppLine from '@/components/OppLine'
+import DeadlineTimeline from '@/components/DeadlineTimeline'
 import { isClosed, daysLeft, fmtDate } from '@/lib/util'
 import type { Opportunity } from '@/lib/types'
 
@@ -11,22 +13,17 @@ export const dynamic = 'force-dynamic'
 function Group({ title, hint, items, reminder = false }: { title: string; hint?: string; items: Opportunity[]; reminder?: boolean }) {
   if (!items.length) return null
   return (
-    <section className="mb-7">
-      <h3 className="mb-0.5 text-lg font-bold">{title} <span className="pill tnum ml-1">{items.length}</span></h3>
-      {hint && <p className="mb-2 mt-0 text-xs text-muted">{hint}</p>}
-      <div className="tablewrap mt-2"><table><tbody>
+    <section className="card mb-5 px-5 pt-5 md:px-7 md:pt-6">
+      <h2 className="text-[20px] font-extrabold">{title} <span className="tnum font-bold text-muted">{items.length}</span></h2>
+      {hint && <p className="text-[13px] text-muted">{hint}</p>}
+      <ul className="mt-3 border-t border-line [&>li:last-child]:border-b-0">
         {items.map((o) => (
-          <tr key={o.id}>
-            <td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.type}{o.organiser ? ` | ${o.organiser}` : ''}</div></td>
-            <td data-label="Deadline" className="xl:whitespace-nowrap">{fmtDate(o.deadline, { weekday: 'short' })}</td>
-            <td><DeadlinePill o={o} /></td>
-            <td className="cell-actions cell-icons xl:w-px"><div className="flex items-center justify-end gap-2">
-              {reminder && <Link className="btn btn-sm btn-sq" href={`/admin/flier/${o.id}?mode=reminder`} title="Reminder flier" aria-label={`Reminder flier for ${o.title}`}><Icon name="bell" /></Link>}
-              <Link className="btn btn-sm btn-navy btn-sq" href={`/admin/flier/${o.id}`} title="Flier" aria-label={`Flier for ${o.title}`}><Icon name="flier" /></Link>
-            </div></td>
-          </tr>
+          <OppLine key={o.id} o={o} actions={<div className="flex gap-2">
+            {reminder && <Link className="btn btn-sm" href={`/admin/flier/${o.id}?mode=reminder`} aria-label={`Reminder flier for ${o.title}`}><Icon name="bell" />Reminder flier</Link>}
+            <Link className="btn btn-sm btn-ghost btn-sq" href={`/admin/flier/${o.id}`} title="Flier" aria-label={`Flier for ${o.title}`}><Icon name="flier" /></Link>
+          </div>} />
         ))}
-      </tbody></table></div>
+      </ul>
     </section>
   )
 }
@@ -39,22 +36,33 @@ export default async function Deadlines() {
   const urgent = open.filter((o) => daysLeft(o.deadline) <= 3)
   const week = open.filter((o) => daysLeft(o.deadline) > 3 && daysLeft(o.deadline) <= 7)
   const later = open.filter((o) => daysLeft(o.deadline) > 7)
-  const kpi = 'rounded-2xl border border-line bg-white p-4 shadow-soft md:p-5'
+  const next = [...open].sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline))[0]
+  const nextDays = next ? Math.floor((+new Date(next.deadline) - Date.now()) / 864e5) : 0
+  const nextSoon = next ? daysLeft(next.deadline) <= 3 : false
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-[26px] font-extrabold md:text-[30px]">Deadlines</h1><Link className="btn" href="/admin/opportunities/new">+ New opportunity</Link></div>
-      <div className="mb-7 mt-5 grid grid-cols-2 gap-3 md:gap-4 md:[grid-template-columns:repeat(auto-fit,minmax(190px,1fr))]">
-        <div className={kpi + ' !border-navy !bg-navy text-white'}><b className="tnum block font-head text-[30px] font-extrabold leading-tight md:text-[38px] tracking-tight">{open.length}</b><span className="text-[13px] text-[#9aa5c2]">Open now</span></div>
-        <div className={kpi}><b className="tnum block font-head text-[30px] font-extrabold leading-tight md:text-[38px] tracking-tight">{urgent.length}</b><span className="text-[13px] text-muted">Closing in 3 days or less</span></div>
-        <div className={kpi}><b className="tnum block font-head text-[30px] font-extrabold leading-tight md:text-[38px] tracking-tight">{week.length}</b><span className="text-[13px] text-muted">Closing in 4 to 7 days</span></div>
-        <div className={kpi}><b className="tnum block font-head text-[30px] font-extrabold leading-tight md:text-[38px] tracking-tight">{drafts.length}</b><span className="text-[13px] text-muted">Drafts, not yet shared</span></div>
+      <PageBand title="Deadlines" actions={<Link className="btn md:hidden" href="/admin/opportunities/new">+ New opportunity</Link>}>
+        <p className="mb-0 mt-1 text-muted" suppressHydrationWarning>{open.length} open now. {drafts.length} {drafts.length === 1 ? 'draft' : 'drafts'} not yet shared.</p>
+      </PageBand>
+      {/* the next deadline, with the flier to send for it */}
+      {next && (
+        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[14px] border border-crimson/15 bg-tint p-5 md:flex-nowrap md:px-7 md:py-6" suppressHydrationWarning>
+          <b className="tnum font-head text-[64px] font-extrabold leading-none tracking-tight text-crimson md:text-[76px]">{nextDays}</b>
+          <p className="m-0 min-w-0 flex-1 basis-[14rem] text-[#596277]">{nextDays === 1 ? 'day' : 'days'} left for <span className="font-semibold text-navy">{next.title}</span><br />Closes {fmtDate(next.deadline, { weekday: 'long' })}</p>
+          <Link className="btn w-full shrink-0 sm:w-auto" href={`/admin/flier/${next.id}${nextSoon ? '?mode=reminder' : ''}`}>
+            <Icon name={nextSoon ? 'bell' : 'flier'} />{nextSoon ? 'Reminder flier' : 'Flier'}
+          </Link>
+        </div>
+      )}
+      <div>
+        {!list.length && <EmptyState icon="calendar" title="No opportunities yet" actions={<><Link className="btn" href="/admin/opportunities/new">Post an opportunity</Link><Link className="btn btn-ghost" href="/admin/import">Import a file</Link></>}>Post one or import a sheet. Deadlines will be grouped here so you know when to send a reminder.</EmptyState>}
+        <DeadlineTimeline items={open} />
+        <Group title="Send a reminder now" hint="Closing within 3 days. Post a reminder flier in the WhatsApp groups." items={urgent} reminder />
+        <Group title="Closing this week" items={week} reminder />
+        <Group title="Later" items={later} />
+        <Group title="Drafts" hint="Not visible to students until you set them to Open." items={drafts} />
+        <Group title="Recently closed" items={closed} />
       </div>
-      {!list.length && <EmptyState icon="calendar" title="No opportunities yet" actions={<><Link className="btn" href="/admin/opportunities/new">Post an opportunity</Link><Link className="btn btn-ghost" href="/admin/import">Import a file</Link></>}>Post one or import a sheet. Deadlines will be grouped here so you know when to send a reminder.</EmptyState>}
-      <Group title="Send a reminder now" hint="Closing within 3 days. Post a reminder flier in the WhatsApp groups." items={urgent} reminder />
-      <Group title="Closing this week" items={week} reminder />
-      <Group title="Later" items={later} />
-      <Group title="Drafts" hint="Not visible to students until you set them to Open." items={drafts} />
-      <Group title="Recently closed" items={closed} />
     </>
   )
 }

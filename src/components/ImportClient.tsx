@@ -37,7 +37,7 @@ export default function ImportClient() {
       <p className="mt-0 text-muted">Upload an Excel (.xlsx), CSV or Markdown (.md) file. Imported items are saved as drafts so you can review before publishing.</p>
       <div className="panel">
         <label htmlFor="import-file" className="sr-only">File to import</label>
-        <input id="import-file" type="file" accept=".xlsx,.csv,.md,.txt" onChange={onFile} className="min-h-[44px] cursor-pointer file:mr-3 file:min-h-[36px] file:cursor-pointer file:rounded-lg file:border-0 file:bg-navy file:px-4 file:text-sm file:font-semibold file:text-white" />
+        <input id="import-file" type="file" accept=".xlsx,.csv,.md,.txt" onChange={onFile} className="min-h-[44px] cursor-pointer file:mr-3 file:min-h-[36px] file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-white file:px-4 file:text-sm file:font-semibold file:text-navy" />
         <details className="mt-3.5"><summary className="flex min-h-[44px] cursor-pointer items-center font-semibold">File format help</summary>
           <p className="mt-2 text-xs text-muted"><b>Sheet or CSV:</b> first row is headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year.</p>
           <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] border border-line bg-off p-3.5 text-[13px]">{`## Nile Founders Pitch Challenge

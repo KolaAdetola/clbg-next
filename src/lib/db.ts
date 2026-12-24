@@ -3,6 +3,7 @@ import { neon } from '@neondatabase/serverless'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Opportunity, OppInput } from './types'
+import { TZ, endOfDayISO } from './util'
 
 export const hasDb = !!process.env.DATABASE_URL
 const sql = hasDb ? neon(process.env.DATABASE_URL!) : (null as any)
@@ -21,7 +22,8 @@ const day = 864e5
 function seed(): Opportunity[] {
   const now = Date.now()
   const mk = (id: string, title: string, type: string, organiser: string, offer: string, eligibility: string, description: string, link: string, d: number, sectors: string[], stages: string[], created: number): Opportunity => ({
-    id, title, type, organiser, offer, eligibility, description, external_url: link, deadline: new Date(now + d * day).toISOString(),
+    // like real entries, each deadline is 23:59 Lagos time on its day
+    id, title, type, organiser, offer, eligibility, description, external_url: link, deadline: endOfDayISO(new Date(now + d * day).toLocaleDateString('en-CA', { timeZone: TZ })),
     sectors, stages, status: 'published', created_at: new Date(now - created * day).toISOString(),
   })
   return [
@@ -29,6 +31,17 @@ function seed(): Opportunity[] {
     mk('demo-2', 'Campus Startup Accelerator, Cohort 2', 'Accelerator', 'Partner accelerator', 'Mentorship, cloud credits and demo day access', 'Teams of 2 to 5 with a working prototype', 'Eight weeks of structured support for early stage student startups.', 'https://forms.gle/example2', 2, ['Climate', 'HealthTech'], ['Prototype', 'Launched'], 6),
     mk('demo-3', 'Youth Innovation Grant', 'Grant', 'Partner foundation', 'Up to N1,000,000', 'Student-led startups in Nigeria', 'A grant for student-led ventures with early traction.', 'https://forms.gle/example3', 21, [], [], 1),
     mk('demo-4', 'AI for Agriculture Hackathon', 'Competition', 'CLBG', 'N300,000 prize pool', 'All Nile students', 'A weekend build sprint on AI tools for smallholder farmers.', 'https://forms.gle/example4', -4, ['AgriTech'], [], 20),
+    // ten more sample listings, so the board and the landing page can be seen with a realistic amount of content
+    mk('demo-5', 'Student Climate Venture Fund', 'Funding', 'Regional climate fund', 'Up to N2,500,000 in equity-free funding', 'Student founders with a working prototype', 'Funding for student ventures cutting emissions or helping communities adapt, from clean cooking to flood alerts.', 'https://forms.gle/example5', 1, ['Climate', 'Energy'], ['Prototype', 'Launched'], 4),
+    mk('demo-6', 'Product Design Internship, Summer 2027', 'Internship', 'Partner fintech company', 'Paid 12-week placement, N150,000 a month', 'Final-year and penultimate-year students with a portfolio', 'Work with a product team on payments features used by small businesses. Remote-friendly, with two weeks on site in Abuja.', 'https://forms.gle/example6', 12, ['FinTech', 'Design'], [], 2),
+    mk('demo-7', 'HealthTech Innovation Challenge', 'Competition', 'Partner hospital network', 'N750,000 first prize and a hospital pilot', 'Teams of up to 4, at least one Nile University student', 'Build something that shortens waiting times, tracks medicines or helps patients follow treatment. Finalists test with real clinic staff.', 'https://forms.gle/example7', 5, ['HealthTech'], ['Prototype', 'Launched'], 5),
+    mk('demo-8', 'Founders Weekend: Idea to MVP', 'Event', 'CLBG', 'Two days of building with mentors, meals included', 'Any Nile University student, with or without a team', 'Bring an idea on Saturday morning and leave on Sunday evening with a clickable prototype and a 3-minute pitch.', 'https://forms.gle/example8', 3, [], ['Idea'], 1),
+    mk('demo-9', 'Early-Stage Incubator, Spring Intake', 'Incubator', 'University innovation office', 'Desk space, legal clinic and N200,000 stipend', 'Student teams still shaping their idea', 'Six months of weekly check-ins, help registering your company and access to the campus maker space.', 'https://forms.gle/example9', 18, ['EdTech', 'AgriTech'], ['Idea', 'Prototype'], 7),
+    mk('demo-10', 'Creative Economy Grant', 'Grant', 'Partner arts foundation', 'Grants of N300,000 to N800,000', 'Student-led ventures in media, music, fashion or design', 'For creative businesses ready to make their first products or grow an audience.', 'https://forms.gle/example10', 27, ['Media', 'Creative'], [], 3),
+    mk('demo-11', 'Logistics Startup Pitch Night', 'Competition', 'Partner logistics company', 'N400,000 prize and a paid pilot', 'Startups already serving customers', 'Five minutes on stage, five minutes of questions. The winner runs a three-month paid pilot with the partner.', 'https://forms.gle/example11', 9, ['Logistics', 'E-commerce'], ['Launched', 'Making revenue'], 2),
+    mk('demo-12', 'Fintech Builders Accelerator', 'Accelerator', 'Partner VC fund', 'USD 25,000 investment and 10 weeks of support', 'Registered startups with paying users', 'A ten-week programme ending in a demo day with investors from Lagos and Nairobi.', 'https://forms.gle/example12', 34, ['FinTech'], ['Launched', 'Making revenue'], 8),
+    mk('demo-13', 'Founder Office Hours', 'Other', 'CLBG', 'Free 30-minute sessions with working founders', 'Any Nile University student', 'Book a session to talk through your idea, a pitch deck or an application you are writing.', 'https://forms.gle/example13', 45, [], [], 1),
+    mk('demo-14', 'AgriTech Seed Grant', 'Grant', 'Partner agricultural foundation', 'Up to N1,500,000', 'Student startups working with farmers', 'Seed funding for tools that help smallholder farmers sell, store or finance their harvest.', 'https://forms.gle/example14', -10, ['AgriTech'], ['Prototype'], 30),
   ]
 }
 function readDemo(): Opportunity[] {

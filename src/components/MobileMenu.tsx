@@ -1,14 +1,20 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { logoutAction } from '@/app/actions'
+import { logoutAction, resetDemoAction } from '@/app/actions'
+import { SectionLink, type Section } from './SectionLink'
 
 // Phone navigation: a menu button that drops a full-width panel below the header.
 // It floats over the page (absolute), so opening it never shifts the layout.
-export default function MobileMenu({ admin }: { admin: boolean }) {
+// On admin pages the bottom tab bar holds Deadlines, Opportunities and Import, so this menu does not repeat them.
+// On public pages it holds the home page section links and Browse opportunities.
+export default function MobileMenu({ panel, email, demo, sections = [], current = null, home = false, onJump }:
+  { panel: boolean; email: string | null; demo: boolean; sections?: Section[]; current?: string | null; home?: boolean; onJump?: (id: string) => void }) {
   const [open, setOpen] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const pathname = usePathname()
+  const router = useRouter()
   const btn = useRef<HTMLButtonElement>(null)
 
   useEffect(() => { setOpen(false) }, [pathname])
@@ -20,35 +26,53 @@ export default function MobileMenu({ admin }: { admin: boolean }) {
   }, [open])
 
   const close = () => setOpen(false)
-  const on = (href: string) => (href === '/' ? pathname === '/' || pathname.startsWith('/o/') : pathname.startsWith(href))
-  const item = (href: string) =>
-    'flex min-h-[52px] w-full items-center justify-between rounded-xl px-4 text-left text-base font-semibold transition-colors active:bg-white/10 ' +
-    (on(href) ? 'bg-white/[.07] text-white' : 'text-[#C9D0E3] hover:bg-white/[.05] hover:text-white')
+  const reset = async () => { setResetting(true); await resetDemoAction(); setResetting(false); close(); router.refresh() }
+  const tap = (id: string) => () => { close(); onJump?.(id) }
+  const item = (on = false) =>
+    'flex min-h-[52px] w-full items-center justify-between rounded-xl px-4 text-left text-base font-semibold transition-colors active:bg-off ' +
+    (on ? 'bg-tint text-crimson' : 'text-navy hover:bg-off')
   const shown = open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'
 
   return (
-    <div className="md:hidden">
+    <>
       <button ref={btn} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}
-        className="-mr-2 grid h-11 w-11 place-items-center rounded-xl text-white transition hover:bg-white/10 active:scale-95">
+        className="-mr-2 grid h-11 w-11 place-items-center rounded-xl text-navy transition hover:bg-off active:scale-95">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
       </button>
       <div aria-hidden="true" onClick={close}
-        className={`absolute inset-x-0 top-full h-[100dvh] bg-navy-deep/50 transition-[opacity,visibility] duration-200 ${open ? 'visible opacity-100' : 'invisible opacity-0'}`} />
-      <nav id="mobile-menu" aria-label="Main"
-        className={`absolute inset-x-0 top-full border-b border-white/10 bg-navy px-3 pb-4 pt-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,.55)] transition-[opacity,transform,visibility] duration-200 ease-out ${shown}`}>
-        <Link href="/" onClick={close} className={item('/')} aria-current={on('/') ? 'page' : undefined}>Opportunities <Chevron /></Link>
-        {admin ? (
+        className={`absolute inset-x-0 top-full h-[100dvh] bg-navy/20 transition-[opacity,visibility] duration-200 ${open ? 'visible opacity-100' : 'invisible opacity-0'}`} />
+      <nav id="mobile-menu" aria-label={panel ? 'Account' : 'Main'}
+        className={`absolute inset-x-0 top-full border-b border-line bg-white px-3 pb-4 pt-2 shadow-lift transition-[opacity,transform,visibility] duration-200 ease-out ${shown}`}>
+        {panel ? (
           <>
-            <Link href="/admin" onClick={close} className={item('/admin')} aria-current={on('/admin') ? 'page' : undefined}>Deadlines <Chevron /></Link>
-            <form action={logoutAction} className="mt-2 border-t border-white/10 pt-2">
-              <button onClick={close} className={item('#')}>Sign out</button>
+            <Link href="/admin/opportunities/new" onClick={close} aria-current={pathname === '/admin/opportunities/new' ? 'page' : undefined}
+              className="flex min-h-[52px] w-full items-center gap-2.5 rounded-xl bg-crimson px-4 text-base font-semibold text-white transition-colors active:bg-crimson-dark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              New opportunity
+            </Link>
+            <Link href="/" onClick={close} className={item() + ' mt-1'}>View public board <Chevron /></Link>
+            <div className="mt-2 border-t border-line px-4 pb-1 pt-3">
+              <div className="text-xs text-muted">Signed in as</div>
+              <div className="truncate text-sm font-semibold text-navy">{email}</div>
+            </div>
+            {demo && <button type="button" onClick={reset} disabled={resetting} className={item() + ' disabled:opacity-60'}>{resetting ? 'Resetting...' : 'Reset demo data'}</button>}
+            <form action={logoutAction}>
+              <button onClick={close} className={item()}>Sign out</button>
             </form>
           </>
-        ) : null}
+        ) : (
+          <>
+            {sections.map((s) => (
+              <SectionLink key={s.id} id={s.id} home={home} onClick={tap(s.id)} className={item(current === s.id)} aria-current={current === s.id ? 'location' : undefined}>{s.label} <Chevron /></SectionLink>
+            ))}
+            <Link href="/opportunities" onClick={close} aria-current={pathname === '/opportunities' ? 'page' : undefined}
+              className="mt-2 flex min-h-[52px] w-full items-center justify-center rounded-xl bg-crimson px-4 text-base font-semibold text-white transition-colors active:bg-crimson-dark">Browse opportunities</Link>
+          </>
+        )}
       </nav>
-    </div>
+    </>
   )
 }
 

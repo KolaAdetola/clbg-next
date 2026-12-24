@@ -1,0 +1,62 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Two audiences, weighted equally when design trade-offs come up:
+
+- **Students (public board):** Nile University student founders and teams looking for competitions, grants and programmes they can enter. They often arrive from a flier shared in a CLBG WhatsApp group, usually on a phone, wanting to know quickly whether they qualify, what winning is worth and how long they have left.
+- **CLBG execs (admin):** the Collective Labs Builders Group team who post and manage opportunities, watch deadlines, and make fliers and WhatsApp messages to share them.
+
+## Product Purpose
+
+CLBG Opportunities collects startup opportunities that CLBG has checked and gets them in front of Nile University students in time to apply. It has two jobs:
+
+1. **Send fliers with messages.** Pick an opportunity, get a branded flier (portrait, square or 9:16 status) and a ready WhatsApp message, then share them together.
+2. **Track the dates.** The Deadlines screen shows what is open, what closes in 3 days or less (time for a reminder), this week, later, drafts and recently closed.
+
+Success means students find opportunities that fit them and apply before the deadline, and execs can post and share them with little effort.
+
+## Positioning
+
+Every opportunity is checked by CLBG, the list is made for Nile University student startups, and it spreads through branded fliers in the CLBG WhatsApp groups. A generic list of startup competitions offers none of these three.
+
+## Operating Context
+
+- Students mostly arrive from WhatsApp, on a phone, by tapping a share link or scanning the QR code on a flier.
+- Applications happen on the organiser's own page (for example a Google Form). The product links out and does not track students or applications.
+- Execs share on phones through the share sheet (flier and message together). On a computer, the flier downloads and the message is copied to paste as the caption, because WhatsApp links can't attach images.
+- Opportunities come in by hand or as bulk imports (.xlsx, .csv, .md), which land as drafts for review.
+
+## Capabilities and Constraints
+
+- Public pages: `/` board with deadline countdowns, type/sector/stage filters and search; `/o/[id]` details page with a live countdown and an Apply button.
+- Admin pages: `/admin` Deadlines; `/admin/opportunities` (post, edit, open/close, delete, copy link); `/admin/import`; `/admin/flier/[id]` flier and message studio with New opportunity and Deadline reminder modes, Navy, Crimson, Light and Gold frame themes, and a QR code for the apply link on every flier.
+- Opportunity fields: title, type, organiser, offer (what winning is worth), eligibility, deadline, external link, sectors, stages, description, status (draft, published, closed).
+- Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
+- The public site has no links to the admin. `/admin/*` needs an exec login.
+- Stack in place: Next.js 15 (App Router), Tailwind CSS 3, Neon Postgres, server actions for writes. Demo mode runs without a database.
+
+## Brand Commitments
+
+- Name: CLBG Opportunities, by Collective Labs Builders Group (CLBG), for Nile University.
+- The colours already used in the site and fliers are the official CLBG colours and must be kept: navy `#0B132B` (deep `#060B18`), crimson `#8B1E3F` (dark `#681B2D`) and gold `#C6A15B`.
+- Logo: `public/logo.png`, used in the header and as a small mark on fliers. Without it, the "CL" mark is shown.
+
+## Evidence on Hand
+
+- Real opportunities entered by execs (in the database, or `.data/demo.json` in demo mode).
+- No past winners, testimonials, partner logos or usage figures are available. Don't invent any.
+
+## Product Principles
+
+1. The deadline comes first. Always show how long is left, in Lagos time.
+2. Phone and WhatsApp first: most students arrive from a shared flier, so the board and details pages must work well on phones.
+3. Students apply on the organiser's page. Make the apply link and who can apply clear, and never collect student data.
+4. Sharing should take execs one step: one flier and one ready message, sent together.
+5. Only CLBG-checked opportunities are shown, and drafts stay hidden until an exec publishes them.

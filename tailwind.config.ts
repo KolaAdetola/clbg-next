@@ -12,6 +12,9 @@ export default {
         crimson: { DEFAULT: '#8B1E3F', dark: '#681B2D' },
         gold: '#C6A15B',
         off: '#F6F7FA',
+        page: '#F3F4F7', // page background behind the white panels
+        side: '#EEF0F4', // admin sidebar
+        tint: '#FBF1F4', // pale crimson: next-deadline block, selected chips and toggles
         line: '#E4E7EE',
         muted: '#667085',
       },

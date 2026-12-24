@@ -1,31 +1,43 @@
 import { getSession } from '@/lib/auth'
-import { hasDb } from '@/lib/db'
+import { hasDb, listOpportunities } from '@/lib/db'
+import { isClosed } from '@/lib/util'
 import { redirect } from 'next/navigation'
 import SideLink from '@/components/SideLink'
-import ResetDemo from '@/components/ResetDemo'
+import AdminTopBar, { type SearchItem } from '@/components/AdminTopBar'
+import AdminFrame from '@/components/AdminFrame'
+import DemoBanner from '@/components/DemoBanner'
+import { cookies } from 'next/headers'
 
+// Admin shell. Desktop: a full-height, retractable sidebar (logo + Deadlines, Opportunities, Import) and, to its right,
+// the white top bar over the content. Phones: no sidebar; the top bar plus the bottom tab bar.
+// The content column clips sideways overflow, so full-width bars inside it (.bleed-bar) stop at the sidebar.
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const s = await getSession()
   if (!s) redirect('/admin/login')
+  const items: SearchItem[] = (await listOpportunities(true)).map((o) => ({
+    id: String(o.id), title: o.title, organiser: o.organiser || '', type: o.type,
+    state: o.status === 'draft' ? 'Draft' : isClosed(o) ? 'Closed' : 'Open',
+  }))
   return (
-    <div className="md:grid md:min-h-[calc(100dvh-69px)] md:grid-cols-[240px_1fr]">
-      {/* desktop sidebar */}
-      <aside className="hidden bg-navy p-[22px_14px] text-[#c3cadb] md:sticky md:top-[69px] md:block md:h-[calc(100dvh-69px)] md:self-start">
-        <SideLink href="/admin" exact>Deadlines</SideLink>
-        <SideLink href="/admin/opportunities">Opportunities</SideLink>
-        <SideLink href="/admin/import">Import from file</SideLink>
-        <div className="px-3 py-4 text-xs text-[#8C97B5]">Signed in as<br />{s.email}</div>
-        {!hasDb && <div className="px-3"><ResetDemo /></div>}
-      </aside>
+    <AdminFrame initialCollapsed={(await cookies()).get('clbg_side')?.value === 'collapsed'} nav={<>
+      <SideLink variant="side" icon="deadlines" href="/admin" exact>Deadlines</SideLink>
+      <SideLink variant="side" icon="list" href="/admin/opportunities">Opportunities</SideLink>
+      <SideLink variant="side" icon="import" href="/admin/import">Import</SideLink>
+    </>}>
+      <div className="min-w-0 [overflow-x:clip]">
+        {!hasDb && <DemoBanner inPanel />}
+        <AdminTopBar email={s.email} demo={!hasDb} items={items} />
+        <main className="wrap min-h-[calc(100dvh-69px)] py-6 md:py-8">{children}</main>
+      </div>
+
       {/* phone bottom tab bar; body gets matching bottom padding (see .tabbar in globals.css) */}
-      <nav aria-label="Admin" className="tabbar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy/[.97] backdrop-blur md:hidden">
+      <nav aria-label="Admin tabs" className="tabbar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white md:hidden">
         <div className="tabbar-inner grid grid-cols-3">
-          <SideLink variant="tab" icon="deadlines" href="/admin" exact>Deadlines</SideLink>
-          <SideLink variant="tab" icon="list" href="/admin/opportunities">Opportunities</SideLink>
-          <SideLink variant="tab" icon="import" href="/admin/import">Import</SideLink>
+          <SideLink icon="deadlines" href="/admin" exact>Deadlines</SideLink>
+          <SideLink icon="list" href="/admin/opportunities">Opportunities</SideLink>
+          <SideLink icon="import" href="/admin/import">Import</SideLink>
         </div>
       </nav>
-      <div className="min-w-0 px-4 py-6 md:px-10 md:py-9">{children}</div>
-    </div>
+    </AdminFrame>
   )
 }

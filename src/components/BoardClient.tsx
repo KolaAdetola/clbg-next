@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import OppCard from './OppCard'
-import { TYPES, STAGES, isClosed } from '@/lib/util'
+import Link from 'next/link'
+import DeadlinePill from './DeadlinePill'
+import { TYPES, STAGES, isClosed, wholeDaysLeft, fmtDate } from '@/lib/util'
 import type { Opportunity } from '@/lib/types'
 
 const PAGE = 9
@@ -60,15 +61,10 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
 
   const pillSelect = 'min-h-[44px] !w-full !rounded-full !px-4 !py-2 md:!w-auto mouse:min-h-[40px] md:!px-3.5 md:!py-2 md:!text-[13.5px]'
   return (
-    <main className="wrap">
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 md:mt-12">
-        <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.01em]">
-          <span aria-hidden="true" className="grid grid-cols-2 gap-[3px]">
-            <span className="h-[7px] w-[7px] rounded-[2px] bg-crimson" /><span className="h-[7px] w-[7px] rounded-[2px] bg-navy" />
-            <span className="h-[7px] w-[7px] rounded-[2px] bg-navy" /><span className="h-[7px] w-[7px] rounded-[2px] bg-navy" />
-          </span>
-          Browse by category
-        </h2>
+    <main className="wrap mt-4 md:mt-6">
+      <div className="card px-5 pb-8 pt-10 sm:px-8 md:px-12 md:pb-12 md:pt-14">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <h1 className="font-extrabold leading-tight tracking-[-.03em] [font-size:clamp(30px,4.6vw,52px)]">{showClosed ? 'All opportunities' : 'Open now'}</h1>
         <p aria-live="polite" className="text-[13.5px] text-muted">
           Showing: <b className="font-semibold text-navy">{type}</b> <span aria-hidden="true">·</span> <span className="tnum">{shown.length}</span> {shown.length === 1 ? 'opportunity' : 'opportunities'}
         </p>
@@ -83,7 +79,7 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
             <button key={t} type="button" role="tab" aria-selected={on} aria-controls="board-results" tabIndex={on ? 0 : -1}
               className={'chip gap-2 ' + (on ? 'chip-on' : '')} onClick={() => setType(t)}>
               {t}
-              <span className={'tnum grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold ' + (on ? 'bg-white/15 text-white' : 'bg-off text-muted')}>
+              <span className={'tnum grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold ' + (on ? 'bg-crimson/10 text-crimson' : 'bg-off text-muted')}>
                 {t === 'All' ? base.length : counts[t] || 0}
               </span>
             </button>
@@ -102,7 +98,7 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
           Filters{active > 0 && <span className="ml-2 grid h-5 min-w-5 place-items-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-white">{active}</span>}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className={'ml-1.5 transition-transform duration-200 ' + (filtersOpen ? 'rotate-180' : '')}><path d="M6 9l6 6 6-6" /></svg>
         </button>
-        <div id="board-filters" className={(filtersOpen ? 'grid' : 'hidden') + ' grid-cols-1 gap-2 rounded-2xl border border-line bg-white p-3 shadow-soft md:flex md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none'}>
+        <div id="board-filters" className={(filtersOpen ? 'grid' : 'hidden') + ' grid-cols-1 gap-2 rounded-[14px] border border-line bg-white p-3 md:flex md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none'}>
           {sectors.length > 0 && <select aria-label="Sector" className={pillSelect} value={sector} onChange={(e) => setSector(e.target.value)}><option value="All">All sectors</option>{sectors.map((s) => <option key={s}>{s}</option>)}</select>}
           <select aria-label="Stage" className={pillSelect} value={stage} onChange={(e) => setStage(e.target.value)}><option value="All">All stages</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
           <button type="button" aria-pressed={showClosed} className={'chip justify-center md:justify-start ' + (showClosed ? 'chip-on' : '')} onClick={() => setShowClosed(!showClosed)}>Show closed</button>
@@ -111,14 +107,29 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
 
       <div id="board-results" role="tabpanel" aria-label={`${type} opportunities`}>
         {!shown.length ? (
-          <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-[#D3D8E3] bg-white/70 px-6 py-14 text-center">
+          <div className="flex flex-col items-center gap-4 rounded-[14px] border border-dashed border-[#D3D8E3] bg-white px-6 py-14 text-center">
             <p className="max-w-[44ch] text-[15px] text-muted">No opportunities match right now. Try another category or check back soon.</p>
             {filtered && <button type="button" className="btn btn-ghost btn-sm !rounded-full" onClick={clear}>Clear filters</button>}
           </div>
         ) : (
-          <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))] md:gap-[22px]">
-            {shown.slice(0, limit).map((o, i) => <OppCard key={o.id} o={o} i={i % PAGE} />)}
-          </div>
+          <ul className="border-t border-line [&>li:last-child]:border-b-0">
+            {shown.slice(0, limit).map((o) => {
+              const closed = isClosed(o), days = wholeDaysLeft(o.deadline)
+              return (
+                <li key={o.id} className="grid gap-x-7 gap-y-3 border-b border-line py-7 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-center">
+                  <div suppressHydrationWarning>
+                    {!closed && days >= 1 ? <><b className="tnum block font-head text-[44px] font-extrabold leading-none text-crimson">{days}</b><span>{days === 1 ? 'day left' : 'days left'}</span></> : <DeadlinePill o={o} />}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xl font-extrabold leading-snug"><Link href={`/o/${o.id}`} className="text-navy hover:text-crimson">{o.title}</Link></h3>
+                    <p className="text-muted">{o.organiser ? `${o.organiser}. ` : ''}{o.type}. Closes {fmtDate(o.deadline)}.</p>
+                    {o.offer && <p className="mt-1">{o.offer}</p>}
+                  </div>
+                  <Link href={`/o/${o.id}`} className="font-semibold text-crimson underline" aria-label={`View details for ${o.title}`}>View details</Link>
+                </li>
+              )
+            })}
+          </ul>
         )}
         {more > 0 && (
           <div className="mt-8 flex justify-center">
@@ -127,6 +138,7 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
             </button>
           </div>
         )}
+      </div>
       </div>
     </main>
   )

@@ -15,29 +15,29 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const ok = /^https?:\/\//.test(o.external_url || '')
   return (
     <main>
-      <section className="hero-bg hero-grid relative isolate overflow-hidden pb-14 pt-9 text-white">
-        <div className="wrap">
-          <Link href="/" className="text-sm font-medium text-[#aeb7cd]">&larr; All opportunities</Link>
-          <div className="mb-3 mt-[18px] flex flex-wrap items-center gap-2.5"><span className="tag !text-gold">{o.type}</span><DeadlinePill o={o} /></div>
+      <section className="wrap pt-4 md:pt-6">
+        <div className="card px-5 pb-10 pt-7 sm:px-8 md:px-12 md:pb-12">
+          <Link href="/opportunities" className="text-sm font-medium text-muted hover:text-navy">&larr; All opportunities</Link>
+          <div className="mb-3 mt-[18px] flex flex-wrap items-center gap-2.5"><span className="tag">{o.type}</span><DeadlinePill o={o} /></div>
           <h1 className="max-w-[22ch] [font-size:clamp(30px,4.6vw,46px)] font-extrabold tracking-[-.03em]">{o.title}</h1>
-          {o.organiser && <p className="mt-3 text-base text-[#aeb7cd]">by {o.organiser}</p>}
+          {o.organiser && <p className="mt-3 text-base text-muted">by {o.organiser}</p>}
         </div>
       </section>
-      <div className="wrap relative -mt-6 mb-16 grid gap-7 md:grid-cols-[1.6fr_1fr]">
-        <div>
-          {o.description && <p className="mb-5 mt-11 whitespace-pre-wrap text-[17.5px] leading-[1.7] text-[#27304a]">{o.description}</p>}
-          <dl className={'panel grid gap-5 ' + (o.description ? '' : 'mt-11')}>
-            {o.offer && <div><dt className="kicker">What winning is worth</dt><dd className="mt-1 font-head text-[22px] font-bold tracking-tight text-[#6b4f12]">{o.offer}</dd></div>}
+      <div className="wrap mt-4 grid gap-4 md:mt-6 md:grid-cols-[1.6fr_1fr] md:gap-6">
+        <div className="grid content-start gap-4 md:gap-6">
+          {o.description && <p className="panel m-0 whitespace-pre-wrap text-[17.5px] leading-[1.7] text-[#27304a] md:p-8">{o.description}</p>}
+          <dl className="panel m-0 grid gap-5 md:p-8">
+            {o.offer && <div><dt className="kicker">What winning is worth</dt><dd className="mt-1 font-head text-[22px] font-bold tracking-tight text-navy">{o.offer}</dd></div>}
             {o.eligibility && <div><dt className="kicker">Who can apply</dt><dd className="mt-1">{o.eligibility}</dd></div>}
-            <div><dt className="kicker">Sectors</dt><dd className="mt-1">{o.sectors?.length ? o.sectors.join(', ') : 'Every sector'}</dd></div>
-            <div><dt className="kicker">Stages</dt><dd className="mt-1">{o.stages?.length ? o.stages.join(', ') : 'Every stage'}</dd></div>
+            <div><dt className="kicker">Sectors</dt><dd className="mt-2"><Tags items={o.sectors} none="Every sector" /></dd></div>
+            <div><dt className="kicker">Stages</dt><dd className="mt-2"><Tags items={o.stages} none="Every stage" /></dd></div>
             <div><dt className="kicker">Deadline</dt><dd className="mt-1">{fmtDateTime(o.deadline)}</dd></div>
           </dl>
         </div>
         {/* on phones an open opportunity uses the sticky apply bar below instead of this panel */}
         <aside className={'panel self-start md:sticky md:top-[92px] ' + (!closed && ok ? 'max-md:hidden' : '')}>
           {closed ? (
-            <><h3 className="text-lg font-bold">Closed</h3><p className="text-muted">This one is no longer open. <Link href="/" className="text-crimson">Browse open opportunities</Link>.</p></>
+            <><h3 className="text-lg font-bold">Closed</h3><p className="text-muted">This one is no longer open. <Link href="/opportunities" className="text-crimson">Browse open opportunities</Link>.</p></>
           ) : (
             <>
               <span className="kicker mb-3 block">Time left to apply</span>
@@ -57,5 +57,15 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         </div>
       )}
     </main>
+  )
+}
+
+// Sectors and stages as tags. They label the listing; they are not buttons.
+function Tags({ items, none }: { items?: string[]; none: string }) {
+  if (!items?.length) return <span>{none}</span>
+  return (
+    <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+      {items.map((t) => <li key={t} className="rounded-full border border-line bg-off px-3 py-1 text-[13.5px] font-medium leading-snug text-navy">{t}</li>)}
+    </ul>
   )
 }

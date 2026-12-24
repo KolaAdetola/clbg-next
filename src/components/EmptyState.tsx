@@ -7,7 +7,7 @@ const ICONS: Record<string, React.ReactNode> = {
 // Quiet, centred empty state used by the board, admin lists and the 404 page.
 export default function EmptyState({ title, children, actions, icon = 'search' }: { title: string; children?: React.ReactNode; actions?: React.ReactNode; icon?: keyof typeof ICONS }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#D3D8E3] bg-white/70 px-6 py-14 text-center">
+    <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[#D3D8E3] bg-white px-6 py-14 text-center">
       <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-white text-crimson shadow-soft ring-1 ring-line">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[icon]}</svg>
       </span>

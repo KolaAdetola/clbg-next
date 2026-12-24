@@ -8,6 +8,19 @@ export function isClosed(o: any) {
 }
 
 export const daysLeft = (d) => Math.ceil((new Date(d).getTime() - Date.now()) / 864e5)
+// whole days remaining, the same count timeLeft() shows on the dashboard and board
+export const wholeDaysLeft = (d: any) => Math.floor((new Date(d).getTime() - Date.now()) / 864e5)
+
+// drop tracking tags (utm_*, fbclid, gclid) so they are not printed on fliers
+export function cleanUrl(url: string) {
+  try {
+    const u = new URL(url)
+    const bad = [...u.searchParams.keys()].filter((k) => /^(utm_.*|fbclid|gclid)$/i.test(k))
+    if (!bad.length) return url
+    bad.forEach((k) => u.searchParams.delete(k))
+    return u.href
+  } catch { return url }
+}
 
 export function timeLeft(deadline: any) {
   const ms = new Date(deadline).getTime() - Date.now()
@@ -32,10 +45,10 @@ export const endOfDayISO = (ymd: string) => new Date(`${ymd}T23:59:00+01:00`).to
 
 export const oppLink = (id) => `${PUBLIC_URL}/o/${id}`
 
-export const applyLink = (o) => (o.external_url && /^https?:\/\//.test(o.external_url) ? o.external_url : oppLink(o.id))
+export const applyLink = (o) => (o.external_url && /^https?:\/\//.test(o.external_url) ? cleanUrl(o.external_url) : oppLink(o.id))
 
 export function whatsappCaption(o: any, mode: any = 'new') {
-  const left = daysLeft(o.deadline)
+  const left = wholeDaysLeft(o.deadline)
   const head = mode === 'reminder'
     ? `*REMINDER: ${left <= 0 ? 'closes today' : left === 1 ? 'closes tomorrow' : `${left} days left`}*\n\n`
     : ''

@@ -95,7 +95,7 @@ export default function RowActions({ id, status, title }: { id: string; status: 
 
   return (
     <div className="flex items-center justify-end gap-2" aria-busy={pending}>
-      <Link className="btn btn-sm btn-navy btn-sq" href={`/admin/flier/${id}`} title="Flier" aria-label={`Flier for ${title}`}><Icon name="flier" /></Link>
+      <Link className="btn btn-sm btn-ghost btn-sq" href={`/admin/flier/${id}`} title="Flier" aria-label={`Flier for ${title}`}><Icon name="flier" /></Link>
       <button type="button" className="btn btn-sm btn-ghost btn-sq" onClick={copy} title={copyLabel} aria-label={copyLabel}><Icon name={copied ? 'check' : 'link'} /></button>
       <Link className="btn btn-sm btn-ghost btn-sq" href={`/admin/opportunities/${id}/edit`} title="Edit" aria-label={`Edit ${title}`}><Icon name="edit" /></Link>
       <MoreMenu items={more} title={title} />

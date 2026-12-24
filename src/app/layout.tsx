@@ -5,6 +5,8 @@ import Footer from '@/components/Footer'
 import PublicOnly from '@/components/PublicOnly'
 import { getSession } from '@/lib/auth'
 import { hasDb } from '@/lib/db'
+import { publicList } from '@/lib/board'
+import { isClosed } from '@/lib/util'
 
 export const metadata: Metadata = {
   title: 'CLBG Opportunities | Collective Labs Builders Group',
@@ -12,10 +14,13 @@ export const metadata: Metadata = {
 }
 
 // viewportFit 'cover' lets env(safe-area-inset-*) report the iPhone home-indicator area for the bottom bars
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B132B', viewportFit: 'cover' }
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFFFF', viewportFit: 'cover' }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession()
+  // The navbar hides its Deadlines link when nothing is open (the home page then has no Deadlines section).
+  let deadlines = true
+  try { deadlines = (await publicList()).some((o) => !isClosed(o)) } catch {}
   return (
     <html lang="en">
       <head>
@@ -24,7 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <Header admin={!!session} demo={!hasDb} />
+        <Header email={session?.email ?? null} demo={!hasDb} deadlines={deadlines} />
         {children}
         <PublicOnly><Footer /></PublicOnly>
       </body>
