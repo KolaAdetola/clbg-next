@@ -1,4 +1,4 @@
--- CLBG Opportunities (Neon Postgres). Run once: npm run db:setup  (or paste into the Neon SQL Editor)
+-- Collective Labs Opportunities (Neon Postgres). Run once: npm run db:setup  (or paste into the Neon SQL Editor)
 create extension if not exists "pgcrypto";
 
 create table if not exists opportunities (

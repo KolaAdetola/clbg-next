@@ -65,7 +65,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
             <h1 className="max-w-[12ch] animate-rise font-extrabold leading-[1.02] tracking-[-.035em] [font-size:clamp(40px,8vw,96px)]">Find it before it closes</h1>
             <div className="lg:pb-2">
-              <p className="mt-6 max-w-[56ch] text-[17px] text-muted md:text-lg lg:mt-0">Competitions, funding and fellowships for student startups at Nile University of Nigeria, from Collective Labs Builders Group.</p>
+              <p className="mt-6 max-w-[56ch] text-[17px] text-muted md:text-lg lg:mt-0">Competitions, funding and fellowships for student startups at Nile University of Nigeria, from Collective Labs.</p>
               <Link href="/opportunities" className="btn mt-7">Browse opportunities</Link>
             </div>
           </div>

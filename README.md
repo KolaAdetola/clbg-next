@@ -1,6 +1,6 @@
-# CLBG Opportunities (Next.js + Tailwind + Neon)
+# Collective Labs Opportunities (Next.js + Tailwind + Neon)
 
-A standalone CLBG product with two jobs:
+A standalone Collective Labs product with two jobs:
 1. **Send fliers with messages.** Pick an opportunity, get a branded flier (portrait, square or 9:16 status) and a ready WhatsApp message, then share them together.
 2. **Track the dates.** The Deadlines screen shows what is open, what closes in 3 days or less (time for a reminder), this week, later, drafts and recently closed.
 

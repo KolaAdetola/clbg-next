@@ -22,7 +22,7 @@ const Hint = ({ children }: { children: React.ReactNode }) => <p className="mb-2
 
 export default function OppForm({ initial }: { initial?: Opportunity }) {
   const r = useRouter()
-  const [f, setF] = useState<any>(initial ? { ...initial, deadline: toDateInput(initial.deadline), external_url: initial.external_url || '' } : { title: '', type: 'Competition', organiser: 'CLBG', description: '', offer: '', eligibility: 'Nile University students', deadline: '', external_url: '', stages: [], status: 'draft' })
+  const [f, setF] = useState<any>(initial ? { ...initial, deadline: toDateInput(initial.deadline), external_url: initial.external_url || '' } : { title: '', type: 'Competition', organiser: 'Collective Labs', description: '', offer: '', eligibility: 'Nile University students', deadline: '', external_url: '', stages: [], status: 'draft' })
   const [sectors, setSectors] = useState((initial?.sectors || []).join(', '))
   const [err, setErr] = useState('')
   const [bad, setBad] = useState<string[]>([])
@@ -50,7 +50,7 @@ export default function OppForm({ initial }: { initial?: Opportunity }) {
   const days = f.deadline ? wholeDaysLeft(endOfDayISO(f.deadline)) : null
   const preview = {
     preview: true, type: f.type, title: f.title.trim() || 'Your title goes here', organiser: f.organiser, offer: f.offer || 'What students get shows up here.',
-    eligibility: f.eligibility, deadline: f.deadline ? endOfDayISO(f.deadline) : '', external_url: f.external_url.trim(),
+    eligibility: f.eligibility, deadline: f.deadline ? endOfDayISO(f.deadline) : '', external_url: f.external_url.trim(), id: initial?.id,
   }
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); save() }}>

@@ -4,7 +4,7 @@ import BoardClient from '@/components/BoardClient'
 import { TYPES } from '@/lib/util'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Opportunities | CLBG Opportunities' }
+export const metadata: Metadata = { title: 'Opportunities | Collective Labs Opportunities' }
 
 type SP = Promise<{ q?: string | string[]; type?: string | string[] }>
 const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) || ''

@@ -10,12 +10,12 @@ web
 
 Two audiences, weighted equally when design trade-offs come up:
 
-- **Students (public board):** Nile University student founders and teams looking for competitions, grants and programmes they can enter. They often arrive from a flier shared in a CLBG WhatsApp group, usually on a phone, wanting to know quickly whether they qualify, what winning is worth and how long they have left.
-- **CLBG execs (admin):** the Collective Labs Builders Group team who post and manage opportunities, watch deadlines, and make fliers and WhatsApp messages to share them.
+- **Students (public board):** Nile University student founders and teams looking for competitions, grants and programmes they can enter. They often arrive from a flier shared in a Collective Labs WhatsApp group, usually on a phone, wanting to know quickly whether they qualify, what winning is worth and how long they have left.
+- **Collective Labs execs (admin):** the Collective Labs team who post and manage opportunities, watch deadlines, and make fliers and WhatsApp messages to share them.
 
 ## Product Purpose
 
-CLBG Opportunities collects startup opportunities that CLBG has checked and gets them in front of Nile University students in time to apply. It has two jobs:
+Collective Labs Opportunities collects startup opportunities that Collective Labs has checked and gets them in front of Nile University students in time to apply. It has two jobs:
 
 1. **Send fliers with messages.** Pick an opportunity, get a branded flier (portrait, square or 9:16 status) and a ready WhatsApp message, then share them together.
 2. **Track the dates.** The Deadlines screen shows what is open, what closes in 3 days or less (time for a reminder), this week, later, drafts and recently closed.
@@ -24,7 +24,7 @@ Success means students find opportunities that fit them and apply before the dea
 
 ## Positioning
 
-Every opportunity is checked by CLBG, the list is made for Nile University student startups, and it spreads through branded fliers in the CLBG WhatsApp groups. A generic list of startup competitions offers none of these three.
+Every opportunity is checked by Collective Labs, the list is made for Nile University student startups, and it spreads through branded fliers in the Collective Labs WhatsApp groups. A generic list of startup competitions offers none of these three.
 
 ## Operating Context
 
@@ -44,8 +44,8 @@ Every opportunity is checked by CLBG, the list is made for Nile University stude
 
 ## Brand Commitments
 
-- Name: CLBG Opportunities, by Collective Labs Builders Group (CLBG), for Nile University.
-- The colours already used in the site and fliers are the official CLBG colours and must be kept: navy `#0B132B` (deep `#060B18`), crimson `#8B1E3F` (dark `#681B2D`) and gold `#C6A15B`.
+- Name: Collective Labs Opportunities, by Collective Labs (formerly Collective Labs Builders Group, CLBG), for Nile University.
+- The colours already used in the site and fliers are the official Collective Labs colours and must be kept: navy `#0B132B` (deep `#060B18`), crimson `#8B1E3F` (dark `#681B2D`) and gold `#C6A15B`.
 - Logo: `public/logo.png`, used in the header and as a small mark on fliers. Without it, the "CL" mark is shown.
 
 ## Evidence on Hand
@@ -59,4 +59,4 @@ Every opportunity is checked by CLBG, the list is made for Nile University stude
 2. Phone and WhatsApp first: most students arrive from a shared flier, so the board and details pages must work well on phones.
 3. Students apply on the organiser's page. Make the apply link and who can apply clear, and never collect student data.
 4. Sharing should take execs one step: one flier and one ready message, sent together.
-5. Only CLBG-checked opportunities are shown, and drafts stay hidden until an exec publishes them.
+5. Only Collective Labs-checked opportunities are shown, and drafts stay hidden until an exec publishes them.

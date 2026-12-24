@@ -32,7 +32,7 @@ export async function signIn(email: string, password: string): Promise<boolean> 
     const ok = await bcrypt.compare(password || '', hash)
     if (!a || !ok) return false
   }
-  const token = await new SignJWT({ email: email || 'demo-admin@clbg.local' }).setProtectedHeader({ alg: 'HS256' }).setIssuedAt().setExpirationTime('7d').sign(key())
+  const token = await new SignJWT({ email: email || 'demo-admin@collectivelabs.local' }).setProtectedHeader({ alg: 'HS256' }).setIssuedAt().setExpirationTime('7d').sign(key())
   ;(await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 7 })
   return true
 }

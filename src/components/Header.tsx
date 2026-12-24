@@ -10,7 +10,7 @@ export default function Header({ email, demo, deadlines }: { email: string | nul
       {WHATSAPP_URL && (
         <PublicOnly><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"
           className="block border-b border-crimson/15 bg-tint px-3 py-2 text-center text-[12.5px] font-semibold text-crimson transition-colors hover:bg-[#F3E2E8]">
-          New fliers and deadline reminders are shared in the CLBG WhatsApp group. <span className="whitespace-nowrap underline-offset-2 hover:underline">Join here &rarr;</span>
+          New fliers and deadline reminders are shared in the Collective Labs WhatsApp group. <span className="whitespace-nowrap underline-offset-2 hover:underline">Join here &rarr;</span>
         </a></PublicOnly>
       )}
       <NavBar email={email} demo={demo} deadlines={deadlines} />

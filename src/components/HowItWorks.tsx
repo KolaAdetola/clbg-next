@@ -1,7 +1,7 @@
 const STEPS = [
   {
     n: '01', title: 'Discover', icon: <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></>,
-    text: 'Browse competitions, grants and programmes that CLBG has checked for student startups, filtered by sector and stage.',
+    text: 'Browse competitions, grants and programmes that Collective Labs has checked for student startups, filtered by sector and stage.',
   },
   {
     n: '02', title: 'Get ready', icon: <><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></>,

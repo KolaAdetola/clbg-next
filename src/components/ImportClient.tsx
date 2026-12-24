@@ -42,7 +42,7 @@ export default function ImportClient() {
           <p className="mt-2 text-xs text-muted"><b>Sheet or CSV:</b> first row is headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year.</p>
           <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] border border-line bg-off p-3.5 text-[13px]">{`## Nile Founders Pitch Challenge
 Type: Competition
-Organiser: CLBG
+Organiser: Collective Labs
 Offer: N500,000 seed grant
 Eligibility: Nile University students
 Deadline: 31/01/2027

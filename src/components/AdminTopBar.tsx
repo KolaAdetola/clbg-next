@@ -34,7 +34,7 @@ export default function AdminTopBar({ email, demo, items }: { email: string; dem
       <div className="flex h-[68px] items-center gap-3 px-4 sm:px-6 md:grid md:grid-cols-[1fr_minmax(0,440px)_1fr]">
         <Link href="/admin" className="flex min-h-[44px] items-center gap-3 text-navy md:hidden">
           <Logo />
-          <span className="font-head text-[17px] font-extrabold leading-none tracking-[.04em]">CLBG
+          <span className="font-head text-[17px] font-extrabold leading-none tracking-[-.01em]">Collective Labs
             <small className="mt-1 block font-sans text-[11px] font-medium uppercase tracking-[.14em] text-muted">Opportunities</small></span>
         </Link>
         <div aria-hidden="true" className="hidden md:block" />
@@ -135,5 +135,5 @@ const SearchGlyph = ({ size }: { size: number }) => (
 
 export const Logo = () => process.env.NEXT_PUBLIC_HAS_LOGO
   // eslint-disable-next-line @next/next/no-img-element
-  ? <img src="/logo.png" alt="CLBG logo" className="h-[38px] w-auto max-w-[120px] object-contain" />
+  ? <img src="/logo.png" alt="Collective Labs logo" className="h-[38px] w-auto max-w-[120px] object-contain" />
   : <span className="grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-crimson font-head text-sm font-extrabold tracking-wide text-white">CL</span>

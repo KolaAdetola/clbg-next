@@ -9,8 +9,8 @@ import { publicList } from '@/lib/board'
 import { isClosed } from '@/lib/util'
 
 export const metadata: Metadata = {
-  title: 'CLBG Opportunities | Collective Labs Builders Group',
-  description: 'Competitions, grants and programmes for student startups at Nile University, curated by CLBG.',
+  title: 'Collective Labs Opportunities',
+  description: 'Competitions, grants and programmes for student startups at Nile University, curated by Collective Labs.',
 }
 
 // viewportFit 'cover' lets env(safe-area-inset-*) report the iPhone home-indicator area for the bottom bars
