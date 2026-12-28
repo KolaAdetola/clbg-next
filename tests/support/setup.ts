@@ -1,4 +1,5 @@
-import { vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { inject, vi } from 'vitest'
 import { guardFetch, TEST_URL } from './guard.mjs'
 import { startLocalNeon } from './neon-local.mjs'
 
@@ -7,7 +8,7 @@ process.env.AUTH_SECRET = 'test-secret-test-secret-test-secret-0123'
 process.env.NEXT_PUBLIC_SITE_URL = 'https://site.test'
 
 // One database per test file, in this process
-const local = await startLocalNeon()
+const local = await startLocalNeon(new Blob([readFileSync(inject('snapshot' as never) as string)]))
 guardFetch(async (init: any) => { const r = await local.handle(init.body); return new Response(r.body, { status: r.status }) }, { only: true })
 
 const world = { jar: new Map<string, string>(), ip: '10.0.0.1', loadSchema: local.loadSchema }
@@ -24,4 +25,11 @@ vi.mock('next/headers', () => {
       delete: (n: string) => { w().jar.delete(n) },
     }),
   }
+})
+
+// Real password hashing at its lowest cost, so tests that sign up many people stay quick
+vi.mock('bcryptjs', async (original) => {
+  const real: any = await original()
+  const quick = { ...(real.default || real), hash: (pw: string) => (real.default || real).hash(pw, 4) }
+  return { ...real, default: quick, hash: quick.hash }
 })

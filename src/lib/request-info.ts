@@ -16,5 +16,16 @@ export async function siteOrigin() {
   return `${h.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https')}://${host}`
 }
 
-// Only same-site paths are followed after sign-in, never another domain.
-export const safeNext = (n?: string | null) => (n && /^\/(?!\/)[\w\-/?=&#.%]*$/.test(n) && !n.startsWith('/admin') ? n : '/account')
+/**
+ * Only our own pages are followed after sign-in, never another site or the admin area. The address is
+ * resolved first, the way a browser does it, so "/a/..//evil.com" and "/\\evil.com" are seen for what they are.
+ */
+export function safeNext(n?: string | null): string {
+  const home = '/account'
+  if (!n || !n.startsWith('/')) return home
+  try {
+    const u = new URL(n, 'http://x')
+    if (u.origin !== 'http://x' || u.pathname.includes('//') || /^\/admin(\/|$)/i.test(u.pathname)) return home
+    return u.pathname + u.search + u.hash
+  } catch { return home }
+}

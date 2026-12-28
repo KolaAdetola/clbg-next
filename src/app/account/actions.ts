@@ -16,8 +16,6 @@ export async function signUpAction(f: { name: string; email: string; whatsapp: s
   if (!hasDb) return OFF
   // the "website" field is hidden from people; bots that fill every field are turned away
   if (f.website) return { ok: false, error: 'Something went wrong. Please try again.' }
-  const ip = await clientIp()
-  if (!take('signup:' + ip, 5, 60 * 60 * 1000)) return { ok: false, error: `Too many new accounts from this connection. Try again in ${minutesLeft('signup:' + ip)} minutes.` }
   const name = str(f.name, 100), email = str(f.email, 200).toLowerCase(), whatsapp = normaliseWhatsapp(f.whatsapp)
   if (!name) return { ok: false, error: 'Enter your name.' }
   if (!validEmail(email)) return { ok: false, error: 'Enter a valid email address.' }
@@ -25,6 +23,9 @@ export async function signUpAction(f: { name: string; email: string; whatsapp: s
   if (String(f.password || '').length < MIN_PASSWORD) return { ok: false, error: `Use a password of at least ${MIN_PASSWORD} characters.` }
   if (String(f.password).length > 200) return { ok: false, error: 'That password is too long.' }
   if (!f.consent) return { ok: false, error: 'Tick the box to agree that Collective Labs can see your details and contact you.' }
+  // counted only once the form is filled in properly; a whole campus can share one connection
+  const ip = await clientIp()
+  if (!take('signup:' + ip, 60, 60 * 60 * 1000)) return { ok: false, error: `Too many new accounts from this connection. Try again in ${minutesLeft('signup:' + ip)} minutes.` }
   const existing = await people.findStudentByEmail(email)
   if (existing) return { ok: false, error: existing.password_hash ? 'An account with this email already exists. Sign in instead.' : 'Collective Labs has already added this email. Ask an exec for a link to set your password.' }
   const s = await people.createStudent({ name, email, whatsapp, password_hash: await hashPassword(f.password) })
@@ -36,13 +37,13 @@ export async function signUpAction(f: { name: string; email: string; whatsapp: s
 
 export async function studentSignInAction(email: string, password: string, next?: string): Promise<Result> {
   if (!hasDb) return OFF
-  const ip = await clientIp(), key = 'student:' + str(email, 200).toLowerCase()
-  const wait = retryAfter(ip, key)
+  const ip = await clientIp(), key = str(email, 200).toLowerCase()
+  const wait = retryAfter('student', ip, key)
   if (wait) return { ok: false, error: `Too many failed attempts. Try again in ${Math.ceil(wait / 60)} minute${wait > 60 ? 's' : ''}.` }
   const s = await people.findStudentByEmail(str(email, 200))
   const ok = await checkPassword(String(password || ''), s?.password_hash)
-  if (!s || !s.password_hash || !ok) { recordFailure(ip, key); return { ok: false, error: 'Wrong email or password.' } }
-  clearFailures(ip, key)
+  if (!s || !s.password_hash || !ok) { recordFailure('student', ip, key); return { ok: false, error: 'Wrong email or password.' } }
+  clearFailures('student', ip, key)
   await startStudentSession(s)
   revalidatePath('/', 'layout')
   return { ok: true, next: safeNext(next) }

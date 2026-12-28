@@ -1,7 +1,7 @@
 import 'server-only'
 import crypto from 'node:crypto'
 import { sql, hasDb } from './db'
-import type { ApplicantStage } from './people'
+import type { ApplicantStage, Kind } from './people'
 
 /*
  * Students, help requests and password reset links. These need the database: demo mode keeps
@@ -12,7 +12,7 @@ const need = () => { if (!hasDb) throw new Error('Accounts need the database (DA
 const uuid = (v: unknown) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : null)
 const iso = (d: any) => (d ? new Date(d).toISOString() : null)
 
-export type StudentRow = { id: string; name: string; email: string; whatsapp: string | null; password_hash: string | null }
+export type StudentRow = { id: string; name: string; email: string; whatsapp: string | null; password_hash: string | null; kind: Kind | null; tracking_consent_at: string | null }
 export type MyRequest = {
   id: string; opportunity_id: string; title: string; organiser: string | null; deadline: string; opp_status: string; external_url: string | null
   stage: ApplicantStage; applicant_type: string; team_name: string | null; idea: string | null; help: string[]; created_at: string
@@ -25,7 +25,7 @@ export type Applicant = MyRequest & {
 /* ---------- students ---------- */
 export async function findStudentByEmail(email: string): Promise<StudentRow | null> {
   need()
-  const r = await sql`select id, name, email, whatsapp, password_hash from students where email = ${email.trim().toLowerCase()}`
+  const r = await sql`select id, name, email, whatsapp, password_hash, kind, tracking_consent_at from students where email = ${email.trim().toLowerCase()}`
   return (r[0] as StudentRow) || null
 }
 
@@ -34,14 +34,14 @@ export async function createStudent(s: { name: string; email: string; whatsapp: 
   need()
   const r = await sql`insert into students (name, email, whatsapp, password_hash, consent_at)
     values (${s.name}, ${s.email.toLowerCase()}, ${s.whatsapp}, ${s.password_hash}, now())
-    on conflict (email) do nothing returning id, name, email, whatsapp, password_hash`
+    on conflict (email) do nothing returning id, name, email, whatsapp, password_hash, kind, tracking_consent_at`
   return (r[0] as StudentRow) || null
 }
 
 export async function getStudent(id: string): Promise<StudentRow | null> {
   need()
   if (!uuid(id)) return null
-  const r = await sql`select id, name, email, whatsapp, password_hash from students where id = ${id}`
+  const r = await sql`select id, name, email, whatsapp, password_hash, kind, tracking_consent_at from students where id = ${id}`
   return (r[0] as StudentRow) || null
 }
 
@@ -171,6 +171,6 @@ export async function useResetToken(token: string, passwordHash: string): Promis
     where token_hash = ${hashToken(token)} and used_at is null and expires_at > now() returning student_id`
   if (!r[0]) return null
   const s = await sql`update students set password_hash = ${passwordHash} where id = ${r[0].student_id}
-    returning id, name, email, whatsapp, password_hash`
+    returning id, name, email, whatsapp, password_hash, kind, tracking_consent_at`
   return (s[0] as StudentRow) || null
 }

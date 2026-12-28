@@ -4,6 +4,10 @@ export const HELP = ['Idea feedback', 'Pitch deck', 'Finding teammates', 'The ap
 export const STAGES_APPLICANT = ['New', 'Helping', 'Submitted', 'Won', 'Not selected'] as const
 export type ApplicantStage = (typeof STAGES_APPLICANT)[number]
 export const stageTone: Record<string, string> = { New: 'pill-soon', Helping: 'pill-ok', Submitted: 'pill-ok', Won: 'pill-ok', 'Not selected': 'pill-closed' }
+/** What a person says they are, asked once after sign-up. */
+export const KINDS = [['startup', 'Startup'], ['developer', 'Developer']] as const
+export type Kind = (typeof KINDS)[number][0]
+export const isKind = (v: unknown): v is Kind => KINDS.some(([k]) => k === v)
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const
 
 export const CONSENT_TEXT = 'I agree that Collective Labs admins can see the details I give here and contact me by email or WhatsApp about my applications.'

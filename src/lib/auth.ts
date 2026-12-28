@@ -1,9 +1,11 @@
 import 'server-only'
+import { cache } from 'react'
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 import bcrypt from 'bcryptjs'
 import { getAdminByEmail, hasDb } from './db'
-import { getStudent } from './applicants'
+import { getStudent, type StudentRow } from './applicants'
+import { safeNext } from './request-info'
 
 /*
  * Two kinds of session, each in its own cookie and each signed for its own role:
@@ -79,11 +81,22 @@ export async function getStudentSession(): Promise<StudentSession | null> {
   return p?.sub ? { role: 'student', id: String(p.sub), email: String(p.email), name: String(p.name || '') } : null
 }
 
-/** A student session whose account still exists (it may have been deleted on another device). */
-export async function getLiveStudent(): Promise<StudentSession | null> {
+/** The signed-in person's account, or null when signed out or deleted on another device. Read once per request. */
+export const currentStudent = cache(async (): Promise<StudentRow | null> => {
   const s = await getStudentSession()
-  if (!s) return null
-  return (await getStudent(s.id)) ? s : null
+  return s ? getStudent(s.id) : null
+})
+
+/** They have said whether they are a startup or a developer, and agreed that Apply taps are recorded. */
+export const isReady = (s: StudentRow) => !!(s.kind && s.tracking_consent_at)
+
+/** Where to go once signed in: the question first if it is still unanswered, then the page they came from. */
+export const afterSignIn = (s: StudentRow, next?: string) =>
+  isReady(s) ? safeNext(next) : `/account/welcome?next=${encodeURIComponent(safeNext(next))}`
+
+/** A student session whose account still exists. */
+export async function getLiveStudent(): Promise<StudentSession | null> {
+  return (await currentStudent()) ? getStudentSession() : null
 }
 
 export async function requireStudent(): Promise<StudentSession> {
