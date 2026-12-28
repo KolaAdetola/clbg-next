@@ -1,0 +1,41 @@
+import { neon } from '@neondatabase/serverless'
+import { SignJWT } from 'jose'
+import { TEST_URL } from './guard.mjs'
+
+const world = () => (globalThis as any).__world as { jar: Map<string, string>; ip: string; loadSchema: () => Promise<void> }
+const db = neon(TEST_URL)
+
+/** Runs one SQL statement on the test database. */
+export const q = (text: string, params: any[] = []): Promise<any[]> => db(text, params) as any
+export const runSchemaAgain = () => world().loadSchema()
+
+let ip = 1
+/** Empties the database, signs everyone out and moves to a new connection address, so rate limits start fresh. */
+export async function resetDb() {
+  await q('truncate opportunities, admins, students cascade')
+  world().jar.clear()
+  world().ip = `10.0.${Math.floor(++ip / 250)}.${ip % 250}`
+}
+export const jar = () => world().jar
+
+const day = 864e5
+export const inDays = (n: number) => new Date(Date.now() + n * day).toISOString()
+
+async function insert(table: string, row: Record<string, any>) {
+  const k = Object.keys(row)
+  return (await q(`insert into ${table} (${k.join(',')}) values (${k.map((_, i) => '$' + (i + 1)).join(',')}) returning *`, Object.values(row)))[0]
+}
+let n = 0
+export const makeOpp = (over: Record<string, any> = {}) =>
+  insert('opportunities', { title: `Listing ${++n}`, type: 'Grant', deadline: inDays(10), external_url: 'https://forms.gle/open1', status: 'published', ...over })
+export const makeStudent = (over: Record<string, any> = {}) =>
+  insert('students', { name: 'Ada Obi', email: `person${++n}@test.local`, whatsapp: '2348031234567', consent_at: new Date().toISOString(), ...over })
+export const makeAdmin = (over: Record<string, any> = {}) => insert('admins', { email: `exec${++n}@test.local`, password_hash: 'x', ...over })
+
+/** Puts a valid session cookie in the jar. */
+export async function signInAs(role: 'student' | 'admin', row: { id: string; email: string; name?: string }) {
+  const token = await new SignJWT({ sub: row.id, email: row.email, name: row.name || '', role }).setProtectedHeader({ alg: 'HS256' })
+    .setAudience(role).setIssuedAt().setExpirationTime('7d').sign(new TextEncoder().encode(process.env.AUTH_SECRET))
+  jar().set(role === 'admin' ? 'clbg_admin' : 'clbg_student', token)
+  return token
+}

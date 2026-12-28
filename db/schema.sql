@@ -70,3 +70,37 @@ create table if not exists password_resets (
   created_by uuid references admins(id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+-- ---------- Sign-up question, apply tracking and follow-up ----------
+-- Startup or developer, and when they agreed that Apply taps are recorded. Both empty until the person answers.
+alter table students add column if not exists kind text check (kind in ('startup','developer'));
+alter table students add column if not exists tracking_consent_at timestamptz;
+
+-- Who a listing is for, and when it was first published (later edits never change it).
+alter table opportunities add column if not exists audience text not null default 'both' check (audience in ('startup','developer','both'));
+alter table opportunities add column if not exists published_at timestamptz;
+update opportunities set published_at = created_at where published_at is null and status <> 'draft';
+
+-- One record per person per opportunity: they opened the application. It does not mean they submitted it.
+create table if not exists apply_clicks (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references students(id) on delete cascade,
+  opportunity_id uuid not null references opportunities(id) on delete cascade,
+  clicked_at timestamptz not null default now(),
+  answer text check (answer in ('submitted','stuck','didnt_apply')),
+  answered_at timestamptz,
+  stuck_note text,
+  unique (student_id, opportunity_id)
+);
+create index if not exists apply_clicks_opportunity_idx on apply_clicks (opportunity_id);
+
+-- The bell. One item of each kind per person per opportunity, kept as history after it is read.
+create table if not exists notifications (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references students(id) on delete cascade,
+  opportunity_id uuid not null references opportunities(id) on delete cascade,
+  kind text not null check (kind in ('follow_up','new_opportunity','deadline')),
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  unique (student_id, opportunity_id, kind)
+);

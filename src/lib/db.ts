@@ -12,6 +12,8 @@ const norm = (r: any): Opportunity => ({
   ...r,
   deadline: new Date(r.deadline).toISOString(),
   created_at: new Date(r.created_at).toISOString(),
+  published_at: r.published_at ? new Date(r.published_at).toISOString() : null,
+  audience: r.audience || 'both',
   sectors: r.sectors || [],
   stages: r.stages || [],
 })
@@ -24,7 +26,7 @@ function seed(): Opportunity[] {
   const mk = (id: string, title: string, type: string, organiser: string, offer: string, eligibility: string, description: string, link: string, d: number, sectors: string[], stages: string[], created: number): Opportunity => ({
     // like real entries, each deadline is 23:59 Lagos time on its day
     id, title, type, organiser, offer, eligibility, description, external_url: link, deadline: endOfDayISO(new Date(now + d * day).toLocaleDateString('en-CA', { timeZone: TZ })),
-    sectors, stages, status: 'published', created_at: new Date(now - created * day).toISOString(),
+    sectors, stages, status: 'published', audience: 'both', created_at: new Date(now - created * day).toISOString(), published_at: new Date(now - created * day).toISOString(),
   })
   return [
     mk('demo-1', 'Nile Founders Pitch Challenge', 'Competition', 'Collective Labs x Nile University', 'N500,000 seed grant + 3 months mentorship', 'Nile University students with a startup or idea', 'A pitch competition for student startups building solutions for real Nigerian problems. Top teams pitch live to a panel of founders and investors.', 'https://forms.gle/example1', 9, ['AgriTech', 'EdTech', 'FinTech'], ['Idea', 'Prototype'], 3),
@@ -45,7 +47,7 @@ function seed(): Opportunity[] {
   ]
 }
 function readDemo(): Opportunity[] {
-  try { return JSON.parse(fs.readFileSync(FILE, 'utf8')) } catch { const s = seed(); writeDemo(s); return s }
+  try { return JSON.parse(fs.readFileSync(FILE, 'utf8')).map((o: any) => ({ ...o, audience: o.audience || 'both', published_at: o.published_at || null })) } catch { const s = seed(); writeDemo(s); return s }
 }
 function writeDemo(list: Opportunity[]) { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(list, null, 2)) }
 const uid = () => 'id-' + Math.random().toString(36).slice(2, 10)
@@ -70,23 +72,25 @@ export async function saveOpportunity(o: OppInput): Promise<void> {
   if (!hasDb) {
     const list = readDemo()
     if (o.id) writeDemo(list.map((x) => (x.id === o.id ? { ...x, ...o } as Opportunity : x)))
-    else writeDemo([...list, { ...(o as any), id: uid(), created_at: new Date().toISOString(), sectors: o.sectors || [], stages: o.stages || [], status: o.status || 'draft', type: o.type || 'Competition' }])
+    else writeDemo([...list, { ...(o as any), id: uid(), created_at: new Date().toISOString(), sectors: o.sectors || [], stages: o.stages || [], status: o.status || 'draft', type: o.type || 'Competition', audience: o.audience || 'both', published_at: null }])
     return
   }
-  const v = { type: 'Competition', status: 'draft', sectors: [], stages: [], ...o }
+  const v = { type: 'Competition', status: 'draft', audience: 'both', sectors: [], stages: [], ...o }
   if (o.id) {
     await sql`update opportunities set title=${v.title}, type=${v.type}, organiser=${v.organiser ?? null}, description=${v.description ?? null},
       offer=${v.offer ?? null}, eligibility=${v.eligibility ?? null}, deadline=${v.deadline}, external_url=${v.external_url ?? null},
-      sectors=${v.sectors}, stages=${v.stages}, status=${v.status} where id=${o.id}`
+      sectors=${v.sectors}, stages=${v.stages}, audience=${v.audience}, status=${v.status},
+      published_at=case when ${v.status}::text = 'published' then coalesce(published_at, now()) else published_at end where id=${o.id}`
   } else {
-    await sql`insert into opportunities (title,type,organiser,description,offer,eligibility,deadline,external_url,sectors,stages,status)
-      values (${v.title},${v.type},${v.organiser ?? null},${v.description ?? null},${v.offer ?? null},${v.eligibility ?? null},${v.deadline},${v.external_url ?? null},${v.sectors},${v.stages},${v.status})`
+    await sql`insert into opportunities (title,type,organiser,description,offer,eligibility,deadline,external_url,sectors,stages,audience,status,published_at)
+      values (${v.title},${v.type},${v.organiser ?? null},${v.description ?? null},${v.offer ?? null},${v.eligibility ?? null},${v.deadline},${v.external_url ?? null},${v.sectors},${v.stages},${v.audience},${v.status},case when ${v.status}::text = 'published' then now() end)`
   }
 }
 
 export async function setStatus(id: string, status: string): Promise<void> {
   if (!hasDb) return writeDemo(readDemo().map((o) => (o.id === id ? { ...o, status } as Opportunity : o)))
-  await sql`update opportunities set status=${status} where id=${id}`
+  await sql`update opportunities set status=${status},
+    published_at=case when ${status}::text = 'published' then coalesce(published_at, now()) else published_at end where id=${id}`
 }
 
 export async function deleteOpportunity(id: string): Promise<void> {
