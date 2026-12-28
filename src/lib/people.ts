@@ -10,7 +10,7 @@ export type Kind = (typeof KINDS)[number][0]
 export const isKind = (v: unknown): v is Kind => KINDS.some(([k]) => k === v)
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const
 
-export const CONSENT_TEXT = 'I agree that Collective Labs admins can see the details I give here and contact me by email or WhatsApp about my applications.'
+export const CONSENT_TEXT = 'I agree that Collective Labs admins can see the details I give here and which applications I open from this site, and contact me by email or WhatsApp about them.'
 
 // Nigerian numbers are often written 0803 123 4567; WhatsApp links need 2348031234567.
 export function normaliseWhatsapp(input: string): string | null {

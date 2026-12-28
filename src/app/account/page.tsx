@@ -2,13 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
-import { getStudentSession } from '@/lib/auth'
-import { getStudent, myRequests } from '@/lib/applicants'
+import { currentStudent } from '@/lib/auth'
+import { myRequests } from '@/lib/applicants'
 import { showWhatsapp } from '@/lib/people'
 import { fmtDate, isClosed } from '@/lib/util'
 import DeadlinePill from '@/components/DeadlinePill'
 import AuthCard from '@/components/AuthCard'
 import NeedsDb from '@/components/NeedsDb'
+import { KindSetting } from '@/components/KindPicker'
 import { MarkSubmitted, SignOutButton, DeleteAccount } from '@/components/MyApplicationsClient'
 
 export const dynamic = 'force-dynamic'
@@ -25,11 +26,9 @@ const STAGE: Record<string, [string, string]> = {
 
 export default async function MyApplications({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   if (!hasDb) return <AuthCard title="My applications"><NeedsDb what="My applications" /></AuthCard>
-  const s = await getStudentSession()
-  if (!s) redirect('/account/sign-in?next=/account')
-  const me = await getStudent(s.id)
+  const me = await currentStudent()
   if (!me) redirect('/account/sign-in?next=/account')
-  const list = await myRequests(s.id)
+  const list = await myRequests(me.id)
   const sent = (await searchParams).sent === '1'
   return (
     <main className="wrap pb-10 pt-4 md:pt-6">
@@ -78,7 +77,8 @@ export default async function MyApplications({ searchParams }: { searchParams: P
           <div className="min-w-0"><dt className="text-[13px] text-[#596277]">Email</dt><dd className="m-0 truncate font-semibold">{me.email}</dd></div>
           <div><dt className="text-[13px] text-[#596277]">WhatsApp</dt><dd className="m-0 font-semibold">{showWhatsapp(me.whatsapp) || 'Not given'}</dd></div>
         </dl>
-        <div className="mt-6 flex flex-wrap items-start gap-2"><SignOutButton /><DeleteAccount /></div>
+        <div className="mt-6"><KindSetting kind={me.kind} /></div>
+        <div className="mt-4 flex flex-wrap items-start gap-2"><SignOutButton /><DeleteAccount /></div>
       </section>
     </main>
   )

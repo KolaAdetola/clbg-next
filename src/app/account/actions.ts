@@ -1,11 +1,11 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { hasDb, getOpportunity } from '@/lib/db'
-import { requireStudent, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
+import { afterSignIn, currentStudent, requireStudent, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures, take, minutesLeft } from '@/lib/ratelimit'
 import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
-import { HELP, MIN_PASSWORD, normaliseWhatsapp, validEmail } from '@/lib/people'
+import { HELP, MIN_PASSWORD, isKind, normaliseWhatsapp, validEmail, type Kind } from '@/lib/people'
 import { isClosed } from '@/lib/util'
 
 type Result = { ok: boolean; error?: string; next?: string }
@@ -32,7 +32,28 @@ export async function signUpAction(f: { name: string; email: string; whatsapp: s
   if (!s) return { ok: false, error: 'An account with this email already exists. Sign in instead.' }
   await startStudentSession(s)
   revalidatePath('/', 'layout')
+  return { ok: true, next: afterSignIn(s, f.next) }
+}
+
+/** "Are you a startup or a developer?" Accounts from before apply tracking also agree to it here, once. */
+export async function welcomeAction(f: { kind: Kind; consent: boolean; next?: string }): Promise<Result> {
+  if (!hasDb) return OFF
+  const s = await currentStudent()
+  if (!s) throw new Error('Not signed in')
+  if (!isKind(f.kind)) return { ok: false, error: 'Choose startup or developer.' }
+  if (!s.tracking_consent_at && !f.consent) return { ok: false, error: 'Tick the box to agree before you continue.' }
+  await people.saveWelcome(s.id, f.kind)
+  revalidatePath('/', 'layout')
   return { ok: true, next: safeNext(f.next) }
+}
+
+export async function setKindAction(kind: Kind): Promise<Result> {
+  if (!hasDb) return OFF
+  const s = await requireStudent()
+  if (!isKind(kind)) return { ok: false, error: 'Choose startup or developer.' }
+  await people.setKind(s.id, kind)
+  revalidatePath('/', 'layout')
+  return { ok: true }
 }
 
 export async function studentSignInAction(email: string, password: string, next?: string): Promise<Result> {
@@ -46,7 +67,7 @@ export async function studentSignInAction(email: string, password: string, next?
   clearFailures('student', ip, key)
   await startStudentSession(s)
   revalidatePath('/', 'layout')
-  return { ok: true, next: safeNext(next) }
+  return { ok: true, next: afterSignIn(s, next) }
 }
 
 export async function studentSignOutAction() { await signOutStudent(); revalidatePath('/', 'layout') }
@@ -93,5 +114,5 @@ export async function resetPasswordAction(token: string, password: string): Prom
   if (!s) return { ok: false, error: 'This link has expired or was already used. Ask a Collective Labs exec for a new one.' }
   await startStudentSession(s)
   revalidatePath('/', 'layout')
-  return { ok: true, next: '/account' }
+  return { ok: true, next: afterSignIn(s) }
 }

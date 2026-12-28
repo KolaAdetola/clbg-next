@@ -32,8 +32,8 @@ export async function findStudentByEmail(email: string): Promise<StudentRow | nu
 /** Returns null when the email is already registered. */
 export async function createStudent(s: { name: string; email: string; whatsapp: string; password_hash: string }): Promise<StudentRow | null> {
   need()
-  const r = await sql`insert into students (name, email, whatsapp, password_hash, consent_at)
-    values (${s.name}, ${s.email.toLowerCase()}, ${s.whatsapp}, ${s.password_hash}, now())
+  const r = await sql`insert into students (name, email, whatsapp, password_hash, consent_at, tracking_consent_at)
+    values (${s.name}, ${s.email.toLowerCase()}, ${s.whatsapp}, ${s.password_hash}, now(), now())
     on conflict (email) do nothing returning id, name, email, whatsapp, password_hash, kind, tracking_consent_at`
   return (r[0] as StudentRow) || null
 }
@@ -44,6 +44,14 @@ export async function getStudent(id: string): Promise<StudentRow | null> {
   const r = await sql`select id, name, email, whatsapp, password_hash, kind, tracking_consent_at from students where id = ${id}`
   return (r[0] as StudentRow) || null
 }
+
+/** The answer to "startup or developer?", with the agreement that comes with it. Dates already set are kept. */
+export async function saveWelcome(id: string, kind: Kind): Promise<void> {
+  need()
+  await sql`update students set kind = ${kind}, consent_at = coalesce(consent_at, now()), tracking_consent_at = coalesce(tracking_consent_at, now()) where id = ${id}`
+}
+/** Changing the type later, from the account page. */
+export async function setKind(id: string, kind: Kind): Promise<void> { need(); await sql`update students set kind = ${kind} where id = ${id}` }
 
 /** Deletes the account and, through the foreign keys, its requests and reset links. */
 export async function deleteStudent(id: string) { need(); await sql`delete from students where id = ${id}` }

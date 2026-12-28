@@ -9,8 +9,8 @@ import { SectionLink, type Section } from './SectionLink'
 // It floats over the page (absolute), so opening it never shifts the layout.
 // On admin pages the bottom tab bar holds Deadlines, Opportunities and Import, so this menu does not repeat them.
 // On public pages it holds the home page section links and Browse opportunities.
-export default function MobileMenu({ panel, email, demo, sections = [], current = null, home = false, onJump, student = null }:
-  { panel: boolean; email: string | null; demo: boolean; sections?: Section[]; current?: string | null; home?: boolean; onJump?: (id: string) => void; student?: string | null }) {
+export default function MobileMenu({ panel, email, demo, sections = [], current = null, home = false, onJump, student = false, signIn = null }:
+  { panel: boolean; email: string | null; demo: boolean; sections?: Section[]; current?: string | null; home?: boolean; onJump?: (id: string) => void; student?: boolean; signIn?: string | null }) {
   const [open, setOpen] = useState(false)
   const [resetting, setResetting] = useState(false)
   const pathname = usePathname()
@@ -68,6 +68,7 @@ export default function MobileMenu({ panel, email, demo, sections = [], current 
               <SectionLink key={s.id} id={s.id} home={home} onClick={tap(s.id)} className={item(current === s.id)} aria-current={current === s.id ? 'location' : undefined}>{s.label} <Chevron /></SectionLink>
             ))}
             {student && <Link href="/account" onClick={close} className={item(pathname === '/account')} aria-current={pathname === '/account' ? 'page' : undefined}>My applications <Chevron /></Link>}
+            {signIn && <Link href={signIn} onClick={close} className={item()}>Sign in <Chevron /></Link>}
             <Link href="/opportunities" onClick={close} aria-current={pathname === '/opportunities' ? 'page' : undefined}
               className="mt-2 flex min-h-[52px] w-full items-center justify-center rounded-xl bg-crimson px-4 text-base font-semibold text-white transition-colors active:bg-crimson-dark">Browse opportunities</Link>
           </>

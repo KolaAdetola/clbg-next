@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useRef } from 'react'
+import type { HeaderStudent } from './Header'
 import MobileMenu from './MobileMenu'
 import { Logo } from './AdminTopBar'
 import { SECTIONS, SectionLink, useCurrentSection, type Section } from './SectionLink'
@@ -9,13 +10,15 @@ import { SECTIONS, SectionLink, useCurrentSection, type Section } from './Sectio
 // Public top bar: links to the home page sections, then "Browse opportunities" (the full board at /opportunities).
 // Below lg the links and the button move into the menu. Signed-in admin pages render their own shell, so this bar steps aside there.
 // `deadlines` is false when nothing is open: the home page then has no Deadlines section, so the link goes too.
-export default function NavBar({ email, demo, deadlines, student }: { email: string | null; demo: boolean; deadlines: boolean; student: string | null }) {
+export default function NavBar({ email, demo, deadlines, student }: { email: string | null; demo: boolean; deadlines: boolean; student: HeaderStudent | null }) {
   const p = usePathname()
   const home = p === '/'
   const sections = SECTIONS.filter((s) => s.id !== 'deadlines' || deadlines)
   const [current, jump] = useCurrentSection(sections.map((s) => s.id), home)
   const panel = !!email && (p === '/admin' || p.startsWith('/admin/')) && p !== '/admin/login'
   if (panel) return null
+  // signed out: come back to this page after signing in. There are no accounts in demo mode.
+  const signIn = student || demo ? null : `/account/sign-in${p.startsWith('/account') ? '' : `?next=${encodeURIComponent(p)}`}`
   const go = (id: string) => () => { if (home) jump(id) }
 
   return (
@@ -30,10 +33,11 @@ export default function NavBar({ email, demo, deadlines, student }: { email: str
         <div className="ml-auto hidden items-center gap-1.5 lg:flex">
           {student && <Link href="/account" aria-current={p === '/account' ? 'page' : undefined}
             className={'flex min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium transition-colors hover:text-navy ' + (p === '/account' ? 'text-navy' : 'text-muted')}>My applications</Link>}
+          {signIn && <Link href={signIn} className="flex min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium text-muted transition-colors hover:text-navy">Sign in</Link>}
           <Link href="/opportunities" aria-current={p === '/opportunities' ? 'page' : undefined} className="btn">Browse opportunities</Link>
         </div>
         <div className="ml-auto lg:hidden">
-          <MobileMenu panel={false} email={email} demo={demo} sections={sections} current={current} home={home} onJump={(id) => go(id)()} student={student} />
+          <MobileMenu panel={false} email={email} demo={demo} sections={sections} current={current} home={home} onJump={(id) => go(id)()} student={!!student} signIn={signIn} />
         </div>
       </div>
     </header>
