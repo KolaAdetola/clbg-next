@@ -39,7 +39,8 @@ Every opportunity is checked by Collective Labs, the list is made for Nile Unive
 - Public pages: `/` board with deadline countdowns, type/sector/stage filters and search; `/o/[id]` details page with a live countdown and an Apply button. The organiser's link is not shown to signed-out visitors.
 - Accounts: email and password, one question (startup or developer), and consent to being contacted and to apply clicks being recorded. Accounts need the database; demo mode has none, and there Apply goes straight to the organiser.
 - Admin pages: `/admin` Deadlines; `/admin/opportunities` (post, edit, open/close, delete, copy link); `/admin/import`; `/admin/flier/[id]` flier and message studio with New opportunity and Deadline reminder modes, Navy, Crimson, Light and Gold frame themes, and a QR code for the listing page on every flier; `/admin/applicants` everyone who opened an application or asked for help.
-- Opportunity fields: title, type, organiser, offer (what winning is worth), eligibility, deadline, external link, sectors, stages, description, status (draft, published, closed).
+- Follow-up: three days after someone opens an application, the bell and My applications ask how it went (Submitted, Stuck, Didn't apply). Stuck becomes a request for help.
+- Opportunity fields: title, type, who it is for (startups, developers or both), organiser, offer (what winning is worth), eligibility, deadline, external link, sectors, stages, description, status (draft, published, closed).
 - Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
 - The public site has no links to the admin. `/admin/*` needs an exec login.
 - Stack in place: Next.js 15 (App Router), Tailwind CSS 3, Neon Postgres, server actions for writes. Demo mode runs without a database.

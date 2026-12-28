@@ -40,9 +40,9 @@ export default function DeadlineTimeline({ items }: { items: PublicOpportunity[]
             const x = at(o), flip = x > 55
             return (
               <li key={o.id} className={'absolute bottom-0 max-w-[44%] text-xs leading-snug ' + (flip ? '-translate-x-full border-r-2 pr-2 text-right' : 'border-l-2 pl-2') + ' border-crimson'}
-                style={{ left: `${x}%`, height: [120, 84, 50][i % 3] }}>
+                style={{ left: `${x}%`, height: [136, 92, 48][i % 3] }}>
                 <Link href={`/admin/flier/${o.id}${days(o) <= SOON ? '?mode=reminder' : ''}`} aria-label={`Flier for ${o.title}, closes ${fmtDate(o.deadline)}`}
-                  className="block truncate rounded-sm text-navy hover:text-crimson">
+                  className="block min-h-[44px] truncate rounded-sm text-navy hover:text-crimson">
                   <b className="block truncate">{o.organiser || o.title}</b>{fmtDate(o.deadline, { month: 'short', year: undefined })}
                 </Link>
               </li>

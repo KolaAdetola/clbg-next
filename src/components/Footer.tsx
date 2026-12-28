@@ -3,14 +3,14 @@ import { TYPES } from '@/lib/util'
 import { WHATSAPP_URL, CONTACT_EMAIL } from '@/lib/community'
 
 const colTitle = 'text-[11px] font-bold uppercase tracking-[.18em] text-muted'
-const colLink = 'inline-flex min-h-[40px] items-center text-[14px] text-navy transition-colors hover:text-crimson mouse:min-h-[30px]'
+const colLink = 'inline-flex min-h-[44px] items-center text-[14px] text-navy transition-colors hover:text-crimson mouse:min-h-[30px]'
 
 export default function Footer() {
   return (
     <footer className="mt-10 border-t border-line text-navy md:mt-14">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-12 md:py-16">
         <div className="max-w-[44ch]">
-          <Link href="/" className="inline-flex items-center gap-3 text-navy">
+          <Link href="/" className="inline-flex min-h-[44px] items-center gap-3 text-navy">
             {process.env.NEXT_PUBLIC_HAS_LOGO
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src="/logo.png" alt="" className="h-9 w-9 object-contain" />
@@ -36,8 +36,8 @@ export default function Footer() {
           <h2 className={colTitle}>Collective Labs</h2>
           <ul className="mt-4">
             <li><Link href="/#how" className={colLink}>How it works</Link></li>
-            <li><Link href="/account" className={colLink}>Student sign in</Link></li>
-                        <li className="flex min-h-[40px] items-center text-[14px] text-muted mouse:min-h-[30px]">Nile University of Nigeria</li>
+            <li><Link href="/account" className={colLink}>Sign in</Link></li>
+            <li className="flex min-h-[44px] items-center text-[14px] text-muted mouse:min-h-[30px]">Nile University of Nigeria</li>
           </ul>
         </div>
       </div>
