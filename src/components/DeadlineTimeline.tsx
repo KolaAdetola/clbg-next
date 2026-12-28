@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { fmtDate } from '@/lib/util'
-import type { Opportunity } from '@/lib/types'
+import type { PublicOpportunity } from '@/lib/types'
 
 const SPAN = 30 // days shown
 const SOON = 3, WEEK = 7 // the same cut-offs as the "Send a reminder now" and "Closing this week" groups
@@ -8,14 +8,14 @@ const SOON = 3, WEEK = 7 // the same cut-offs as the "Send a reminder now" and "
 // The next 30 days as a runway. The reminder window (3 days or less) and the rest of the week are shaded,
 // with short gold ticks on the axis at day 3 and day 7 (they never cross a label). Each deadline is a marker that opens its flier.
 // The gold line sweeping out to the nearest deadline is the page's one animation (off under reduced motion).
-export default function DeadlineTimeline({ items }: { items: Opportunity[] }) {
+export default function DeadlineTimeline({ items }: { items: PublicOpportunity[] }) {
   const now = Date.now()
-  const days = (o: Opportunity) => (+new Date(o.deadline) - now) / 864e5
+  const days = (o: PublicOpportunity) => (+new Date(o.deadline) - now) / 864e5
   const all = [...items].sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline))
   if (!all.length) return null
   const shown = all.filter((o) => days(o) <= SPAN)
   const beyond = all.length - shown.length
-  const at = (o: Opportunity) => Math.min(100, Math.max(0, (days(o) / SPAN) * 100))
+  const at = (o: PublicOpportunity) => Math.min(100, Math.max(0, (days(o) / SPAN) * 100))
   const count = (lo: number, hi: number) => all.filter((o) => days(o) > lo && days(o) <= hi).length
   const pct = (d: number) => `${(d / SPAN) * 100}%`
   const zones: [string, number, string][] = [

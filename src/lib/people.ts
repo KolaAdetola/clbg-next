@@ -8,6 +8,9 @@ export const stageTone: Record<string, string> = { New: 'pill-soon', Helping: 'p
 export const KINDS = [['startup', 'Startup'], ['developer', 'Developer']] as const
 export type Kind = (typeof KINDS)[number][0]
 export const isKind = (v: unknown): v is Kind => KINDS.some(([k]) => k === v)
+/** The answers to "How did it go?" about an application someone opened. */
+export const ANSWERS = [['submitted', 'Submitted'], ['stuck', 'Stuck'], ['didnt_apply', "Didn't apply"]] as const
+export type Answer = (typeof ANSWERS)[number][0]
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const
 
 export const CONSENT_TEXT = 'I agree that Collective Labs admins can see the details I give here and which applications I open from this site, and contact me by email or WhatsApp about them.'

@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import DeadlinePill from './DeadlinePill'
 import { TYPES, STAGES, isClosed, wholeDaysLeft, fmtDate } from '@/lib/util'
-import type { Opportunity } from '@/lib/types'
+import type { PublicOpportunity } from '@/lib/types'
 
 const PAGE = 9
 
-export default function BoardClient({ list, initialQ = '', initialType = 'All' }: { list: Opportunity[]; initialQ?: string; initialType?: string }) {
+export default function BoardClient({ list, initialQ = '', initialType = 'All' }: { list: PublicOpportunity[]; initialQ?: string; initialType?: string }) {
   const [type, setType] = useState(initialType)
   const [showClosed, setShowClosed] = useState(false)
   const [q, setQ] = useState(initialQ)

@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
-import { currentStudent } from '@/lib/auth'
+import { currentStudent, isReady } from '@/lib/auth'
 import { myRequests } from '@/lib/applicants'
 import { showWhatsapp } from '@/lib/people'
-import { fmtDate, isClosed } from '@/lib/util'
+import { fmtDate, isClosed, savedLink } from '@/lib/util'
 import DeadlinePill from '@/components/DeadlinePill'
+import ApplyButton from '@/components/ApplyButton'
 import AuthCard from '@/components/AuthCard'
 import NeedsDb from '@/components/NeedsDb'
 import { KindSetting } from '@/components/KindPicker'
@@ -57,9 +58,9 @@ export default async function MyApplications({ searchParams }: { searchParams: P
                     <div className="flex flex-wrap items-center gap-2"><span className={`pill ${tone}`}>{label}</span><DeadlinePill o={{ deadline: r.deadline, status: r.opp_status }} /></div>
                   </div>
                   <p className="mt-2 text-[14px]"><span className="text-[#596277]">Help with:</span> {r.help.join(', ') || 'Not given'}</p>
-                  {(r.stage === 'New' || r.stage === 'Helping' || (!closed && /^https?:\/\//.test(r.external_url || ''))) && (
+                  {(r.stage === 'New' || r.stage === 'Helping' || (!closed && savedLink(r))) && (
                     <div className="mt-4 flex flex-wrap items-center gap-2">
-                      {!closed && /^https?:\/\//.test(r.external_url || '') && <a className="btn" href={r.external_url!} target="_blank" rel="noreferrer">Apply on the organiser&rsquo;s page</a>}
+                      {!closed && savedLink(r) && <ApplyButton id={r.opportunity_id} to={isReady(me) ? null : '/account/welcome?next=/account'} className="btn">Apply on the organiser&rsquo;s page</ApplyButton>}
                       {(r.stage === 'New' || r.stage === 'Helping') && <MarkSubmitted id={r.id} />}
                     </div>
                   )}

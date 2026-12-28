@@ -1,9 +1,9 @@
 import DeadlinePill from './DeadlinePill'
 import { isClosed, timeLeft, fmtDate } from '@/lib/util'
-import type { Opportunity } from '@/lib/types'
+import type { PublicOpportunity } from '@/lib/types'
 
 // One opportunity as a ruled line: days left, what it is, what you can do with it.
-export default function OppLine({ o, status = false, actions }: { o: Opportunity; status?: boolean; actions: React.ReactNode }) {
+export default function OppLine({ o, status = false, actions }: { o: PublicOpportunity; status?: boolean; actions: React.ReactNode }) {
   const closed = isClosed(o)
   const days = Math.floor((new Date(o.deadline).getTime() - Date.now()) / 864e5)
   return (

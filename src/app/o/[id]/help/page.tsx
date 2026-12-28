@@ -11,17 +11,17 @@ import HelpForm from '@/components/HelpForm'
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Get help from Collective Labs | Collective Labs Opportunities' }
 
-// "Get help from Collective Labs": asks for an account, then a short request. Applying never needs this.
+// "Get help from Collective Labs": asks for an account, then a short request. Asking for help is optional.
 export default async function Help({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const o = await getOpportunity(id)
   if (!o || o.status === 'draft') notFound()
-  const back = <Link href={`/o/${o.id}`} className="text-sm font-medium text-muted hover:text-navy">&larr; {o.title}</Link>
+  const back = <Link href={`/o/${o.id}`} className="-mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-muted hover:text-navy">&larr; {o.title}</Link>
   const shell = (body: React.ReactNode) => (
     <main className="wrap pb-10 pt-4 md:pt-6">
       <div className="card mx-auto max-w-[680px] px-5 pb-10 pt-7 sm:px-8 md:px-10">
         {back}
-        <h1 className="mt-4 text-[28px] font-extrabold tracking-[-.02em] md:text-[34px]">Get help from Collective Labs</h1>
+        <h1 className="mt-2 text-[28px] font-extrabold tracking-[-.02em] md:text-[34px]">Get help from Collective Labs</h1>
         {body}
       </div>
     </main>

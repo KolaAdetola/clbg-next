@@ -1,5 +1,5 @@
 import QRCode from 'qrcode'
-import { fmtDate, oppLink, wholeDaysLeft, TZ } from './util'
+import { fmtDate, flierLink, wholeDaysLeft, TZ } from './util'
 
 const C = { navy: '#0B132B', deep: '#060B18', crimson: '#8B1E3F', gold: '#C6A15B' }
 export const FLIER_SIZES: Record<string, number[]> = { portrait: [1080, 1350], square: [1080, 1080], status: [1080, 1920] }
@@ -99,7 +99,7 @@ export async function drawFlier(canvas: any, o: any, sizeKey: any = 'portrait', 
   const hasDate = !!o.deadline
   // the QR code and the printed address open the listing page, where students can apply or ask Collective Labs for help.
   // A post-form preview of an opportunity not yet saved has no page yet.
-  const link = o.id ? oppLink(o.id) : 'Your listing link'
+  const link = flierLink(o)
   const date = (opts: Intl.DateTimeFormatOptions) => new Date(o.deadline).toLocaleDateString('en-GB', { timeZone: TZ, ...opts })
   const left = hasDate ? wholeDaysLeft(o.deadline) : 0
   const reminder = mode === 'reminder' && hasDate
@@ -164,9 +164,9 @@ export async function drawFlier(canvas: any, o: any, sizeKey: any = 'portrait', 
   ctx.beginPath(); ctx.arc(W - P, footY - 2, 15, 0, Math.PI * 2); ctx.fillStyle = C.crimson; ctx.fill()
   ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke()
   const q = footH - (tall ? 96 : 56), qx = W - P - q, mid = footY + footH / 2, textW = qx - P - 40
-  drawQR(ctx, link === 'Your listing link' ? 'https://example.com' : link, qx, footY + (footH - q) / 2, q)
+  drawQR(ctx, link || 'https://example.com', qx, footY + (footH - q) / 2, q)
   ctx.fillStyle = T.footInk; ctx.font = head(800, square ? 44 : 54); ctx.fillText('Scan for details', P, mid - 26)
-  const shown = link.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const shown = (link || 'Your listing link').replace(/^https?:\/\//, '').replace(/\/$/, '')
   let ls = 30
   for (; ls > 20; ls -= 2) { ctx.font = body(600, ls); if (ctx.measureText(shown).width <= textW) break }
   ctx.font = body(600, ls); ctx.fillText(ellipsize(ctx, shown, textW), P, mid + 26)

@@ -71,7 +71,7 @@ export default function OppForm({ initial }: { initial?: Opportunity }) {
           <Group title="How to apply">
             <div><label htmlFor="f-deadline">Deadline</label><input {...invalid('f-deadline')} type="date" value={f.deadline} onChange={set('deadline')} />
               <p className="mb-0 mt-1.5 text-[13px] text-crimson" aria-live="polite">{days === null ? '' : days < 0 ? 'This date has passed.' : days === 0 ? 'Closes today.' : `${days} day${days === 1 ? '' : 's'} from today.`}</p></div>
-            <div className="sm:col-span-2"><label htmlFor="f-link">Link to apply or read more</label><Hint>Where students go to apply, such as your Google Form. It is printed on the flier.</Hint><input {...invalid('f-link')} type="url" inputMode="url" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" value={f.external_url} onChange={(e) => { set('external_url')(e); setCleaned(false) }} onBlur={clean} placeholder="https://" />
+            <div className="sm:col-span-2"><label htmlFor="f-link">Link to apply or read more</label><Hint>Where Apply now leads, such as a Google Form. Fliers and messages carry the listing page instead.</Hint><input {...invalid('f-link')} type="url" inputMode="url" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" value={f.external_url} onChange={(e) => { set('external_url')(e); setCleaned(false) }} onBlur={clean} placeholder="https://" />
               <p className="mb-0 mt-1.5 text-[13px] text-crimson" aria-live="polite">{cleaned ? 'Removed tracking tags from the link.' : ''}</p></div>
           </Group>
           <Group title="Who it is for">

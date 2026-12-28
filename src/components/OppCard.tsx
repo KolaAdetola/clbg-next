@@ -2,9 +2,9 @@ import Link from 'next/link'
 import DeadlinePill from './DeadlinePill'
 import TypeCover from './TypeCover'
 import { fmtDate, isClosed } from '@/lib/util'
-import type { Opportunity } from '@/lib/types'
+import type { PublicOpportunity } from '@/lib/types'
 
-export default function OppCard({ o, i = 0 }: { o: Opportunity; i?: number }) {
+export default function OppCard({ o, i = 0 }: { o: PublicOpportunity; i?: number }) {
   const closed = isClosed(o)
   return (
     <Link href={`/o/${o.id}`} style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
