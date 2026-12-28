@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useRef } from 'react'
 import type { HeaderStudent } from './Header'
+import Bell from './Bell'
 import MobileMenu from './MobileMenu'
 import { Logo } from './AdminTopBar'
 import { SECTIONS, SectionLink, useCurrentSection, type Section } from './SectionLink'
@@ -30,14 +31,15 @@ export default function NavBar({ email, demo, deadlines, student }: { email: str
             <small className="mt-1 block font-sans text-[11px] font-medium uppercase tracking-[.14em] text-muted">Opportunities</small></span>
         </Link>
         <NavLinks sections={sections} current={current} home={home} go={go} />
-        <div className="ml-auto hidden items-center gap-1.5 lg:flex">
+        <div className="ml-auto flex items-center gap-1 lg:gap-1.5">
           {student && <Link href="/account" aria-current={p === '/account' ? 'page' : undefined}
-            className={'flex min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium transition-colors hover:text-navy ' + (p === '/account' ? 'text-navy' : 'text-muted')}>My applications</Link>}
-          {signIn && <Link href={signIn} className="flex min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium text-muted transition-colors hover:text-navy">Sign in</Link>}
-          <Link href="/opportunities" aria-current={p === '/opportunities' ? 'page' : undefined} className="btn">Browse opportunities</Link>
-        </div>
-        <div className="ml-auto lg:hidden">
-          <MobileMenu panel={false} email={email} demo={demo} sections={sections} current={current} home={home} onJump={(id) => go(id)()} student={!!student} signIn={signIn} />
+            className={'hidden min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium transition-colors hover:text-navy lg:flex ' + (p === '/account' ? 'text-navy' : 'text-muted')}>My applications</Link>}
+          {signIn && <Link href={signIn} className="hidden min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium text-muted transition-colors hover:text-navy lg:flex">Sign in</Link>}
+          {student && <Bell unread={student.unread} />}
+          <Link href="/opportunities" aria-current={p === '/opportunities' ? 'page' : undefined} className="btn max-lg:hidden">Browse opportunities</Link>
+          <div className="lg:hidden">
+            <MobileMenu panel={false} email={email} demo={demo} sections={sections} current={current} home={home} onJump={(id) => go(id)()} student={!!student} signIn={signIn} />
+          </div>
         </div>
       </div>
     </header>

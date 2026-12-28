@@ -5,7 +5,7 @@ import WelcomeStrip from './WelcomeStrip'
 import { WHATSAPP_URL } from '@/lib/community'
 
 // `student` is null for signed-out visitors and admins. `ready` is false until they answer "startup or developer?".
-export type HeaderStudent = { ready: boolean }
+export type HeaderStudent = { ready: boolean; unread: number } // unread: items in the bell
 export default function Header({ email, demo, deadlines, student }: { email: string | null; demo: boolean; deadlines: boolean; student: HeaderStudent | null }) {
   return (
     <>

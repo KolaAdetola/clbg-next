@@ -41,3 +41,46 @@ export async function applyTarget(opportunityId: string, s: StudentRow | null): 
   await recordClick(s.id, o.id)
   return link
 }
+
+/*
+ * "How did it go?" Submitted is one fact kept in step in three places: this answer, the help request and, through it,
+ * the admin record. Taking Submitted back reopens the request. Once Collective Labs has recorded a result (Won or
+ * Not selected) the answer is final. Each change below is a single statement, so it happens completely or not at all.
+ * Both return false when this person never opened the application or the answer is final.
+ */
+export async function answerClick(studentId: string, opportunityId: string, answer: 'submitted' | 'didnt_apply'): Promise<boolean> {
+  if (!hasDb || !uuid(opportunityId)) return false
+  const r = await sql`with c as (
+      update apply_clicks set answer = ${answer}, answered_at = now()
+      where student_id = ${studentId} and opportunity_id = ${opportunityId} and not exists (
+        select 1 from help_requests r where r.student_id = apply_clicks.student_id and r.opportunity_id = apply_clicks.opportunity_id and r.stage in ('Won','Not selected'))
+      returning student_id, opportunity_id
+    ), req as (
+      update help_requests r set updated_at = now(),
+        stage = case when ${answer}::text = 'submitted' then 'Submitted' when r.assigned_admin_id is null then 'New' else 'Helping' end
+      from c where r.student_id = c.student_id and r.opportunity_id = c.opportunity_id
+        and r.stage = any(case when ${answer}::text = 'submitted' then array['New','Helping'] else array['Submitted'] end)
+    ) select 1 from c`
+  return r.length > 0
+}
+
+/** Stuck: saves the note and creates a help request, or adds to the one they already have. Only while the listing is open. */
+export async function stuckClick(studentId: string, opportunityId: string, help: string[], note: string | null): Promise<boolean> {
+  if (!hasDb || !uuid(opportunityId)) return false
+  const r = await sql`with c as (
+      update apply_clicks set answer = 'stuck', answered_at = now(), stuck_note = ${note}
+      from opportunities o
+      where o.id = apply_clicks.opportunity_id and o.status = 'published' and o.deadline > now()
+        and apply_clicks.student_id = ${studentId} and apply_clicks.opportunity_id = ${opportunityId} and not exists (
+          select 1 from help_requests r where r.student_id = apply_clicks.student_id and r.opportunity_id = apply_clicks.opportunity_id and r.stage in ('Won','Not selected'))
+      returning apply_clicks.student_id, apply_clicks.opportunity_id
+    ), req as (
+      insert into help_requests as h (student_id, opportunity_id, applicant_type, help)
+      select c.student_id, c.opportunity_id, case when s.kind = 'startup' then 'startup' else 'student' end, ${help}::text[]
+      from c join students s on s.id = c.student_id
+      on conflict (student_id, opportunity_id) do update set updated_at = now(),
+        help = h.help || array(select x from unnest(excluded.help) x where x <> all(h.help)),
+        stage = case when h.stage <> 'Submitted' then h.stage when h.assigned_admin_id is null then 'New' else 'Helping' end
+    ) select 1 from c`
+  return r.length > 0
+}

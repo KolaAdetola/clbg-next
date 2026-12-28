@@ -5,6 +5,7 @@ import Footer from '@/components/Footer'
 import PublicOnly from '@/components/PublicOnly'
 import { currentStudent, getAdminSession, isReady } from '@/lib/auth'
 import { hasDb } from '@/lib/db'
+import { freshCount } from '@/lib/notifications'
 import { publicList } from '@/lib/board'
 import { isClosed } from '@/lib/util'
 
@@ -19,6 +20,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await getAdminSession()
   const me = await currentStudent().catch(() => null)
+  const unread = me ? await freshCount(me.id).catch(() => 0) : 0
   // The navbar hides its Deadlines link when nothing is open (the home page then has no Deadlines section).
   let deadlines = true
   try { deadlines = (await publicList()).some((o) => !isClosed(o)) } catch {}
@@ -30,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <Header email={session?.email ?? null} demo={!hasDb} deadlines={deadlines} student={me ? { ready: isReady(me) } : null} />
+        <Header email={session?.email ?? null} demo={!hasDb} deadlines={deadlines} student={me ? { ready: isReady(me), unread } : null} />
         {children}
         <PublicOnly><Footer /></PublicOnly>
       </body>

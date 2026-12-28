@@ -1,7 +1,7 @@
 import 'server-only'
 import crypto from 'node:crypto'
 import { sql, hasDb } from './db'
-import type { ApplicantStage, Kind } from './people'
+import type { Answer, ApplicantStage, Kind } from './people'
 
 /*
  * Students, help requests and password reset links. These need the database: demo mode keeps
@@ -86,12 +86,35 @@ export async function createRequest(studentId: string, opportunityId: string, v:
   return r.length > 0
 }
 
-/** A student marks their own request as submitted (only while Collective Labs has not recorded a result). */
+export type MyApplication = {
+  opportunity_id: string; title: string; organiser: string | null; deadline: string; opp_status: string; external_url: string | null
+  request_id: string | null; stage: ApplicantStage | null; help: string[]; asked_at: string | null
+  clicked_at: string | null; answer: Answer | null
+}
+
+/** Everything a person opened or asked for help with, one row per opportunity. Open listings first, soonest first. */
+export async function myApplications(studentId: string): Promise<MyApplication[]> {
+  need()
+  const rows = await sql`select o.id as opportunity_id, o.title, o.organiser, o.deadline, o.status as opp_status, o.external_url,
+      r.id as request_id, r.stage, r.help, r.created_at as asked_at, c.clicked_at, c.answer
+    from opportunities o
+      left join help_requests r on r.opportunity_id = o.id and r.student_id = ${studentId}
+      left join apply_clicks c on c.opportunity_id = o.id and c.student_id = ${studentId}
+    where r.id is not null or c.id is not null
+    order by (o.status = 'published' and o.deadline > now()) desc, o.deadline asc`
+  return rows.map((r: any) => ({ ...r, deadline: iso(r.deadline)!, asked_at: iso(r.asked_at), clicked_at: iso(r.clicked_at), help: r.help || [] }))
+}
+
+/** A student marks their own request as submitted (only while Collective Labs has not recorded a result). Also answers "How did it go?". */
 export async function markSubmitted(studentId: string, requestId: string): Promise<boolean> {
   need()
   if (!uuid(requestId)) return false
-  const r = await sql`update help_requests set stage = 'Submitted', updated_at = now()
-    where id = ${requestId} and student_id = ${studentId} and stage in ('New','Helping') returning id`
+  const r = await sql`with r as (
+      update help_requests set stage = 'Submitted', updated_at = now()
+      where id = ${requestId} and student_id = ${studentId} and stage in ('New','Helping') returning student_id, opportunity_id
+    ), c as (
+      update apply_clicks c set answer = 'submitted', answered_at = now() from r where c.student_id = r.student_id and c.opportunity_id = r.opportunity_id
+    ) select 1 from r`
   return r.length > 0
 }
 

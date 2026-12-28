@@ -5,6 +5,8 @@ import { afterSignIn, currentStudent, requireStudent, startStudentSession, signO
 import { retryAfter, recordFailure, clearFailures, take, minutesLeft } from '@/lib/ratelimit'
 import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
+import { answerClick, stuckClick } from '@/lib/clicks'
+import { markRead } from '@/lib/notifications'
 import { HELP, MIN_PASSWORD, isKind, normaliseWhatsapp, validEmail, type Kind } from '@/lib/people'
 import { isClosed } from '@/lib/util'
 
@@ -93,6 +95,38 @@ export async function markSubmittedAction(requestId: string): Promise<Result> {
   const ok = await people.markSubmitted(s.id, requestId)
   revalidatePath('/account'); revalidatePath('/admin', 'layout')
   return ok ? { ok } : { ok, error: 'This one can no longer be changed.' }
+}
+
+const FINAL: Result = { ok: false, error: 'This one can no longer be changed.' }
+
+/** "How did it go?" for an application this person opened. */
+export async function answerAction(opportunityId: string, answer: 'submitted' | 'didnt_apply'): Promise<Result> {
+  if (!hasDb) return OFF
+  const s = await requireStudent()
+  if (!['submitted', 'didnt_apply'].includes(answer)) return { ok: false, error: 'Choose one of the answers.' }
+  if (!(await answerClick(s.id, opportunityId, answer))) return FINAL
+  revalidatePath('/account', 'layout'); revalidatePath('/admin', 'layout')
+  return { ok: true }
+}
+
+/** "Stuck (I need help)": says what they need, which becomes a help request. */
+export async function stuckAction(opportunityId: string, f: { help: string[]; note: string }): Promise<Result> {
+  if (!hasDb) return OFF
+  const s = await requireStudent()
+  const help = HELP.filter((h) => (f.help || []).includes(h))
+  if (!help.length) return { ok: false, error: 'Choose at least one thing you need help with.' }
+  const o = await getOpportunity(opportunityId)
+  if (!o || o.status !== 'published' || isClosed(o)) return { ok: false, error: 'This opportunity has closed, so Collective Labs can no longer help with it.' }
+  if (!take('help:' + s.id, 10, 60 * 60 * 1000)) return { ok: false, error: 'You have sent a lot of requests. Try again in an hour.' }
+  if (!(await stuckClick(s.id, o.id, help, str(f.note, 2000) || null))) return FINAL
+  revalidatePath('/account', 'layout'); revalidatePath('/admin', 'layout')
+  return { ok: true }
+}
+
+export async function markReadAction(): Promise<void> {
+  if (!hasDb) return
+  const s = await requireStudent()
+  await markRead(s.id)
 }
 
 export async function deleteAccountAction(password: string): Promise<Result> {
