@@ -3,11 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import DeadlinePill from './DeadlinePill'
 import { TYPES, STAGES, isClosed, wholeDaysLeft, fmtDate } from '@/lib/util'
+import { picksFor } from '@/lib/picks'
+import type { Kind } from '@/lib/people'
 import type { PublicOpportunity } from '@/lib/types'
+import PickedForYou from './PickedForYou'
 
 const PAGE = 9
 
-export default function BoardClient({ list, initialQ = '', initialType = 'All' }: { list: PublicOpportunity[]; initialQ?: string; initialType?: string }) {
+export default function BoardClient({ list, initialQ = '', initialType = 'All', kind = null }: { list: PublicOpportunity[]; initialQ?: string; initialType?: string; kind?: Kind | null }) {
   const [type, setType] = useState(initialType)
   const [showClosed, setShowClosed] = useState(false)
   const [q, setQ] = useState(initialQ)
@@ -46,7 +49,10 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
   const active = Number(showClosed) + Number(sector !== 'All') + Number(stage !== 'All')
   const filtered = active > 0 || type !== 'All' || q.trim() !== ''
   const clear = () => { setType('All'); setShowClosed(false); setSector('All'); setStage('All'); setQ('') }
-  const more = shown.length - limit
+  // the picks come first on the plain board only: a search or filter shows one list, so its count stays true
+  const picks = useMemo(() => (filtered ? [] : picksFor(shown, kind)), [filtered, shown, kind])
+  const rest = picks.length ? shown.filter((o) => !picks.includes(o)) : shown
+  const more = rest.length - limit
 
   // tablist keyboard support: arrows move between categories (and select), Home/End jump
   const onTabsKey = (e: React.KeyboardEvent) => {
@@ -112,24 +118,13 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
             {filtered && <button type="button" className="btn btn-ghost btn-sm !rounded-full" onClick={clear}>Clear filters</button>}
           </div>
         ) : (
-          <ul className="border-t border-line [&>li:last-child]:border-b-0">
-            {shown.slice(0, limit).map((o) => {
-              const closed = isClosed(o), days = wholeDaysLeft(o.deadline)
-              return (
-                <li key={o.id} className="grid gap-x-7 gap-y-3 border-b border-line py-7 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-center">
-                  <div suppressHydrationWarning>
-                    {!closed && days >= 1 ? <><b className="tnum block font-head text-[44px] font-extrabold leading-none text-crimson">{days}</b><span>{days === 1 ? 'day left' : 'days left'}</span></> : <DeadlinePill o={o} />}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xl font-extrabold leading-snug"><Link href={`/o/${o.id}`} className="text-navy hover:text-crimson">{o.title}</Link></h3>
-                    <p className="text-muted">{o.organiser ? `${o.organiser}. ` : ''}{o.type}. Closes {fmtDate(o.deadline)}.</p>
-                    {o.offer && <p className="mt-1">{o.offer}</p>}
-                  </div>
-                  <Link href={`/o/${o.id}`} className="font-semibold text-crimson underline" aria-label={`View details for ${o.title}`}>View details</Link>
-                </li>
-              )
-            })}
-          </ul>
+          <>
+            {kind && picks.length > 0 && (
+              <PickedForYou kind={kind} headClass="mt-8 text-[22px] font-extrabold md:text-[26px]"><Rows items={picks} /></PickedForYou>
+            )}
+            {picks.length > 0 && rest.length > 0 && <h2 className="mb-3 mt-10 text-[22px] font-extrabold md:text-[26px]">Everything else</h2>}
+            {rest.length > 0 && <Rows items={rest.slice(0, limit)} />}
+          </>
         )}
         {more > 0 && (
           <div className="mt-8 flex justify-center">
@@ -141,5 +136,28 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All' }
       </div>
       </div>
     </main>
+  )
+}
+
+function Rows({ items }: { items: PublicOpportunity[] }) {
+  return (
+    <ul className="border-t border-line [&>li:last-child]:border-b-0">
+      {items.map((o) => {
+        const closed = isClosed(o), days = wholeDaysLeft(o.deadline)
+        return (
+          <li key={o.id} className="grid gap-x-7 gap-y-3 border-b border-line py-7 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-center">
+            <div suppressHydrationWarning>
+              {!closed && days >= 1 ? <><b className="tnum block font-head text-[44px] font-extrabold leading-none text-crimson">{days}</b><span>{days === 1 ? 'day left' : 'days left'}</span></> : <DeadlinePill o={o} />}
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-xl font-extrabold leading-snug"><Link href={`/o/${o.id}`} className="-my-2 inline-block min-h-[44px] py-2 text-navy hover:text-crimson">{o.title}</Link></h3>
+              <p className="text-muted">{o.organiser ? `${o.organiser}. ` : ''}{o.type}. Closes {fmtDate(o.deadline)}.</p>
+              {o.offer && <p className="mt-1">{o.offer}</p>}
+            </div>
+            <Link href={`/o/${o.id}`} className="inline-flex min-h-[44px] items-center justify-self-start font-semibold text-crimson underline" aria-label={`View details for ${o.title}`}>View details</Link>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

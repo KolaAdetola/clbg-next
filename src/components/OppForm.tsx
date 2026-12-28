@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import FlierCanvas from './FlierCanvas'
 import { saveOpportunityAction } from '@/app/actions'
 import { TYPES, STAGES, toDateInput, endOfDayISO, wholeDaysLeft, cleanUrl } from '@/lib/util'
+import { AUDIENCES } from '@/lib/people'
 import type { Opportunity } from '@/lib/types'
 
 const STATUS: [string, string][] = [['draft', 'Draft'], ['published', 'Open'], ['closed', 'Closed']]
@@ -22,7 +23,7 @@ const Hint = ({ children }: { children: React.ReactNode }) => <p className="mb-2
 
 export default function OppForm({ initial }: { initial?: Opportunity }) {
   const r = useRouter()
-  const [f, setF] = useState<any>(initial ? { ...initial, deadline: toDateInput(initial.deadline), external_url: initial.external_url || '' } : { title: '', type: 'Competition', organiser: 'Collective Labs', description: '', offer: '', eligibility: 'Nile University students', deadline: '', external_url: '', stages: [], status: 'draft' })
+  const [f, setF] = useState<any>(initial ? { ...initial, deadline: toDateInput(initial.deadline), external_url: initial.external_url || '' } : { title: '', type: 'Competition', organiser: 'Collective Labs', description: '', offer: '', eligibility: 'Nile University students', deadline: '', external_url: '', stages: [], audience: 'both', status: 'draft' })
   const [sectors, setSectors] = useState((initial?.sectors || []).join(', '))
   const [err, setErr] = useState('')
   const [bad, setBad] = useState<string[]>([])
@@ -75,6 +76,8 @@ export default function OppForm({ initial }: { initial?: Opportunity }) {
               <p className="mb-0 mt-1.5 text-[13px] text-crimson" aria-live="polite">{cleaned ? 'Removed tracking tags from the link.' : ''}</p></div>
           </Group>
           <Group title="Who it is for">
+            <div role="group" aria-label="For" className="sm:col-span-2"><span className="font-semibold">For</span><Hint>They see it first, and in their notifications when it opens. Everyone can still find it.</Hint>
+              <div className="flex flex-wrap gap-2">{AUDIENCES.map(([v, l]) => <button type="button" key={v} aria-pressed={f.audience === v} className={pill(f.audience === v)} onClick={() => setF({ ...f, audience: v })}>{l}</button>)}</div></div>
             <div className="sm:col-span-2"><label htmlFor="f-elig">Who can apply</label><input id="f-elig" value={f.eligibility || ''} onChange={set('eligibility')} autoComplete="off" enterKeyHint="next" /></div>
             <div className="sm:col-span-2"><label htmlFor="f-sectors">Sectors</label><Hint>Comma separated, shown as filters on the board. Empty means every sector.</Hint><input id="f-sectors" value={sectors} onChange={(e) => setSectors(e.target.value)} placeholder="AgriTech, Climate" autoComplete="off" autoCapitalize="words" enterKeyHint="done" /></div>
             <div role="group" aria-label="Stages" className="sm:col-span-2"><span className="font-semibold">Stages</span><Hint>Leave blank to mean every stage.</Hint>

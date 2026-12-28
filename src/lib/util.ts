@@ -1,3 +1,5 @@
+import { parseAudience } from './people'
+
 export const TYPES = ['Competition', 'Grant', 'Funding', 'Accelerator', 'Incubator', 'Internship', 'Event', 'Other']
 export const STAGES = ['Idea', 'Prototype', 'Launched', 'Making revenue']
 export const PUBLIC_URL = (process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, '')
@@ -114,6 +116,7 @@ const ALIASES = {
   external_url: ['link', 'url', 'apply link', 'application link', 'apply', 'website'],
   sectors: ['sectors', 'sector', 'industry', 'industries'],
   stages: ['stages', 'stage'],
+  audience: ['for', 'audience', 'who it is for'],
   description: ['description', 'details', 'about', 'summary'],
 }
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -145,6 +148,7 @@ function build(obj: any) {
     const k = keyFor(h)
     if (!k || v == null || String(v).trim() === '') continue
     if (k === 'deadline') o.deadline = parseDeadline(v)
+    else if (k === 'audience') o.audience = parseAudience(v)
     else if (k === 'type') o.type = TYPES.find((t) => t.toLowerCase() === String(v).trim().toLowerCase()) || 'Other'
     else if (k === 'sectors') o.sectors = String(v).split(/[,;]/).map((x) => x.trim()).filter(Boolean)
     else if (k === 'stages') o.stages = String(v).split(/[,;]/).map((x) => STAGES.find((s) => s.toLowerCase() === x.trim().toLowerCase())).filter(Boolean)

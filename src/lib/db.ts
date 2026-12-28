@@ -71,19 +71,19 @@ export async function getOpportunity(id: string): Promise<Opportunity | null> {
 export async function saveOpportunity(o: OppInput): Promise<void> {
   if (!hasDb) {
     const list = readDemo()
-    if (o.id) writeDemo(list.map((x) => (x.id === o.id ? { ...x, ...o } as Opportunity : x)))
+    if (o.id) writeDemo(list.map((x) => (x.id === o.id ? { ...x, ...o, audience: o.audience || x.audience } as Opportunity : x)))
     else writeDemo([...list, { ...(o as any), id: uid(), created_at: new Date().toISOString(), sectors: o.sectors || [], stages: o.stages || [], status: o.status || 'draft', type: o.type || 'Competition', audience: o.audience || 'both', published_at: null }])
     return
   }
-  const v = { type: 'Competition', status: 'draft', audience: 'both', sectors: [], stages: [], ...o }
+  const v = { type: 'Competition', status: 'draft', sectors: [], stages: [], ...o }
   if (o.id) {
     await sql`update opportunities set title=${v.title}, type=${v.type}, organiser=${v.organiser ?? null}, description=${v.description ?? null},
       offer=${v.offer ?? null}, eligibility=${v.eligibility ?? null}, deadline=${v.deadline}, external_url=${v.external_url ?? null},
-      sectors=${v.sectors}, stages=${v.stages}, audience=${v.audience}, status=${v.status},
+      sectors=${v.sectors}, stages=${v.stages}, audience=coalesce(${v.audience ?? null}, audience), status=${v.status},
       published_at=case when ${v.status}::text = 'published' then coalesce(published_at, now()) else published_at end where id=${o.id}`
   } else {
     await sql`insert into opportunities (title,type,organiser,description,offer,eligibility,deadline,external_url,sectors,stages,audience,status,published_at)
-      values (${v.title},${v.type},${v.organiser ?? null},${v.description ?? null},${v.offer ?? null},${v.eligibility ?? null},${v.deadline},${v.external_url ?? null},${v.sectors},${v.stages},${v.audience},${v.status},case when ${v.status}::text = 'published' then now() end)`
+      values (${v.title},${v.type},${v.organiser ?? null},${v.description ?? null},${v.offer ?? null},${v.eligibility ?? null},${v.deadline},${v.external_url ?? null},${v.sectors},${v.stages},${v.audience ?? 'both'},${v.status},case when ${v.status}::text = 'published' then now() end)`
   }
 }
 

@@ -1,6 +1,9 @@
 import Link from 'next/link'
+import { currentStudent } from '@/lib/auth'
 import { publicList } from '@/lib/board'
+import { picksFor } from '@/lib/picks'
 import { redirect } from 'next/navigation'
+import PickedForYou from '@/components/PickedForYou'
 import ClosingSoon from '@/components/ClosingSoon'
 import TwoWeeks from '@/components/TwoWeeks'
 import { ScrollTimeline, Steps, ReadyCheck, ShareBox, GuideNav } from '@/components/Landing'
@@ -17,7 +20,7 @@ const KINDS: [string, string][] = [
   ['Internship', 'Experience inside a working team.'],
 ]
 const FAQ: [string, string][] = [
-  ['Do I apply on this board?', "No. Each listing sends you to the organiser's own application."],
+  ['Do I apply on this board?', "No. Apply now opens the organiser's own application. You need a free account first, so Collective Labs can follow up and help."],
   ['Is a listing a promise that I qualify?', "No. Check the eligibility rules on the organiser's page."],
   ['What if a deadline has changed?', "Go by the organiser's page. Always verify details there before applying."],
   ['I only have an idea. Is there anything for me?', 'The board has a stage filter that starts at Idea. What is available changes as listings open and close.'],
@@ -43,7 +46,8 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
     if (one(sp.type)) to.set('type', one(sp.type))
     redirect('/opportunities?' + to.toString())
   }
-  const list = await publicList()
+  const [list, me] = await Promise.all([publicList(), currentStudent().catch(() => null)])
+  const picks = picksFor(list, me?.kind)
   const open = list.filter((o) => !isClosed(o)).sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline))
   const next = open[0]
   const days = next ? wholeDaysLeft(next.deadline) : 0
@@ -80,6 +84,12 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           </div>
         </div>
       </section>
+
+      {me?.kind && picks.length > 0 && (
+        <div className={section}>
+          <div className={panel}><PickedForYou kind={me.kind} headClass={h2 + ' mb-1.5'}><ClosingSoon items={picks} /></PickedForYou></div>
+        </div>
+      )}
 
       <section id="opportunities" className={section + ' scroll-mt-20'}>
         <div className={panel}>
@@ -127,7 +137,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             )}
             <section id="faq" className={part + ' ' + pair}>
               <h2 className={h2g}>Before you ask</h2>
-              <div>{FAQ.map(([question, a]) => <details key={question} className="border-b border-line py-4 last:border-b-0"><summary className="cursor-pointer font-semibold">{question}</summary><p className="mt-2 text-muted">{a}</p></details>)}</div>
+              <div>{FAQ.map(([question, a]) => <details key={question} className="border-b border-line py-1.5 last:border-b-0"><summary className="cursor-pointer py-2.5 font-semibold">{question}</summary><p className="mb-3 mt-0 text-muted">{a}</p></details>)}</div>
             </section>
           </div>
         </div>

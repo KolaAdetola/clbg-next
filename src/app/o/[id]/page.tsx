@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getOpportunity, hasDb } from '@/lib/db'
 import { currentStudent, isReady } from '@/lib/auth'
 import { clickFor } from '@/lib/clicks'
+import { audienceLabel } from '@/lib/people'
 import ApplyButton from '@/components/ApplyButton'
 import Countdown from '@/components/Countdown'
 import DeadlinePill from '@/components/DeadlinePill'
@@ -42,6 +43,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           <dl className="panel m-0 grid gap-5 md:p-8">
             {o.offer && <div><dt className="kicker">What winning is worth</dt><dd className="mt-1 font-head text-[22px] font-bold tracking-tight text-navy">{o.offer}</dd></div>}
             {o.eligibility && <div><dt className="kicker">Who can apply</dt><dd className="mt-1">{o.eligibility}</dd></div>}
+            <div><dt className="kicker">For</dt><dd className="mt-1">{audienceLabel(o.audience)}</dd></div>
             <div><dt className="kicker">Sectors</dt><dd className="mt-2"><Tags items={o.sectors} none="Every sector" /></dd></div>
             <div><dt className="kicker">Stages</dt><dd className="mt-2"><Tags items={o.stages} none="Every stage" /></dd></div>
             <div><dt className="kicker">Deadline</dt><dd className="mt-1">{fmtDateTime(o.deadline)}</dd></div>

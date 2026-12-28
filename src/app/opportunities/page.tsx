@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { currentStudent } from '@/lib/auth'
 import { publicList } from '@/lib/board'
 import BoardClient from '@/components/BoardClient'
 import { TYPES } from '@/lib/util'
@@ -16,6 +17,6 @@ export default async function Opportunities({ searchParams }: { searchParams: SP
   const q = one(sp.q).trim().slice(0, 80)
   const wanted = one(sp.type).trim().toLowerCase()
   const type = TYPES.find((t) => t.toLowerCase() === wanted) || 'All'
-  const list = await publicList()
-  return <div className="pb-4"><BoardClient list={list} initialQ={q} initialType={type} /></div>
+  const [list, me] = await Promise.all([publicList(), currentStudent().catch(() => null)])
+  return <div className="pb-4"><BoardClient list={list} initialQ={q} initialType={type} kind={me?.kind ?? null} /></div>
 }

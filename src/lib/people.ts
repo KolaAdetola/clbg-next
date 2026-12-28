@@ -1,4 +1,5 @@
 // Shared by the browser and the server: the fixed lists and checks for applicant tracking.
+import type { Audience } from './types'
 
 export const HELP = ['Idea feedback', 'Pitch deck', 'Finding teammates', 'The application form', 'Other'] as const
 export const STAGES_APPLICANT = ['New', 'Helping', 'Submitted', 'Won', 'Not selected'] as const
@@ -8,6 +9,15 @@ export const stageTone: Record<string, string> = { New: 'pill-soon', Helping: 'p
 export const KINDS = [['startup', 'Startup'], ['developer', 'Developer']] as const
 export type Kind = (typeof KINDS)[number][0]
 export const isKind = (v: unknown): v is Kind => KINDS.some(([k]) => k === v)
+/** Who a listing is for. It decides what people see first; everyone can still see every listing. */
+export const AUDIENCES: readonly [Audience, string][] = [['startup', 'Startups'], ['developer', 'Developers'], ['both', 'Both']]
+export const audienceLabel = (a: Audience) => (a === 'both' ? 'Startups and developers' : a === 'startup' ? 'Startups' : 'Developers')
+/** Reads what someone typed in a sheet or sent in a form. Anything unclear is for both. */
+export function parseAudience(v: unknown): Audience {
+  const s = String(v ?? '').toLowerCase()
+  const startup = /\bstart-?ups?\b/.test(s), developer = /\bdev(eloper)?s?\b/.test(s)
+  return startup === developer ? 'both' : startup ? 'startup' : 'developer'
+}
 /** The answers to "How did it go?" about an application someone opened. */
 export const ANSWERS = [['submitted', 'Submitted'], ['stuck', 'Stuck'], ['didnt_apply', "Didn't apply"]] as const
 export type Answer = (typeof ANSWERS)[number][0]
