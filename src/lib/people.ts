@@ -21,6 +21,18 @@ export function parseAudience(v: unknown): Audience {
 /** The answers to "How did it go?" about an application someone opened. */
 export const ANSWERS = [['submitted', 'Submitted'], ['stuck', 'Stuck'], ['didnt_apply', "Didn't apply"]] as const
 export type Answer = (typeof ANSWERS)[number][0]
+export const answerLabel = (a: Answer | null) => ANSWERS.find(([k]) => k === a)?.[1] ?? 'No answer'
+export const answerTone: Record<Answer, string> = { submitted: 'pill-ok', stuck: 'pill-urgent', didnt_apply: 'pill-closed' }
+export const kindLabel = (k: Kind | null) => KINDS.find(([v]) => v === k)?.[1] ?? 'Not given'
+
+/** The ready WhatsApp message to someone who opened an application. */
+export const followUpMessage = (name: string, title: string) => `Hello ${name.trim().split(/\s+/)[0]}, this is Collective Labs. How did your application go for "${title}"?`
+/** WhatsApp link with the message that fits: about their request when they need help, otherwise "How did it go?". */
+export function whatsappTo(a: { whatsapp: string | null; name: string; title: string; clicked_at: string | null; answer: Answer | null }): string | null {
+  if (!a.whatsapp) return null
+  const text = a.clicked_at && a.answer !== 'stuck' ? followUpMessage(a.name, a.title) : `Hello ${a.name.trim().split(/\s+/)[0]}, this is Collective Labs, about your request for help with "${a.title}".`
+  return `https://wa.me/${a.whatsapp}?text=${encodeURIComponent(text)}`
+}
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const
 
 export const CONSENT_TEXT = 'I agree that Collective Labs admins can see the details I give here and which applications I open from this site, and contact me by email or WhatsApp about them.'

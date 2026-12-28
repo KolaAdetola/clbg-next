@@ -13,13 +13,14 @@ const uuid = (v: unknown) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v
 const iso = (d: any) => (d ? new Date(d).toISOString() : null)
 
 export type StudentRow = { id: string; name: string; email: string; whatsapp: string | null; password_hash: string | null; kind: Kind | null; tracking_consent_at: string | null }
-export type MyRequest = {
-  id: string; opportunity_id: string; title: string; organiser: string | null; deadline: string; opp_status: string; external_url: string | null
-  stage: ApplicantStage; applicant_type: string; team_name: string | null; idea: string | null; help: string[]; created_at: string
-}
-export type Applicant = MyRequest & {
-  student_id: string; name: string; email: string; whatsapp: string | null; has_password: boolean; consent_at: string | null
-  assigned_admin_id: string | null; assigned_email: string | null; notes: string | null; source: string; updated_at: string
+export type Applicant = {
+  /** The help request's id, or the apply record's when they have not asked for help. getApplicant() accepts either. */
+  id: string; request_id: string | null
+  opportunity_id: string; title: string; organiser: string | null; deadline: string; opp_status: string
+  student_id: string; name: string; email: string; whatsapp: string | null; kind: Kind | null; has_password: boolean; consent_at: string | null
+  clicked_at: string | null; answer: Answer | null; stuck_note: string | null
+  stage: ApplicantStage | null; applicant_type: string | null; team_name: string | null; idea: string | null; help: string[]
+  asked_at: string | null; assigned_admin_id: string | null; assigned_email: string | null; notes: string | null; source: string | null
 }
 
 /* ---------- students ---------- */
@@ -57,17 +58,6 @@ export async function setKind(id: string, kind: Kind): Promise<void> { need(); a
 export async function deleteStudent(id: string) { need(); await sql`delete from students where id = ${id}` }
 
 /* ---------- a student's own requests ---------- */
-const mine = (r: any): MyRequest => ({ ...r, deadline: iso(r.deadline)!, created_at: iso(r.created_at)!, help: r.help || [] })
-
-export async function myRequests(studentId: string): Promise<MyRequest[]> {
-  need()
-  const rows = await sql`select r.id, r.opportunity_id, o.title, o.organiser, o.deadline, o.status as opp_status, o.external_url,
-      r.stage, r.applicant_type, r.team_name, r.idea, r.help, r.created_at
-    from help_requests r join opportunities o on o.id = r.opportunity_id
-    where r.student_id = ${studentId} order by o.deadline asc`
-  return rows.map(mine)
-}
-
 export async function myRequestFor(studentId: string, opportunityId: string): Promise<{ id: string; created_at: string } | null> {
   need()
   if (!uuid(opportunityId)) return null
@@ -119,45 +109,69 @@ export async function markSubmitted(studentId: string, requestId: string): Promi
 }
 
 /* ---------- admins ---------- */
-const full = (r: any): Applicant => ({ ...r, ...mine(r), consent_at: iso(r.consent_at), updated_at: iso(r.updated_at)!, has_password: !!r.has_password })
+export type ApplicantFilter = { opportunity?: string; stage?: string; help?: string; q?: string; type?: string; answer?: string }
 
-export type ApplicantFilter = { opportunity?: string; stage?: string; help?: string; q?: string }
-
-export async function listApplicants(f: ApplicantFilter = {}): Promise<Applicant[]> {
+/*
+ * One row per person per opportunity, from the applications people opened and the help they asked for together.
+ * Submitted is one fact: a request that is Submitted, Won or Not selected counts as answered "submitted".
+ * Stuck people come first, then the newest.
+ */
+async function applicantRows(f: ApplicantFilter & { id?: string }): Promise<Applicant[]> {
   need()
-  const opp = uuid(f.opportunity), stage = f.stage || null, help = f.help || null
+  const id = f.id || null, opp = uuid(f.opportunity), stage = f.stage || null, help = f.help || null, type = f.type || null, answer = f.answer || null
   const q = f.q ? `%${f.q.toLowerCase().replace(/[%_\\]/g, '\\$&')}%` : null
-  const rows = await sql`select r.id, r.opportunity_id, o.title, o.organiser, o.deadline, o.status as opp_status, o.external_url,
-      r.stage, r.applicant_type, r.team_name, r.idea, r.help, r.created_at, r.updated_at, r.notes, r.source, r.assigned_admin_id,
-      a.email as assigned_email, s.id as student_id, s.name, s.email, s.whatsapp, s.consent_at, (s.password_hash is not null) as has_password
-    from help_requests r
-      join opportunities o on o.id = r.opportunity_id
-      join students s on s.id = r.student_id
-      left join admins a on a.id = r.assigned_admin_id
-    where (${opp}::uuid is null or r.opportunity_id = ${opp}::uuid)
-      and (${stage}::text is null or r.stage = ${stage}::text)
-      and (${help}::text is null or ${help}::text = any(r.help))
-      and (${q}::text is null or lower(s.name) like ${q}::text or s.email like ${q}::text or lower(coalesce(r.team_name,'')) like ${q}::text)
-    order by r.created_at desc`
-  return rows.map(full)
+  const rows = await sql`with b as (
+      select coalesce(r.student_id, c.student_id) as student_id, coalesce(r.opportunity_id, c.opportunity_id) as opportunity_id,
+        r.id as request_id, c.id as click_id, c.clicked_at, c.stuck_note,
+        case when r.stage in ('Submitted','Won','Not selected') then 'submitted' else c.answer end as answer,
+        r.stage, r.applicant_type, r.team_name, r.idea, r.help, r.created_at as asked_at, r.notes, r.source, r.assigned_admin_id
+      from help_requests r full join apply_clicks c on c.student_id = r.student_id and c.opportunity_id = r.opportunity_id
+    )
+    select b.*, coalesce(b.request_id, b.click_id) as id, o.title, o.organiser, o.deadline, o.status as opp_status, a.email as assigned_email,
+      s.name, s.email, s.whatsapp, s.kind, s.consent_at, (s.password_hash is not null) as has_password
+    from b join opportunities o on o.id = b.opportunity_id join students s on s.id = b.student_id left join admins a on a.id = b.assigned_admin_id
+    where (${id}::uuid is null or b.request_id = ${id}::uuid or b.click_id = ${id}::uuid)
+      and (${opp}::uuid is null or b.opportunity_id = ${opp}::uuid)
+      and (${stage}::text is null or b.stage = ${stage}::text)
+      and (${help}::text is null or ${help}::text = any(b.help))
+      and (${type}::text is null or s.kind = ${type}::text)
+      and (${answer}::text is null or b.answer = ${answer}::text or (${answer}::text = 'none' and b.answer is null and b.click_id is not null))
+      and (${q}::text is null or lower(s.name) like ${q}::text or s.email like ${q}::text or lower(coalesce(b.team_name,'')) like ${q}::text)
+    order by (b.answer is not distinct from 'stuck') desc, greatest(b.clicked_at, b.asked_at) desc`
+  return rows.map(({ click_id, ...r }: any) => ({ ...r, deadline: iso(r.deadline)!, clicked_at: iso(r.clicked_at), asked_at: iso(r.asked_at), consent_at: iso(r.consent_at), help: r.help || [], has_password: !!r.has_password }))
 }
+
+export const listApplicants = (f: ApplicantFilter = {}) => applicantRows(f)
 
 export async function getApplicant(id: string): Promise<Applicant | null> {
-  need()
-  if (!uuid(id)) return null
-  const rows = await sql`select r.id, r.opportunity_id, o.title, o.organiser, o.deadline, o.status as opp_status, o.external_url,
-      r.stage, r.applicant_type, r.team_name, r.idea, r.help, r.created_at, r.updated_at, r.notes, r.source, r.assigned_admin_id,
-      a.email as assigned_email, s.id as student_id, s.name, s.email, s.whatsapp, s.consent_at, (s.password_hash is not null) as has_password
-    from help_requests r join opportunities o on o.id = r.opportunity_id join students s on s.id = r.student_id
-      left join admins a on a.id = r.assigned_admin_id
-    where r.id = ${id}`
-  return rows[0] ? full(rows[0]) : null
+  return uuid(id) ? (await applicantRows({ id }))[0] || null : null
 }
 
+/** Per opportunity: how many opened the application, submitted it, or are stuck. Most stuck first. */
+export async function opportunityCounts(): Promise<{ id: string; title: string; clicked: number; submitted: number; stuck: number }[]> {
+  need()
+  return (await sql`select o.id, o.title, count(c.id)::int as clicked,
+      count(*) filter (where c.answer = 'submitted' or r.stage in ('Submitted','Won','Not selected'))::int as submitted,
+      count(*) filter (where c.answer = 'stuck' and coalesce(r.stage, 'New') in ('New','Helping'))::int as stuck
+    from help_requests r full join apply_clicks c on c.student_id = r.student_id and c.opportunity_id = r.opportunity_id
+      join opportunities o on o.id = coalesce(r.opportunity_id, c.opportunity_id)
+    group by o.id, o.title order by stuck desc, clicked desc, o.title`) as any
+}
+
+/**
+ * Saves the admin's side of a request. Submitted, Won and Not selected also answer "How did it go?", which clears Stuck;
+ * moving back from one of them asks the person again. Other changes leave their answer alone.
+ */
 export async function updateApplicant(id: string, v: { stage: ApplicantStage; assigned_admin_id: string | null; notes: string | null }) {
   need()
-  await sql`update help_requests set stage = ${v.stage}, assigned_admin_id = ${uuid(v.assigned_admin_id)}::uuid, notes = ${v.notes}, updated_at = now()
-    where id = ${id}`
+  if (!uuid(id)) return
+  const settled = ['Submitted', 'Won', 'Not selected'].includes(v.stage)
+  await sql`with old as (select student_id, opportunity_id, stage from help_requests where id = ${id}), r as (
+      update help_requests set stage = ${v.stage}, assigned_admin_id = ${uuid(v.assigned_admin_id)}::uuid, notes = ${v.notes}, updated_at = now() where id = ${id}
+    )
+    update apply_clicks c set answer = case when ${settled}::boolean then 'submitted' end, answered_at = case when ${settled}::boolean then now() end
+    from old where c.student_id = old.student_id and c.opportunity_id = old.opportunity_id
+      and case when ${settled}::boolean then c.answer is distinct from 'submitted' else c.answer = 'submitted' and old.stage in ('Submitted','Won','Not selected') end`
 }
 
 export async function listAdmins(): Promise<{ id: string; email: string }[]> {
