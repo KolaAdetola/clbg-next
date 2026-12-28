@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { markSubmittedAction, deleteAccountAction, studentSignOutAction } from '@/app/account/actions'
+import { attempt } from '@/lib/attempt'
 
 export function MarkSubmitted({ id }: { id: string }) {
   const [pending, start] = useTransition()
@@ -10,7 +11,7 @@ export function MarkSubmitted({ id }: { id: string }) {
   return (
     <>
       <button type="button" className="btn btn-ghost" disabled={pending}
-        onClick={() => start(async () => { const r = await markSubmittedAction(id); if (!r.ok) setErr(r.error || ''); router.refresh() })}>
+        onClick={() => start(async () => { const r = await attempt(() => markSubmittedAction(id)); setErr(r.ok ? '' : r.error || ''); if (r.ok) router.refresh() })}>
         {pending ? 'Saving...' : 'I have submitted it'}
       </button>
       {err && <span role="alert" className="text-sm text-[#991B1B]">{err}</span>}
@@ -34,7 +35,7 @@ export function DeleteAccount() {
   if (!open) return <button type="button" className="btn btn-danger" onClick={() => setOpen(true)} aria-expanded={false} aria-controls="delete-account">Delete my account</button>
   return (
     <form id="delete-account" className="mt-2 w-full rounded-[12px] border border-[#F3C5C5] bg-[#FFF8F8] p-4 sm:p-5"
-      onSubmit={(e) => { e.preventDefault(); setErr(''); start(async () => { const r = await deleteAccountAction(pw); if (r.ok) { router.push(r.next || '/'); router.refresh() } else setErr(r.error || '') }) }}>
+      onSubmit={(e) => { e.preventDefault(); setErr(''); start(async () => { const r = await attempt(() => deleteAccountAction(pw)); if (r.ok) { router.push(r.next || '/'); router.refresh() } else setErr(r.error || '') }) }}>
       <p className="m-0 font-semibold text-[#991B1B]">Delete your account, requests and apply records?</p>
       <p className="mb-4 mt-1 text-sm text-[#7f1d1d]">Collective Labs will no longer see your details. This cannot be undone.</p>
       <label htmlFor="del-pw">Your password</label>

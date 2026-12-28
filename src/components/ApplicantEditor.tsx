@@ -2,17 +2,29 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateApplicantAction, createResetLinkAction } from '@/app/admin/(panel)/applicants/actions'
+import { attempt } from '@/lib/attempt'
 import { STAGES_APPLICANT } from '@/lib/people'
 
 // Stage, assigned exec and private notes for one request. Students never see these.
 export function ApplicantEditor({ id, stage, assigned, notes, admins }: { id: string; stage: string; assigned: string; notes: string; admins: { id: string; email: string }[] }) {
-  const [f, setF] = useState({ stage, assigned_admin_id: assigned, notes })
+  // `was` is the record as this page last saw it: it goes along with every save, so nobody's newer change is overwritten
+  const [was, setWas] = useState({ stage, assigned_admin_id: assigned, notes })
+  const [f, setF] = useState(was)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pending, start] = useTransition()
   const router = useRouter()
-  const dirty = f.stage !== stage || f.assigned_admin_id !== assigned || f.notes !== notes
+  const dirty = f.stage !== was.stage || f.assigned_admin_id !== was.assigned_admin_id || f.notes !== was.notes
+  const save = () => { setMsg(null); start(async () => {
+    const r = await attempt(() => updateApplicantAction(id, f, was))
+    if (!r.ok || !r.saved) return setMsg({ ok: false, text: r.error || 'Could not save.' })
+    const now = r.saved
+    setWas(now)
+    // show what came in meanwhile, but keep anything typed while it was saving
+    setF((c) => ({ stage: c.stage === f.stage ? now.stage : c.stage, assigned_admin_id: c.assigned_admin_id === f.assigned_admin_id ? now.assigned_admin_id : c.assigned_admin_id, notes: c.notes === f.notes ? now.notes : c.notes }))
+    setMsg({ ok: true, text: 'Saved.' }); router.refresh()
+  }) }
   return (
-    <form onSubmit={(e) => { e.preventDefault(); setMsg(null); start(async () => { const r = await updateApplicantAction(id, f); setMsg(r.ok ? { ok: true, text: 'Saved.' } : { ok: false, text: r.error || 'Could not save.' }); router.refresh() }) }}>
+    <form onSubmit={(e) => { e.preventDefault(); save() }}>
       <div className="mb-4"><label htmlFor="ap-stage">Stage</label>
         <select id="ap-stage" value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })}>{STAGES_APPLICANT.map((s) => <option key={s}>{s}</option>)}</select></div>
       <div className="mb-4"><label htmlFor="ap-exec">Assigned exec</label>
@@ -35,7 +47,7 @@ export function ResetLink({ id, hasPassword }: { id: string; hasPassword: boolea
   const [copied, setCopied] = useState(false)
   const [pending, start] = useTransition()
   const make = () => start(async () => {
-    setErr(''); const r = await createResetLinkAction(id)
+    setErr(''); const r = await attempt(() => createResetLinkAction(id))
     if (r.ok && r.url) setLink({ url: r.url, wa: r.whatsapp || null, name: r.name || '' }); else setErr(r.error || 'Could not make a link.')
   })
   const text = link ? `Hello ${link.name.split(' ')[0]}, here is your link to set a ${hasPassword ? 'new ' : ''}password for Collective Labs Opportunities. It works once, for 1 hour: ${link.url}` : ''

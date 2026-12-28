@@ -77,6 +77,21 @@ describe('the deadline reminder', () => {
     await ask((await opened(1, { deadline: inDays(1) })).id, { stage: 'Submitted' })
     expect(await bell()).toEqual([])
   })
+  it('comes again when the deadline is moved later, once the new one is near', async () => {
+    const o = await opened(60, { deadline: inDays(1) })
+    const unread = async () => { await syncNotifications(me.id); return unreadCount(me.id) }
+    const move = (days: number) => q('update opportunities set deadline = $2 where id = $1', [o.id, inDays(days)])
+    expect(await unread()).toBe(1)
+    await markReadAction()
+    expect(await unread()).toBe(0)
+    await move(15)
+    expect(await unread()).toBe(0)
+    await move(1.5)
+    expect(await unread()).toBe(1)
+    await markReadAction()
+    expect(await unread()).toBe(0)
+    expect(await bell()).toHaveLength(1)
+  })
 })
 
 describe('new opportunities', () => {

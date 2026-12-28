@@ -158,20 +158,37 @@ export async function opportunityCounts(): Promise<{ id: string; title: string; 
     group by o.id, o.title order by stuck desc, clicked desc, o.title`) as any
 }
 
+export type Tracking = { stage: ApplicantStage; assigned_admin_id: string | null; notes: string | null }
+const settles = (s: ApplicantStage) => ['Submitted', 'Won', 'Not selected'].includes(s)
+
 /**
- * Saves the admin's side of a request. Submitted, Won and Not selected also answer "How did it go?", which clears Stuck;
- * moving back from one of them asks the person again. Other changes leave their answer alone.
+ * Saves the admin's side of a request: only what the exec changed from what their page was opened with (`was`), so an
+ * answer or another exec's work that came in meanwhile is kept. Returns the record as saved, or null, saving nothing,
+ * when something they changed has since been changed by someone else.
+ * Moving to Submitted, Won or Not selected also answers "How did it go?", which clears Stuck; moving back from one of
+ * them asks the person again. Other changes leave their answer alone.
  */
-export async function updateApplicant(id: string, v: { stage: ApplicantStage; assigned_admin_id: string | null; notes: string | null }) {
+export async function updateApplicant(id: string, v: Tracking, was: Tracking): Promise<Tracking | null> {
   need()
-  if (!uuid(id)) return
-  const settled = ['Submitted', 'Won', 'Not selected'].includes(v.stage)
-  await sql`with old as (select student_id, opportunity_id, stage from help_requests where id = ${id}), r as (
-      update help_requests set stage = ${v.stage}, assigned_admin_id = ${uuid(v.assigned_admin_id)}::uuid, notes = ${v.notes}, updated_at = now() where id = ${id}
-    )
-    update apply_clicks c set answer = case when ${settled}::boolean then 'submitted' end, answered_at = case when ${settled}::boolean then now() end
-    from old where c.student_id = old.student_id and c.opportunity_id = old.opportunity_id
-      and case when ${settled}::boolean then c.answer is distinct from 'submitted' else c.answer = 'submitted' and old.stage in ('Submitted','Won','Not selected') end`
+  if (!uuid(id)) return null
+  const stage = v.stage !== was.stage, exec = v.assigned_admin_id !== was.assigned_admin_id, notes = v.notes !== was.notes
+  const settled = settles(v.stage), from = uuid(was.assigned_admin_id), to = uuid(v.assigned_admin_id)
+  const r = await sql`with r as (
+      update help_requests h set updated_at = now(),
+        stage = case when ${stage}::boolean then ${v.stage}::text else h.stage end,
+        assigned_admin_id = case when ${exec}::boolean then ${to}::uuid else h.assigned_admin_id end,
+        notes = case when ${notes}::boolean then ${v.notes}::text else h.notes end
+      where h.id = ${id}
+        and (not ${stage}::boolean or h.stage in (${was.stage}::text, ${v.stage}::text))
+        and (not ${exec}::boolean or h.assigned_admin_id is not distinct from ${from}::uuid or h.assigned_admin_id is not distinct from ${to}::uuid)
+        and (not ${notes}::boolean or h.notes is not distinct from ${was.notes}::text or h.notes is not distinct from ${v.notes}::text)
+      returning h.student_id, h.opportunity_id, h.stage, h.assigned_admin_id, h.notes
+    ), c as (
+      update apply_clicks c set answer = case when ${settled}::boolean then 'submitted' end, answered_at = case when ${settled}::boolean then now() end
+      from r where c.student_id = r.student_id and c.opportunity_id = r.opportunity_id and ${stage}::boolean
+        and case when ${settled}::boolean then c.answer is distinct from 'submitted' else c.answer = 'submitted' and ${settles(was.stage)}::boolean end
+    ) select stage, assigned_admin_id, notes from r`
+  return (r[0] as Tracking) || null
 }
 
 export async function listAdmins(): Promise<{ id: string; email: string }[]> {

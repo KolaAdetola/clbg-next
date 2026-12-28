@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { signUpAction, studentSignInAction, resetPasswordAction } from '@/app/account/actions'
+import { attempt } from '@/lib/attempt'
 import { CONSENT_TEXT, MIN_PASSWORD } from '@/lib/people'
 
 // Sign-in, sign-up and new-password forms for students. Each server action checks everything again.
@@ -13,7 +14,7 @@ export function useSubmit() {
   const run = (fn: () => Promise<{ ok: boolean; error?: string; next?: string }>) => {
     setErr('')
     start(async () => {
-      const r = await fn()
+      const r = await attempt(fn)
       if (r.ok) { router.push(r.next || '/account'); router.refresh() } else setErr(r.error || 'Something went wrong. Please try again.')
     })
   }

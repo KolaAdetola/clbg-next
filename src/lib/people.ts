@@ -27,10 +27,11 @@ export const kindLabel = (k: Kind | null) => KINDS.find(([v]) => v === k)?.[1] ?
 
 /** The ready WhatsApp message to someone who opened an application. */
 export const followUpMessage = (name: string, title: string) => `Hello ${name.trim().split(/\s+/)[0]}, this is Collective Labs. How did your application go for "${title}"?`
-/** WhatsApp link with the message that fits: about their request when they need help, otherwise "How did it go?". */
-export function whatsappTo(a: { whatsapp: string | null; name: string; title: string; clicked_at: string | null; answer: Answer | null }): string | null {
+/** WhatsApp link with the message that fits: about their request while they are waiting for help, otherwise "How did it go?". */
+export function whatsappTo(a: { whatsapp: string | null; name: string; title: string; clicked_at: string | null; stage: ApplicantStage | null; answer: Answer | null }): string | null {
   if (!a.whatsapp) return null
-  const text = a.clicked_at && a.answer !== 'stuck' ? followUpMessage(a.name, a.title) : `Hello ${a.name.trim().split(/\s+/)[0]}, this is Collective Labs, about your request for help with "${a.title}".`
+  const waiting = a.stage === 'New' || a.stage === 'Helping' || a.answer === 'stuck'
+  const text = a.clicked_at && !waiting ? followUpMessage(a.name, a.title) : `Hello ${a.name.trim().split(/\s+/)[0]}, this is Collective Labs, about your request for help with "${a.title}".`
   return `https://wa.me/${a.whatsapp}?text=${encodeURIComponent(text)}`
 }
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const

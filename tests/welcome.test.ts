@@ -75,7 +75,7 @@ describe('changing the type later', () => {
   })
   it('needs a signed-in student', async () => {
     jar().clear()
-    await expect(setKindAction('startup')).rejects.toThrow('Not signed in')
-    await expect(welcomeAction({ kind: 'startup', consent: true })).rejects.toThrow('Not signed in')
+    expect((await setKindAction('startup')).ok).toBe(false)
+    expect((await welcomeAction({ kind: 'startup', consent: true })).ok).toBe(false)
   })
 })

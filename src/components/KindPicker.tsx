@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { setKindAction } from '@/app/account/actions'
+import { attempt } from '@/lib/attempt'
 import { KINDS, type Kind } from '@/lib/people'
 
 const ABOUT: Record<Kind, string> = { startup: 'I have an idea, a team or a company.', developer: 'I build software and want a role, a team or an event.' }
@@ -33,7 +34,7 @@ export function KindSetting({ kind }: { kind: Kind | null }) {
     const before = value
     setValue(k); setMsg(null)
     start(async () => {
-      const r = await setKindAction(k)
+      const r = await attempt(() => setKindAction(k))
       if (r.ok) { setMsg({ ok: true, text: 'Saved.' }); router.refresh() } else { setValue(before); setMsg({ ok: false, text: r.error || 'That did not save. Please try again.' }) }
     })
   }

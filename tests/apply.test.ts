@@ -48,6 +48,14 @@ describe('tapping Apply', () => {
     expect(await Promise.all([tap(o.id), tap(o.id)])).toEqual([[303, 'https://forms.gle/open1'], [303, 'https://forms.gle/open1']])
     expect(await clicks()).toHaveLength(1)
   })
+  it('goes to the listing when the database cannot be reached', async () => {
+    await signInAs('student', await ready())
+    const o = await makeOpp()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('fetch failed'))
+    try { expect(await tap(o.id)).toEqual([303, `/o/${o.id}`]) } finally { vi.restoreAllMocks() }
+    expect(await clicks()).toEqual([])
+  })
   it('opens a saved link that has letters outside plain English', async () => {
     await signInAs('student', await ready())
     const o = await makeOpp({ external_url: 'https://example.org/bourse-été/日本' })

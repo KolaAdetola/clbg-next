@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { answerAction, stuckAction } from '@/app/account/actions'
+import { attempt } from '@/lib/attempt'
 import { HELP, type Answer } from '@/lib/people'
 
 const SAID: Record<Answer, string> = { submitted: 'You submitted this one.', stuck: 'You asked Collective Labs for help. An exec will contact you on WhatsApp.', didnt_apply: "You didn't apply for this one." }
@@ -23,7 +24,7 @@ export default function HowDidItGo({ opportunityId, title, answer, canHelp }: { 
   useEffect(() => { if (moved.current) { moved.current = false; box.current?.querySelector<HTMLElement>('[data-focus]')?.focus() } }, [step])
   const to = (s: typeof step) => { moved.current = true; setErr(''); setStep(s) }
   const save = (a: Answer, fn: () => Promise<{ ok: boolean; error?: string }>) => { setErr(''); start(async () => {
-    const r = await fn()
+    const r = await attempt(fn)
     if (r.ok) { setSaid(a); to('said'); router.refresh() } else setErr(r.error || 'That did not save. Please try again.')
   }) }
   const id = 'st-' + opportunityId

@@ -1,7 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { hasDb, getOpportunity } from '@/lib/db'
-import { afterSignIn, currentStudent, requireStudent, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
+import { afterSignIn, currentStudent, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures, take, minutesLeft } from '@/lib/ratelimit'
 import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
@@ -12,6 +12,7 @@ import { isClosed } from '@/lib/util'
 
 type Result = { ok: boolean; error?: string; next?: string }
 const OFF: Result = { ok: false, error: 'Accounts are not available in demo mode. They need the database.' }
+const OUT: Result = { ok: false, error: 'You have been signed out. Reload the page to sign in again.' }
 const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
 
 export async function signUpAction(f: { name: string; email: string; whatsapp: string; password: string; consent: boolean; website?: string; next?: string }): Promise<Result> {
@@ -41,7 +42,7 @@ export async function signUpAction(f: { name: string; email: string; whatsapp: s
 export async function welcomeAction(f: { kind: Kind; consent: boolean; next?: string }): Promise<Result> {
   if (!hasDb) return OFF
   const s = await currentStudent()
-  if (!s) throw new Error('Not signed in')
+  if (!s) return OUT
   if (!isKind(f.kind)) return { ok: false, error: 'Choose startup or developer.' }
   if (!s.tracking_consent_at && !f.consent) return { ok: false, error: 'Tick the box to agree before you continue.' }
   await people.saveWelcome(s.id, f.kind)
@@ -51,7 +52,8 @@ export async function welcomeAction(f: { kind: Kind; consent: boolean; next?: st
 
 export async function setKindAction(kind: Kind): Promise<Result> {
   if (!hasDb) return OFF
-  const s = await requireStudent()
+  const s = await currentStudent()
+  if (!s) return OUT
   if (!isKind(kind)) return { ok: false, error: 'Choose startup or developer.' }
   await people.setKind(s.id, kind)
   revalidatePath('/', 'layout')
@@ -76,7 +78,8 @@ export async function studentSignOutAction() { await signOutStudent(); revalidat
 
 export async function requestHelpAction(opportunityId: string, f: { applicant_type: string; team_name: string; idea: string; help: string[] }): Promise<Result> {
   if (!hasDb) return OFF
-  const s = await requireStudent()
+  const s = await currentStudent()
+  if (!s) return OUT
   const o = await getOpportunity(opportunityId)
   if (!o || o.status !== 'published' || isClosed(o)) return { ok: false, error: 'This opportunity is no longer open.' }
   if (!take('help:' + s.id, 10, 60 * 60 * 1000)) return { ok: false, error: 'You have sent a lot of requests. Try again in an hour.' }
@@ -91,7 +94,8 @@ export async function requestHelpAction(opportunityId: string, f: { applicant_ty
 }
 
 export async function markSubmittedAction(requestId: string): Promise<Result> {
-  const s = await requireStudent()
+  const s = await currentStudent()
+  if (!s) return OUT
   const ok = await people.markSubmitted(s.id, requestId)
   revalidatePath('/account'); revalidatePath('/admin', 'layout')
   return ok ? { ok } : { ok, error: 'This one can no longer be changed.' }
@@ -102,7 +106,8 @@ const FINAL: Result = { ok: false, error: 'This one can no longer be changed.' }
 /** "How did it go?" for an application this person opened. */
 export async function answerAction(opportunityId: string, answer: 'submitted' | 'didnt_apply'): Promise<Result> {
   if (!hasDb) return OFF
-  const s = await requireStudent()
+  const s = await currentStudent()
+  if (!s) return OUT
   if (!['submitted', 'didnt_apply'].includes(answer)) return { ok: false, error: 'Choose one of the answers.' }
   if (!(await answerClick(s.id, opportunityId, answer))) return FINAL
   revalidatePath('/account', 'layout'); revalidatePath('/admin', 'layout')
@@ -112,7 +117,8 @@ export async function answerAction(opportunityId: string, answer: 'submitted' | 
 /** "Stuck (I need help)": says what they need, which becomes a help request. */
 export async function stuckAction(opportunityId: string, f: { help: string[]; note: string }): Promise<Result> {
   if (!hasDb) return OFF
-  const s = await requireStudent()
+  const s = await currentStudent()
+  if (!s) return OUT
   const help = HELP.filter((h) => (f.help || []).includes(h))
   if (!help.length) return { ok: false, error: 'Choose at least one thing you need help with.' }
   const o = await getOpportunity(opportunityId)
@@ -125,12 +131,13 @@ export async function stuckAction(opportunityId: string, f: { help: string[]; no
 
 export async function markReadAction(): Promise<void> {
   if (!hasDb) return
-  const s = await requireStudent()
-  await markRead(s.id)
+  const s = await currentStudent()
+  if (s) await markRead(s.id)
 }
 
 export async function deleteAccountAction(password: string): Promise<Result> {
-  const s = await requireStudent()
+  const s = await currentStudent()
+  if (!s) return OUT
   const row = await people.getStudent(s.id)
   if (!row || !(await checkPassword(String(password || ''), row.password_hash))) return { ok: false, error: 'That password is not right.' }
   await people.deleteStudent(s.id)

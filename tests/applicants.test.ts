@@ -3,7 +3,7 @@ import { updateApplicantAction, addApplicantAction, createResetLinkAction } from
 import { GET as csv } from '@/app/admin/(panel)/applicants/export/route'
 import { getApplicant, listApplicants, myApplications, opportunityCounts } from '@/lib/applicants'
 import { answerClick, stuckClick } from '@/lib/clicks'
-import { followUpMessage } from '@/lib/people'
+import { followUpMessage, whatsappTo } from '@/lib/people'
 import { syncNotifications, unreadCount } from '@/lib/notifications'
 import { inDays, makeAdmin, makeOpp, makeStudent, q, resetDb, signInAs } from './support/helpers'
 
@@ -76,7 +76,9 @@ describe('when an exec sets the stage', () => {
     const s = await person('Ada Obi', { kind: 'startup', tracking_consent_at: inDays(-9) })
     await open(s, grant, 4); await stuckClick(s.id, grant.id, ['Other'], 'The budget')
     const [a] = await listApplicants({})
-    return { s, set: (stage: string) => updateApplicantAction(a.request_id!, { stage, assigned_admin_id: '', notes: '' }), now: async () => (await listApplicants({}))[0].answer }
+    let was = { stage: 'New', assigned_admin_id: '', notes: '' }
+    const set = async (stage: string) => { const r = await updateApplicantAction(a.request_id!, { ...was, stage }, was); was = { ...was, stage }; return r }
+    return { s, set, now: async () => (await listApplicants({}))[0].answer }
   }
   it.each(['Submitted', 'Won', 'Not selected'])('%s clears Stuck and settles the follow-up', async (stage) => {
     const { s, set, now } = await setup()
@@ -100,9 +102,58 @@ describe('when an exec sets the stage', () => {
   it('answers nothing for someone who never opened the application', async () => {
     await ask(await person('Asked'), grant)
     const [a] = await listApplicants({})
-    await updateApplicantAction(a.id, { stage: 'Won', assigned_admin_id: '', notes: '' })
+    await updateApplicantAction(a.id, { stage: 'Won', assigned_admin_id: '', notes: '' }, { stage: 'New', assigned_admin_id: '', notes: '' })
     expect((await listApplicants({}))[0]).toMatchObject({ stage: 'Won', clicked_at: null, answer: 'submitted' })
     expect(await q('select 1 from apply_clicks')).toEqual([])
+  })
+})
+
+describe('when the record changed after an exec opened it', () => {
+  const was = { stage: 'New', assigned_admin_id: '', notes: '' }
+  const setup = async () => {
+    const s = await person('Ada Obi', { kind: 'startup' })
+    await open(s, grant); await ask(s, grant)
+    const id = (await listApplicants({}))[0].request_id!
+    return { s, id, now: async () => { const a = (await getApplicant(id))!; return [a.stage, a.answer, a.assigned_admin_id, a.notes] } }
+  }
+  it('saving a note keeps the Submitted the person gave meanwhile, and tells the exec', async () => {
+    const { s, id, now } = await setup()
+    await answerClick(s.id, grant.id, 'submitted')
+    expect(await updateApplicantAction(id, { ...was, notes: 'Called them' }, was)).toEqual({ ok: true, saved: { stage: 'Submitted', assigned_admin_id: '', notes: 'Called them' } })
+    expect(await now()).toEqual(['Submitted', 'submitted', null, 'Called them'])
+  })
+  it("two execs changing different things keep each other's work", async () => {
+    const { id, now } = await setup(), exec = (await makeAdmin()).id
+    await updateApplicantAction(id, { ...was, assigned_admin_id: exec }, was)
+    expect((await updateApplicantAction(id, { ...was, notes: 'Second exec' }, was)).ok).toBe(true)
+    expect(await now()).toEqual(['New', null, exec, 'Second exec'])
+  })
+  it.each([
+    ['notes', { notes: 'First exec' }, { notes: 'Second exec' }],
+    ['stage', { stage: 'Won' }, { stage: 'Helping', notes: 'Second exec' }],
+  ])('refuses to overwrite newer %s, and saves nothing', async (_what, first, second) => {
+    const { id, now } = await setup()
+    await updateApplicantAction(id, { ...was, ...first }, was)
+    const before = await now(), r = await updateApplicantAction(id, { ...was, ...second }, was)
+    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/changed after you opened it.*nothing was saved/) })
+    expect(await now()).toEqual(before)
+  })
+  it('refuses to overwrite a newer exec', async () => {
+    const { id, now } = await setup(), [a, b] = [(await makeAdmin()).id, (await makeAdmin()).id]
+    await updateApplicantAction(id, { ...was, assigned_admin_id: a }, was)
+    expect((await updateApplicantAction(id, { ...was, assigned_admin_id: b }, was)).ok).toBe(false)
+    expect((await now())[2]).toBe(a)
+  })
+  it('accepts a stage the record already moved to', async () => {
+    const { s, id, now } = await setup()
+    await answerClick(s.id, grant.id, 'submitted')
+    expect((await updateApplicantAction(id, { ...was, stage: 'Submitted', notes: 'They told me' }, was)).ok).toBe(true)
+    expect(await now()).toEqual(['Submitted', 'submitted', null, 'They told me'])
+  })
+  it('refuses a form that does not say what it was opened with', async () => {
+    const { id, now } = await setup()
+    expect((await updateApplicantAction(id, { ...was, stage: 'Won' }, undefined as any)).ok).toBe(false)
+    expect((await now())[0]).toBe('New')
   })
 })
 
@@ -131,6 +182,16 @@ describe('the CSV', () => {
   })
 })
 
-it('has the ready WhatsApp message', () => {
-  expect(followUpMessage('Ada Obi', 'Open Grant')).toBe('Hello Ada, this is Collective Labs. How did your application go for "Open Grant"?')
+describe('the ready WhatsApp message', () => {
+  const asks = 'Hello Ada, this is Collective Labs. How did your application go for "Open Grant"?'
+  const helps = 'Hello Ada, this is Collective Labs, about your request for help with "Open Grant".'
+  it('asks how it went', () => expect(followUpMessage('Ada Obi', 'Open Grant')).toBe(asks))
+  // opened, help stage, answer
+  it.each([
+    [true, null, null, asks], [true, null, 'didnt_apply', asks], [true, 'Submitted', 'submitted', asks],
+    [true, 'New', null, helps], [true, 'Helping', null, helps], [true, 'New', 'stuck', helps], [false, 'New', null, helps],
+  ] as const)('opened %s, help request %s, answer %s', (opened, stage, answer, text) => {
+    const link = whatsappTo({ whatsapp: '2348031234567', name: 'Ada Obi', title: 'Open Grant', clicked_at: opened ? inDays(-4) : null, stage, answer })
+    expect(new URL(link!).searchParams.get('text')).toBe(text)
+  })
 })

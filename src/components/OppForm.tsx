@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
+import { attempt } from '@/lib/attempt'
 import FlierCanvas from './FlierCanvas'
 import { saveOpportunityAction } from '@/app/actions'
 import { TYPES, STAGES, toDateInput, endOfDayISO, wholeDaysLeft, cleanUrl } from '@/lib/util'
@@ -43,7 +44,7 @@ export default function OppForm({ initial }: { initial?: Opportunity }) {
     if (missing.length) return fail(missing, 'Title and deadline are required.')
     if (!/^https?:\/\//.test(f.external_url)) return fail(['f-link'], 'Enter the full apply link starting with https://')
     start(async () => {
-      const res = await saveOpportunityAction({ ...f, external_url: cleanUrl(f.external_url), deadline: endOfDayISO(f.deadline), sectors: sectors.split(/[,;]/).map((x) => x.trim()).filter(Boolean) })
+      const res = await attempt(() => saveOpportunityAction({ ...f, external_url: cleanUrl(f.external_url), deadline: endOfDayISO(f.deadline), sectors: sectors.split(/[,;]/).map((x) => x.trim()).filter(Boolean) }))
       if (res.ok) { r.push('/admin/opportunities'); r.refresh() } else setErr(res.error || 'Could not save.')
     })
   }

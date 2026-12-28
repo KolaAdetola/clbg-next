@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginAction } from '@/app/actions'
+import { attempt } from '@/lib/attempt'
 
 export default function LoginForm({ demo }: { demo: boolean }) {
   const [email, setEmail] = useState('')
@@ -12,7 +13,7 @@ export default function LoginForm({ demo }: { demo: boolean }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault(); setErr('')
     start(async () => {
-      const r = await loginAction(email, pw)
+      const r = await attempt(() => loginAction(email, pw))
       if (r.ok) { router.push('/admin'); router.refresh() } else setErr(r.error || 'Wrong email or password.')
     })
   }

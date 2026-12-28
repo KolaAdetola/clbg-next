@@ -26,14 +26,15 @@ export async function syncNotifications(studentId: string): Promise<void> {
       where c.student_id = ${studentId} and c.answer is null and c.clicked_at <= now() - interval '3 days'
         and (r.stage is null or r.stage in ('New','Helping'))
       on conflict do nothing`,
-    // the deadline is within 2 days for something they opened and have not submitted
+    // the deadline is within 2 days for something they opened and have not submitted; a deadline moved later reminds them again
     sql`insert into notifications (student_id, opportunity_id, kind, created_at)
       select c.student_id, c.opportunity_id, 'deadline', greatest(o.deadline - interval '2 days', c.clicked_at)
       from apply_clicks c join opportunities o on o.id = c.opportunity_id
         left join help_requests r on r.student_id = c.student_id and r.opportunity_id = c.opportunity_id
       where c.student_id = ${studentId} and c.answer is distinct from 'submitted' and (r.stage is null or r.stage in ('New','Helping'))
         and o.status = 'published' and o.deadline > now() and o.deadline <= now() + interval '2 days'
-      on conflict do nothing`,
+      on conflict (student_id, opportunity_id, kind) do update set created_at = excluded.created_at, read_at = null
+        where notifications.created_at < excluded.created_at`,
     // a listing for their type, first published after they agreed to be contacted (published_at never changes on an edit)
     sql`insert into notifications (student_id, opportunity_id, kind, created_at)
       select s.id, o.id, 'new_opportunity', o.published_at

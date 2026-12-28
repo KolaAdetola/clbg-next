@@ -11,13 +11,18 @@ const OFF = { ok: false, error: 'Applicant tracking needs the database (DATABASE
 const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
 const done = (id?: string) => { revalidatePath('/admin/applicants'); if (id) revalidatePath(`/admin/applicants/${id}`); revalidatePath('/account') }
 
-export async function updateApplicantAction(id: string, f: { stage: string; assigned_admin_id: string; notes: string }): Promise<Result> {
+type TrackingForm = { stage: string; assigned_admin_id: string; notes: string }
+const tracking = (f: TrackingForm) => ({ stage: f.stage as ApplicantStage, assigned_admin_id: f.assigned_admin_id || null, notes: str(f.notes, 4000) || null })
+
+/** `was` is what the form was opened with. Only the differences are saved, and never over someone else's newer change. */
+export async function updateApplicantAction(id: string, f: TrackingForm, was: TrackingForm): Promise<Result & { saved?: TrackingForm }> {
   await requireAdmin()
   if (!hasDb) return OFF
   if (!(STAGES_APPLICANT as readonly string[]).includes(f.stage)) return { ok: false, error: 'Choose a stage.' }
-  await people.updateApplicant(id, { stage: f.stage as ApplicantStage, assigned_admin_id: f.assigned_admin_id || null, notes: str(f.notes, 4000) || null })
+  const r = was && await people.updateApplicant(id, tracking(f), tracking(was))
+  if (!r) return { ok: false, error: 'This record changed after you opened it, so nothing was saved. Copy anything you typed, then reload the page.' }
   done(id)
-  return { ok: true }
+  return { ok: true, saved: { stage: r.stage, assigned_admin_id: r.assigned_admin_id || '', notes: r.notes || '' } }
 }
 
 export async function addApplicantAction(f: { name: string; email: string; whatsapp: string; opportunity_id: string; applicant_type: string; team_name: string; idea: string; help: string[] }): Promise<Result & { id?: string }> {

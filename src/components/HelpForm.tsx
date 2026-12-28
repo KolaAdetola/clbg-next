@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { requestHelpAction } from '@/app/account/actions'
+import { attempt } from '@/lib/attempt'
 import RequestFields, { emptyRequest } from './RequestFields'
 
 export default function HelpForm({ opportunityId }: { opportunityId: string }) {
@@ -12,7 +13,7 @@ export default function HelpForm({ opportunityId }: { opportunityId: string }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault(); setErr('')
     start(async () => {
-      const r = await requestHelpAction(opportunityId, v)
+      const r = await attempt(() => requestHelpAction(opportunityId, v))
       if (r.ok) { router.push('/account?sent=1'); router.refresh() } else setErr(r.error || 'Something went wrong. Please try again.')
     })
   }

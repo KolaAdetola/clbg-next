@@ -99,12 +99,6 @@ export async function getLiveStudent(): Promise<StudentSession | null> {
   return (await currentStudent()) ? getStudentSession() : null
 }
 
-export async function requireStudent(): Promise<StudentSession> {
-  const s = await getLiveStudent()
-  if (!s) throw new Error('Not signed in')
-  return s
-}
-
 export async function startStudentSession(s: { id: string; email: string; name: string }) {
   await issue('student', { sub: s.id, email: s.email, name: s.name }, STUDENT_COOKIE)
 }

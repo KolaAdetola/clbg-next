@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { addApplicantAction } from '@/app/admin/(panel)/applicants/actions'
+import { attempt } from '@/lib/attempt'
 import RequestFields, { emptyRequest } from './RequestFields'
 
 // An exec adds someone by hand, for example after a chat at an event. They get an account with no password;
@@ -14,7 +15,7 @@ export default function AddApplicantForm({ opportunities }: { opportunities: { i
   const router = useRouter()
   const set = (k: keyof typeof p) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setP({ ...p, [k]: e.target.value })
   return (
-    <form onSubmit={(e) => { e.preventDefault(); setErr(''); start(async () => { const r = await addApplicantAction({ ...p, ...v }); if (r.ok) { router.push('/admin/applicants'); router.refresh() } else setErr(r.error || 'Could not add them.') }) }}>
+    <form onSubmit={(e) => { e.preventDefault(); setErr(''); start(async () => { const r = await attempt(() => addApplicantAction({ ...p, ...v })); if (r.ok) { router.push('/admin/applicants'); router.refresh() } else setErr(r.error || 'Could not add them.') }) }}>
       <div className="grid gap-x-5 sm:grid-cols-2">
         <div className="mb-5"><label htmlFor="ad-name">Name</label><input id="ad-name" required value={p.name} onChange={set('name')} maxLength={100} autoCapitalize="words" autoComplete="off" /></div>
         <div className="mb-5"><label htmlFor="ad-email">Email</label><input id="ad-email" type="email" inputMode="email" required value={p.email} onChange={set('email')} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" /></div>
