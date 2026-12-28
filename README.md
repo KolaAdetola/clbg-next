@@ -1,10 +1,13 @@
 # Collective Labs Opportunities (Next.js + Tailwind + Neon)
 
-A standalone Collective Labs product with two jobs:
+A standalone Collective Labs product with three jobs:
 1. **Send fliers with messages.** Pick an opportunity, get a branded flier (portrait, square or 9:16 status) and a ready WhatsApp message, then share them together.
 2. **Track the dates.** The Deadlines screen shows what is open, what closes in 3 days or less (time for a reminder), this week, later, drafts and recently closed.
+3. **Know who is applying, and help.** See which startups and developers opened an application, ask how it went, and help the ones who are stuck.
 
-Students apply on the organiser's own page (for example a Google Form), with no account needed. Those who want support can press **Get help from Collective Labs** on a listing; that needs a student account and shows up for admins under **Applicants** (see below).
+Browsing is open to everyone. Applying happens on the organiser's own page (for example a Google Form) and needs a free account: the app records who opened which application and when, then sends them on. A record means they opened it, not that they submitted it. Anyone signed in can also press **Get help from Collective Labs** on a listing. Both show up for admins under **Applicants**.
+
+> **Status, 28 December 2026:** this design is approved and being built, see `docs/superpowers/specs/2026-12-28-signup-apply-tracking-design.md`. Until step 1 lands, Apply still opens the organiser's page without an account and records nothing.
 
 ## Stack
 Next.js 15 (App Router, TypeScript) | Tailwind CSS 3 | Neon serverless Postgres (`@neondatabase/serverless`) | admin login with bcrypt-hashed passwords and a signed cookie (`jose`) | server actions for all writes.
