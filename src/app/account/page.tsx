@@ -5,6 +5,7 @@ import { hasDb } from '@/lib/db'
 import { currentStudent, isReady } from '@/lib/auth'
 import { myApplications } from '@/lib/applicants'
 import { showWhatsapp } from '@/lib/people'
+import { trackLabel } from '@/lib/track'
 import { fmtDate, isClosed, savedLink } from '@/lib/util'
 import DeadlinePill from '@/components/DeadlinePill'
 import ApplyButton from '@/components/ApplyButton'
@@ -16,15 +17,6 @@ import { MarkSubmitted, SignOutButton, DeleteAccount } from '@/components/MyAppl
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'My applications | Collective Labs Opportunities' }
-
-// What a student sees of each stage. Collective Labs' private notes and the assigned exec are never shown.
-const STAGE: Record<string, [string, string]> = {
-  New: ['Sent to Collective Labs', 'pill-soon'],
-  Helping: ['Collective Labs is helping', 'pill-ok'],
-  Submitted: ['Submitted', 'pill-ok'],
-  Won: ['Won', 'pill-ok'],
-  'Not selected': ['Not selected', 'pill-closed'],
-}
 
 export default async function MyApplications({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   if (!hasDb) return <AuthCard title="My applications"><NeedsDb what="My applications" /></AuthCard>
@@ -48,7 +40,7 @@ export default async function MyApplications({ searchParams }: { searchParams: P
           <ul className="m-0 mt-8 list-none divide-y divide-line border-y border-line p-0">
             {list.map((r) => {
               const closed = isClosed({ deadline: r.deadline, status: r.opp_status } as any)
-              const [label, tone] = r.stage ? STAGE[r.stage] : r.answer === 'submitted' ? STAGE.Submitted : r.answer === 'didnt_apply' ? ["Didn't apply", 'pill-closed'] : ['Opened', '']
+              const { label, tone } = trackLabel(r)
               const waiting = r.stage === 'New' || r.stage === 'Helping', final = r.stage === 'Won' || r.stage === 'Not selected'
               const dates = [r.clicked_at && `Opened on ${fmtDate(r.clicked_at)}.`, r.asked_at && `Asked for help on ${fmtDate(r.asked_at)}.`].filter(Boolean).join(' ')
               return (
