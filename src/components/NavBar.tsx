@@ -27,7 +27,7 @@ export default function NavBar({ email, demo, deadlines, student }: { email: str
       <div className="wrap flex h-[68px] items-center gap-3">
         <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-3 rounded-lg text-navy focus-visible:outline-offset-4">
           <Logo />
-          <span className="font-head text-[17px] font-extrabold leading-none tracking-[-.01em]">Collective Labs
+          <span className="font-head text-[17px] font-extrabold leading-none tracking-[-.01em]">Collective Lab
             <small className="mt-1 block font-sans text-[11px] font-medium uppercase tracking-[.14em] text-muted">Opportunities</small></span>
         </Link>
         <NavLinks sections={sections} current={current} home={home} go={go} />

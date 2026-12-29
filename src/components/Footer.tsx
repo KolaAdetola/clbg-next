@@ -15,13 +15,13 @@ export default function Footer({ student = false }: { student?: boolean }) {
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src="/logo.png" alt="" className="h-9 w-9 object-contain" />
               : <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-[10px] font-head text-[13px] font-extrabold tracking-wide bg-crimson text-white">CL</span>}
-            <span className="font-head text-[17px] font-extrabold tracking-[-.01em]">Collective Labs Opportunities</span>
+            <span className="font-head text-[17px] font-extrabold tracking-[-.01em]">Collective Lab Opportunities</span>
           </Link>
           <p className="mt-4 text-[14px] leading-relaxed text-muted">Verified competitions, grants and programmes for student startups. Updated regularly so you never miss a deadline.</p>
           {(WHATSAPP_URL || CONTACT_EMAIL) && (
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
               {WHATSAPP_URL && <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn !rounded-full">Join the WhatsApp group</a>}
-              {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Opportunity for Collective Labs Opportunities')}`} className="btn btn-ghost !rounded-full">Submit an opportunity</a>}
+              {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Opportunity for Collective Lab Opportunities')}`} className="btn btn-ghost !rounded-full">Submit an opportunity</a>}
             </div>
           )}
         </div>
@@ -33,7 +33,7 @@ export default function Footer({ student = false }: { student?: boolean }) {
           </ul>
         </nav>
         <div>
-          <h2 className={colTitle}>Collective Labs</h2>
+          <h2 className={colTitle}>Collective Lab</h2>
           <ul className="mt-4">
             <li><Link href="/#how" className={colLink}>How it works</Link></li>
             <li><Link href="/account" className={colLink}>{student ? 'My dashboard' : 'Sign in'}</Link></li>
@@ -43,7 +43,7 @@ export default function Footer({ student = false }: { student?: boolean }) {
       </div>
       <div className="border-t border-line">
         <div className="wrap flex flex-col gap-1.5 py-5 text-[12.5px] text-muted sm:flex-row sm:justify-between sm:gap-6">
-          <span>&copy; {new Date().getFullYear()} Collective Labs. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} Collective Lab. All rights reserved.</span>
           <span>Always verify details on the organiser&rsquo;s page before applying.</span>
         </div>
       </div>

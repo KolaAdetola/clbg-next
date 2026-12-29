@@ -20,7 +20,7 @@ import PageBand from '@/components/PageBand'
 import PickedForYou from '@/components/PickedForYou'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Home | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Home | Collective Lab Opportunities' }
 
 // The student dashboard's first page: their next deadline, applications to ask about, then picks. Empty sections are left out.
 export default async function StudentHome() {
@@ -60,7 +60,7 @@ function NextDeadline({ lead }: { lead: Lead }) {
   const mine = lead.kind === 'application' ? lead.row : null
   const { id, title, deadline } = lead.kind === 'pick' ? lead.o : { id: lead.row.opportunity_id, title: lead.row.title, deadline: lead.row.deadline }
   const days = wholeDaysLeft(deadline)
-  const why = !mine ? 'You have not opened this one yet.' : mine.clicked_at ? `You opened this application on ${fmtDate(mine.clicked_at, { year: undefined })}.` : 'You asked Collective Labs for help with this one.'
+  const why = !mine ? 'You have not opened this one yet.' : mine.clicked_at ? `You opened this application on ${fmtDate(mine.clicked_at, { year: undefined })}.` : 'You asked Collective Lab for help with this one.'
   const canApply = !!mine && !!savedLink(mine)
   return (
     <section aria-label="Your next deadline" className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[14px] border border-crimson/15 bg-tint p-5 md:px-7 md:py-6 lg:flex-nowrap" suppressHydrationWarning>

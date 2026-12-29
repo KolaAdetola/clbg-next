@@ -48,7 +48,7 @@ export function SignInForm({ next }: { next: string }) {
       <Err msg={err} />
       <button className="btn btn-lg" disabled={pending}>{pending ? 'Signing in...' : 'Sign in'}</button>
       <Swap ask="New here?" href={`/account/sign-up?next=${encodeURIComponent(next)}`}>Create an account</Swap>
-      <p className="mt-1 text-sm text-muted">Forgot your password? Message a Collective Labs exec on WhatsApp for a link to set a new one.</p>
+      <p className="mt-1 text-sm text-muted">Forgot your password? Message a Collective Lab exec on WhatsApp for a link to set a new one.</p>
     </form>
   )
 }

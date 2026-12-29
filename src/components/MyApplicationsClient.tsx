@@ -38,7 +38,7 @@ export function DeleteAccount() {
     <form id="delete-account" className="mt-2 w-full rounded-[12px] border border-[#F3C5C5] bg-[#FFF8F8] p-4 sm:p-5"
       onSubmit={(e) => { e.preventDefault(); setErr(''); start(async () => { const r = await attempt(() => deleteAccountAction(pw)); if (r.ok) { router.push(r.next || '/'); router.refresh() } else setErr(r.error || '') }) }}>
       <p className="m-0 font-semibold text-[#991B1B]">Delete your account, requests and apply records?</p>
-      <p className="mb-4 mt-1 text-sm text-[#7f1d1d]">Collective Labs will no longer see your details. This cannot be undone.</p>
+      <p className="mb-4 mt-1 text-sm text-[#7f1d1d]">Collective Lab will no longer see your details. This cannot be undone.</p>
       <label htmlFor="del-pw">Your password</label>
       <input id="del-pw" type="password" required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" className="mb-3" />
       {err && <div role="alert" className="notice notice-err">{err}</div>}

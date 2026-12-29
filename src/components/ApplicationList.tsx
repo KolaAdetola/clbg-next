@@ -12,7 +12,7 @@ export default function ApplicationList({ rows }: { rows: MyApplication[] }) {
   if (!rows.length) return (
     <div className="px-5 py-14 text-center">
       <p className="m-0 font-semibold">Nothing here yet.</p>
-      <p className="mx-auto mb-5 mt-1 max-w-[44ch] text-muted">When you tap Apply now on an opportunity, or ask Collective Labs for help with one, it shows here.</p>
+      <p className="mx-auto mb-5 mt-1 max-w-[44ch] text-muted">When you tap Apply now on an opportunity, or ask Collective Lab for help with one, it shows here.</p>
       <Link href="/account/opportunities" className="btn">Browse opportunities</Link>
     </div>
   )

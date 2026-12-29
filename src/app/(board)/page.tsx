@@ -20,7 +20,7 @@ const KINDS: [string, string][] = [
   ['Internship', 'Experience inside a working team.'],
 ]
 const FAQ: [string, string][] = [
-  ['Do I apply on this board?', "No. Apply now opens the organiser's own application. You need a free account first, so Collective Labs can follow up and help."],
+  ['Do I apply on this board?', "No. Apply now opens the organiser's own application. You need a free account first, so Collective Lab can follow up and help."],
   ['Is a listing a promise that I qualify?', "No. Check the eligibility rules on the organiser's page."],
   ['What if a deadline has changed?', "Go by the organiser's page. Always verify details there before applying."],
   ['I only have an idea. Is there anything for me?', 'The board has a stage filter that starts at Idea. What is available changes as listings open and close.'],
@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
             <h1 className="max-w-[12ch] animate-rise font-extrabold leading-[1.02] tracking-[-.035em] [font-size:clamp(40px,8vw,96px)]">Find it before it closes</h1>
             <div className="lg:pb-2">
-              <p className="mt-6 max-w-[56ch] text-[17px] text-muted md:text-lg lg:mt-0">Competitions, funding and fellowships for student startups at Nile University of Nigeria, from Collective Labs.</p>
+              <p className="mt-6 max-w-[56ch] text-[17px] text-muted md:text-lg lg:mt-0">Competitions, funding and fellowships for student startups at Nile University of Nigeria, from Collective Lab.</p>
               <Link href="/opportunities" className="btn mt-7">Browse opportunities</Link>
             </div>
           </div>

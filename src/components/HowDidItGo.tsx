@@ -5,7 +5,7 @@ import { answerAction, stuckAction } from '@/app/account/actions'
 import { attempt } from '@/lib/attempt'
 import { HELP, type Answer } from '@/lib/people'
 
-const SAID: Record<Answer, string> = { submitted: 'You submitted this one.', stuck: 'You asked Collective Labs for help. An exec will contact you on WhatsApp.', didnt_apply: "You didn't apply for this one." }
+const SAID: Record<Answer, string> = { submitted: 'You submitted this one.', stuck: 'You asked Collective Lab for help. An exec will contact you on WhatsApp.', didnt_apply: "You didn't apply for this one." }
 
 /*
  * "How did it go?" for an application the person opened. Answered in place, on the notifications page and in

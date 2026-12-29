@@ -69,7 +69,7 @@ export async function signIn(email: string, password: string): Promise<boolean> 
     if (!a || !ok) return false
     id = a.id
   }
-  await issue('admin', { email: email || 'demo-admin@collectivelabs.local', ...(id ? { sub: id } : {}) }, COOKIE)
+  await issue('admin', { email: email || 'demo-admin@collectivelab.local', ...(id ? { sub: id } : {}) }, COOKIE)
   return true
 }
 

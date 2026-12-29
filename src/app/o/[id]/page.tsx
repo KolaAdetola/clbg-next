@@ -29,7 +29,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   // inside the dashboard the sidebar takes some of the width, so the two columns start later and tablets get the apply panel first
   const board = me ? '/account/opportunities' : '/opportunities'
   const cols = me ? 'lg:grid-cols-[1.6fr_1fr]' : 'md:grid-cols-[1.6fr_1fr]', side = me ? 'md:max-lg:order-first lg:sticky lg:top-[92px]' : 'md:sticky md:top-[92px]'
-  const seen = me && 'Collective Labs can see that you opened it, not what you send.'
+  const seen = me && 'Collective Lab can see that you opened it, not what you send.'
   return (
     <main className={me ? 'pb-6 md:pb-8' : undefined}>
       <section className="wrap pt-4 md:pt-6">
@@ -90,7 +90,7 @@ function Tags({ items, none }: { items?: string[]; none: string }) {
   )
 }
 
-// What Apply does for this visitor, and what Collective Labs sees of it.
+// What Apply does for this visitor, and what Collective Lab sees of it.
 function ApplyNote({ about, seen, opened }: { about: string; seen: string | null; opened: boolean }) {
   return (
     <p className="m-0 text-sm text-[#596277] md:mt-3">
@@ -104,7 +104,7 @@ function GetHelp({ id }: { id: string }) {
   return (
     <div className="mt-4 border-t border-line pt-4">
       <p className="mb-3 mt-0 text-sm text-muted">Want feedback on your idea, pitch deck or form before you apply?</p>
-      <Link href={`/o/${id}/help`} className="btn btn-ghost btn-lg">Get help from Collective Labs</Link>
+      <Link href={`/o/${id}/help`} className="btn btn-ghost btn-lg">Get help from Collective Lab</Link>
     </div>
   )
 }

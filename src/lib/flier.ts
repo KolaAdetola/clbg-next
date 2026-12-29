@@ -92,12 +92,12 @@ export async function drawFlier(canvas: any, o: any, sizeKey: any = 'portrait', 
 
   const top = tall ? 120 : square ? 56 : 68
   drawMark(ctx, logo, P, top, 68)
-  ctx.fillStyle = T.ink; ctx.font = head(800, 34); ctx.fillText('Collective Labs', P + 86, top + 31)
+  ctx.fillStyle = T.ink; ctx.font = head(800, 34); ctx.fillText('Collective Lab', P + 86, top + 31)
   ctx.fillStyle = T.soft; ctx.font = body(500, 21); ctx.fillText('Opportunities', P + 86, top + 60)
   ctx.textAlign = 'right'; ctx.fillStyle = T.accent; ctx.font = head(700, 28); ctx.fillText(o.type || 'Opportunity', W - P, top + 44); ctx.textAlign = 'left'
 
   const hasDate = !!o.deadline
-  // the QR code and the printed address open the listing page, where students can apply or ask Collective Labs for help.
+  // the QR code and the printed address open the listing page, where students can apply or ask Collective Lab for help.
   // A post-form preview of an opportunity not yet saved has no page yet.
   const link = flierLink(o)
   const date = (opts: Intl.DateTimeFormatOptions) => new Date(o.deadline).toLocaleDateString('en-GB', { timeZone: TZ, ...opts })

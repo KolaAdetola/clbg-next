@@ -20,14 +20,14 @@ const listings = [
   // title, type, organiser, offer, days left, status, audience, days since published, sector (one long name, to test the filters)
   ['Open Grant for Student Founders', 'Grant', 'Partner foundation', 'Up to N1,000,000', 9, 'published', 'startup', 6, 'Climate and renewable energy'],
   ['Backend Developer Internship', 'Internship', 'Partner fintech company', 'N150,000 a month', 12, 'published', 'developer', 5, 'Financial services'],
-  ['Campus Pitch Night', 'Competition', 'Collective Labs', 'N400,000 prize', 1.5, 'published', 'both', 4],
+  ['Campus Pitch Night', 'Competition', 'Collective Lab', 'N400,000 prize', 1.5, 'published', 'both', 4],
   ['Seed Accelerator, Cohort 3', 'Accelerator', 'Partner accelerator', 'Mentorship and cloud credits', 20, 'published', 'startup', 3, 'AgriTech'],
-  ['Open Source Weekend', 'Event', 'Collective Labs', 'Two days of building with mentors', 5, 'published', 'developer', 2],
-  ['Founder Office Hours', 'Other', 'Collective Labs', 'Free 30-minute sessions', 30, 'published', 'both', 1],
+  ['Open Source Weekend', 'Event', 'Collective Lab', 'Two days of building with mentors', 5, 'published', 'developer', 2],
+  ['Founder Office Hours', 'Other', 'Collective Lab', 'Free 30-minute sessions', 30, 'published', 'both', 1],
   ['Closed Early Grant', 'Grant', 'Partner foundation', 'N200,000', 15, 'closed', 'both', 10],
-  ['Past Hackathon', 'Competition', 'Collective Labs', 'N300,000 prize pool', -3, 'published', 'both', 20],
+  ['Past Hackathon', 'Competition', 'Collective Lab', 'N300,000 prize pool', -3, 'published', 'both', 20],
   ['Draft Grant', 'Grant', 'Partner foundation', 'N100,000', 25, 'draft', 'both', null],
-  ['Draft Hackathon for Developers', 'Competition', 'Collective Labs', 'N250,000 prize pool', 18, 'draft', 'developer', null],
+  ['Draft Hackathon for Developers', 'Competition', 'Collective Lab', 'N250,000 prize pool', 18, 'draft', 'developer', null],
   ['Draft Pitch Training for Startups with a Rather Long Name', 'Event', 'Partner accelerator', 'Two evenings with investors', 14, 'draft', 'startup', null],
 ]
 for (const [i, [title, type, organiser, offer, left, status, audience, age, sector]] of listings.entries()) {

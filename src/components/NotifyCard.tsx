@@ -147,7 +147,7 @@ export default function NotifyCard({ publicKey, on, kind, place, next = '/accoun
 const NotNow = ({ onClick }: { onClick: () => void }) => <button type="button" onClick={onClick} className="min-h-[44px] rounded-[10px] px-4 text-sm font-semibold text-[#596277] hover:bg-off hover:text-navy">Not now</button>
 
 function howToAllow() {
-  if (isIos()) return 'Notifications are blocked. To allow them, open your Settings, then Notifications, then Collective Labs, and turn on Allow Notifications.'
+  if (isIos()) return 'Notifications are blocked. To allow them, open your Settings, then Notifications, then Collective Lab, and turn on Allow Notifications.'
   if (isApp()) return 'Notifications are blocked. To allow them, open the settings for this app on your device, then Notifications, and choose Allow.'
   return 'Notifications are blocked for this site. To allow them, tap the icon beside the web address, open the site settings or permissions, set Notifications to Allow, then reload this page.'
 }
@@ -161,7 +161,7 @@ function InstallSteps() {
       <ol role="list" className="m-0 list-none border-b border-line p-0">
         <li className={row}><span aria-hidden="true" className={n}>1</span><span className={text}>Tap <b className="font-semibold">Share</b>. If you cannot see it, tap the three dots first.</span><Icon name="share" size={24} /></li>
         <li className={row}><span aria-hidden="true" className={n}>2</span><span className={text}>Tap <b className="font-semibold">Add to Home Screen</b>, then Add.</span><Icon name="addbox" size={24} /></li>
-        <li className={row}><span aria-hidden="true" className={n}>3</span><span className={text}>Open <b className="font-semibold">Collective Labs</b> from your home screen. Sign in if it asks, then turn on notifications there.</span>
+        <li className={row}><span aria-hidden="true" className={n}>3</span><span className={text}>Open <b className="font-semibold">Collective Lab</b> from your home screen. Sign in if it asks, then turn on notifications there.</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/icon-192.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 rounded-[5px] border border-line" /></li>
       </ol>

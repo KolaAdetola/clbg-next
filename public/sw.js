@@ -8,7 +8,7 @@ self.addEventListener('push', (e) => {
   let m = null
   try { m = e.data && e.data.json() } catch {}
   // Always show something: a phone takes permission away from a site that receives a message and shows nothing.
-  if (!m || !m.title) m = { title: 'Collective Labs', body: 'There is something new for you.', url: '/account/notifications', tag: 'news' }
+  if (!m || !m.title) m = { title: 'Collective Lab', body: 'There is something new for you.', url: '/account/notifications', tag: 'news' }
   e.waitUntil(self.registration.showNotification(m.title, { body: m.body, tag: m.tag, data: { url: m.url }, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png' }))
 })
 

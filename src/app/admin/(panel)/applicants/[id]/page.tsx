@@ -10,7 +10,7 @@ import DeadlinePill from '@/components/DeadlinePill'
 import { ApplicantEditor, ResetLink } from '@/components/ApplicantEditor'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Applicant | Collective Labs Opportunities' }
+export const metadata = { title: 'Applicant | Collective Lab Opportunities' }
 
 export default async function ApplicantPage({ params }: { params: Promise<{ id: string }> }) {
   if (!hasDb) return <div className="card p-6"><NeedsDb what="Applicant tracking" /></div>

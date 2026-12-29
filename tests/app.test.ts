@@ -11,7 +11,7 @@ const size = (file: string) => { const b = readFileSync(file); return `${b.readU
 describe('the app on the home screen', () => {
   const m = manifest()
   it('opens full screen at the dashboard', () => {
-    expect(m).toMatchObject({ name: 'Collective Labs Opportunities', short_name: 'Collective Labs', id: '/', scope: '/', start_url: '/account', display: 'standalone' })
+    expect(m).toMatchObject({ name: 'Collective Lab Opportunities', short_name: 'Collective Lab', id: '/', scope: '/', start_url: '/account', display: 'standalone' })
   })
   it('has the icons phones ask for, at the sizes it promises', () => {
     expect(m.icons!.map((i) => `${i.sizes} ${i.purpose}`)).toEqual(['192x192 any', '512x512 any', '512x512 maskable'])
@@ -75,7 +75,7 @@ describe('the service worker', () => {
   it.each([[null], [{ json: () => { throw new Error('not JSON') } }], [{ json: () => null }], [{ json: () => ({ body: 'no title' }) }]])('still shows something when the message cannot be read (%#)', async (data) => {
     await push(data) // phones take permission away from sites that receive a message and show nothing
     expect(w.shown).toHaveLength(1)
-    expect(w.shown[0]).toMatchObject({ title: 'Collective Labs', data: { url: '/account/notifications' } })
+    expect(w.shown[0]).toMatchObject({ title: 'Collective Lab', data: { url: '/account/notifications' } })
   })
   it.each([['/o/o1', '/o/o1'], ['/account/notifications', '/account/notifications'], ['/account/opportunities?view=mine', '/account/opportunities?view=mine']])('a tap on %s opens it', async (url, to) => {
     await tap(url)

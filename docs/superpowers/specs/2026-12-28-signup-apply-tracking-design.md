@@ -1,10 +1,10 @@
 # Sign-up, apply tracking and follow-up: design
 
-Collective Labs Opportunities, 28 December 2026. Status: approved.
+Collective Lab Opportunities, 28 December 2026. Status: approved.
 Builds on the applicant tracking work (accounts, help requests, Applicants page). It replaces one rule in the 24 December design: **Apply no longer works without an account.**
 
 ## Why
-Collective Labs wants to know its startups and developers, show them what fits, see who goes to apply, and follow up to offer help.
+Collective Lab wants to know its startups and developers, show them what fits, see who goes to apply, and follow up to offer help.
 
 ## Approaches considered
 | When people must sign up | Trade-off | Decision |
@@ -16,7 +16,7 @@ Collective Labs wants to know its startups and developers, show them what fits, 
 - Browsing needs no account.
 - Apply now, signed out: sign up or sign in, answer the question below, return to the same listing.
 - Right after sign-up: "Are you a startup or a developer?" One choice, can be changed in the account. Existing accounts are asked at their next visit.
-- The sign-up consent says that apply clicks are recorded and Collective Labs may contact them. Existing accounts agree to this once.
+- The sign-up consent says that apply clicks are recorded and Collective Lab may contact them. Existing accounts agree to this once.
 
 ## Suggestions
 - Each opportunity gets "For: Startups, Developers or Both", set in the opportunity form and import. Existing ones default to Both.
@@ -49,7 +49,7 @@ Collective Labs wants to know its startups and developers, show them what fits, 
 - WhatsApp button with a ready "How did your application go?" message.
 - Counts per opportunity: clicked, submitted, stuck.
 
-## Later, once Collective Labs owns a domain
+## Later, once Collective Lab owns a domain
 Follow-up and reminder emails, and password reset by email. File uploads also remain for later.
 
 ## Unchanged

@@ -8,7 +8,7 @@ import NeedsDb from '@/components/NeedsDb'
 import { SignInForm } from '@/components/AccountForms'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Sign in | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Sign in | Collective Lab Opportunities' }
 
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next)

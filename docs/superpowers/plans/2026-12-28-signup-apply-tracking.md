@@ -28,7 +28,7 @@
 2. "Picked for you" is up to 3 open listings: ones for their exact type first, then Both, soonest deadline first.
 3. "New opportunity" bell items cover only listings published after the person agreed to the new consent, so nobody starts with a backlog.
 4. The bell opens a page, `/account/notifications`, not a pop-up. It is simpler on phones and keeps the history.
-5. "Stuck" is offered only while the listing is open, because Collective Labs cannot help with a closed one.
+5. "Stuck" is offered only while the listing is open, because Collective Lab cannot help with a closed one.
 6. "Submitted" is one fact: marking it on the follow-up, the help request or the admin record updates the others.
 7. Sign-up limit goes from 5 to 60 completed sign-ups an hour per connection. Student and admin sign-in failures are counted separately.
 
@@ -166,7 +166,7 @@ it('rejects any other type, and setKindAction changes it later')
 
 - [ ] **Step 2:** Run it. Expected: FAIL, `welcomeAction` is not exported.
 - [ ] **Step 3: Implement the logic**, with this copy in `people.ts`:
-  - Sign-up consent: "I agree that Collective Labs admins can see the details I give here and which applications I open from this site, and contact me by email or WhatsApp about them."
+  - Sign-up consent: "I agree that Collective Lab admins can see the details I give here and which applications I open from this site, and contact me by email or WhatsApp about them."
   - The welcome page shows the same text to accounts whose `tracking_consent_at` is null.
 - [ ] **Step 4: Build the screens** (frontend-design, impeccable). Welcome: `AuthCard`, heading "Are you a startup or a developer?", two large single-choice options, "You can change this in your account." Account page: the same choice under "Your account". Header: a slim strip like the WhatsApp one, linking to `/account/welcome`, for signed-in people who are not ready, so existing sessions are asked at their next visit. Navigation: "Sign in" when signed out and the database is on. Sign-up intro when coming from a listing: "You need a free account to apply. You will come straight back to the opportunity."
 - [ ] **Step 5:** Run `npm test`, then check the screens in `npm run test:app` at both widths. Commit: `Ask startup or developer, and the new consent`.
@@ -203,7 +203,7 @@ it('WhatsApp message (new and reminder) and flier QR use the listing page', () =
 
 - [ ] **Step 2:** Run both files. Expected: FAIL, module `clicks` not found and the caption contains `forms.gle`.
 - [ ] **Step 3: Implement.** `recordClick` is one `insert ... select ... from opportunities where status = 'published' and deadline > now() on conflict do nothing`. The route answers 303 with a relative `Location` for our pages and `Referrer-Policy: no-referrer`. Delete `applyLink`; `flierLink(o)` moves into `util.ts` and `flier.ts` uses it for both the QR code and the printed address.
-- [ ] **Step 4: Build the screens** (frontend-design, impeccable). Signed out, "Apply now" links to sign-up with the listing as `next`, with "You need a free account to apply." Signed in, it is a `<form method="post" target="_blank" rel="noreferrer">`: phones block tabs opened from script. The page refreshes when the person returns to it and shows "You opened this application on 28 December." Under the button: "Collective Labs can see that you opened it, not what you send." My applications uses the same button. The link hint in the post form becomes "Where Apply now leads. Fliers and messages carry the listing page instead." Delete warnings mention apply records.
+- [ ] **Step 4: Build the screens** (frontend-design, impeccable). Signed out, "Apply now" links to sign-up with the listing as `next`, with "You need a free account to apply." Signed in, it is a `<form method="post" target="_blank" rel="noreferrer">`: phones block tabs opened from script. The page refreshes when the person returns to it and shows "You opened this application on 28 December." Under the button: "Collective Lab can see that you opened it, not what you send." My applications uses the same button. The link hint in the post form becomes "Where Apply now leads. Fliers and messages carry the listing page instead." Delete warnings mention apply records.
 - [ ] **Step 5:** Run `npm test`. Then, in `npm run test:app`, confirm that the signed-out page source of `/`, `/opportunities` and `/o/[id]` does not contain `forms.gle`. Commit: `Apply is recorded and opens from the listing page`.
 
 ### Task 5: Who it is for, and Picked for you
@@ -280,7 +280,7 @@ it('setting the stage to Submitted, Won or Not selected clears Stuck')
 it('works for someone added by hand with no type, consent or number')
 it('CSV has Type, Opened on, Answer and Stuck on, and keeps the formula guard')
 it('has the ready message', () => expect(followUpMessage('Ada Obi', 'Open Grant'))
-  .toBe('Hello Ada, this is Collective Labs. How did your application go for "Open Grant"?'))
+  .toBe('Hello Ada, this is Collective Lab. How did your application go for "Open Grant"?'))
 ```
 
 - [ ] **Step 2:** Run it. Expected: FAIL, clicked-only people are missing.

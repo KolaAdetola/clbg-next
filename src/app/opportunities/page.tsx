@@ -6,7 +6,7 @@ import { boardFilters, boardPath } from '@/lib/track'
 import BoardClient from '@/components/BoardClient'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Opportunities | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Opportunities | Collective Lab Opportunities' }
 
 type SP = Promise<{ q?: string | string[]; type?: string | string[] }>
 

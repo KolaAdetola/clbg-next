@@ -1,12 +1,12 @@
 # Applicant tracking: design
 
-Collective Labs Opportunities, 24 December 2026. Status: approved.
+Collective Lab Opportunities, 24 December 2026. Status: approved.
 
 ## Name
-The organisation is **Collective Labs**, no longer "CLBG". Every visible use of "CLBG" or "Collective Labs Builders Group" in the app becomes "Collective Labs".
+The organisation is **Collective Lab**, no longer "CLBG". Every visible use of "CLBG" or its long form in the app becomes "Collective Lab".
 
 ## Why
-Collective Labs admins want to know who is applying, what ideas they have and what help they need, and then follow them up. Outside application forms send none of this back, so the app has to ask for it.
+Collective Lab admins want to know who is applying, what ideas they have and what help they need, and then follow them up. Outside application forms send none of this back, so the app has to ask for it.
 
 ## Approaches considered
 
@@ -15,7 +15,7 @@ Collective Labs admins want to know who is applying, what ideas they have and wh
 | Approach | Trade-off | Decision |
 |---|---|---|
 | Register before applying | Captures the most people, adds friction for everyone | No |
-| Optional "Get help from Collective Labs" beside Apply | Only shows people who ask | **Chosen** |
+| Optional "Get help from Collective Lab" beside Apply | Only shows people who ask | **Chosen** |
 | Execs add people by hand only | Least work, depends on memory | Used as a backup |
 
 **Student sign-in**
@@ -28,8 +28,8 @@ Collective Labs admins want to know who is applying, what ideas they have and wh
 
 ## What students and startups get
 - **Apply** goes straight to the organiser, with no account needed.
-- **Get help from Collective Labs** asks them to sign up or sign in.
-- Sign-up: name, email, WhatsApp number, password (at least 8 characters), consent to Collective Labs admins seeing their details and contacting them.
+- **Get help from Collective Lab** asks them to sign up or sign in.
+- Sign-up: name, email, WhatsApp number, password (at least 8 characters), consent to Collective Lab admins seeing their details and contacting them.
 - Request: student or startup, team name, idea, help needed (idea feedback, pitch deck, finding teammates, the form itself, other).
 - One request per person per opportunity.
 - **My applications** page: their requests, stage, deadline, files. They can mark one as submitted, delete a file, or delete their account.
@@ -61,7 +61,7 @@ Collective Labs admins want to know who is applying, what ideas they have and wh
 ## Build order
 1. **Accounts and tracking.** Sessions with roles, sign-up and sign-in, help request, My applications, Applicants page, manual add, CSV, admin password reset, spam protection.
 2. **File uploads.**
-3. **Reminders and email password reset.** Blocked until Collective Labs has a domain.
+3. **Reminders and email password reset.** Blocked until Collective Lab has a domain.
 
 Each stage is tested and shipped before the next starts.
 
@@ -72,4 +72,4 @@ WhatsApp automatic reminders, Google sign-in, team members sharing one request.
 Table layout, page styling (follow the current subtle, mostly white look), form validation messages.
 
 ## Open question
-Does Collective Labs own a domain, or will it buy one? This only affects stage 3.
+Does Collective Lab own a domain, or will it buy one? This only affects stage 3.
