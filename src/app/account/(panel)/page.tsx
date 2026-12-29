@@ -4,67 +4,68 @@ import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
 import { currentStudent, isReady } from '@/lib/auth'
 import { myApplications } from '@/lib/applicants'
-import { trackLabel } from '@/lib/track'
-import { fmtDate, isClosed, savedLink } from '@/lib/util'
-import DeadlinePill from '@/components/DeadlinePill'
+import { publicList } from '@/lib/board'
+import { homeFor, type Lead } from '@/lib/track'
+import { fmtDate, isClosed, savedLink, wholeDaysLeft } from '@/lib/util'
 import ApplyButton from '@/components/ApplyButton'
 import AuthCard from '@/components/AuthCard'
-import HowDidItGo from '@/components/HowDidItGo'
+import HomeQuestions from '@/components/HomeQuestions'
 import NeedsDb from '@/components/NeedsDb'
-import { MarkSubmitted } from '@/components/MyApplicationsClient'
+import OppLine from '@/components/OppLine'
+import PageBand from '@/components/PageBand'
+import PickedForYou from '@/components/PickedForYou'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'My applications | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Home | Collective Labs Opportunities' }
 
-export default async function MyApplications({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
-  if (!hasDb) return <AuthCard title="My applications"><NeedsDb what="My applications" /></AuthCard>
+// The student dashboard's first page: their next deadline, applications to ask about, then picks. Empty sections are left out.
+export default async function StudentHome() {
+  if (!hasDb) return <AuthCard title="Home"><NeedsDb what="Your dashboard" /></AuthCard>
   const me = await currentStudent()
   if (!me) redirect('/account/sign-in?next=/account')
-  const list = await myApplications(me.id)
-  const sent = (await searchParams).sent === '1'
+  const [rows, list] = await Promise.all([myApplications(me.id), publicList()])
+  const { lead, questions, picks } = homeFor(rows, list, me.kind)
   return (
     <>
-      <div className="card px-5 pb-8 pt-8 sm:px-8 md:px-12 md:pb-12 md:pt-12">
-        <h1 className="font-extrabold tracking-[-.03em] [font-size:clamp(30px,4.6vw,46px)]">My applications</h1>
-        <p className="mt-2 text-muted">Applications you opened and ones you asked Collective Labs to help with. Open ones come first.</p>
-        {sent && <div role="status" className="notice notice-ok !mt-5">Request sent. A Collective Labs exec will contact you on WhatsApp.</div>}
-        {!list.length ? (
-          <div className="mt-8 rounded-[14px] border border-dashed border-line px-5 py-10 text-center">
-            <p className="m-0 font-semibold">Nothing here yet.</p>
-            <p className="mx-auto mb-5 mt-1 max-w-[44ch] text-muted">When you tap Apply now on an opportunity, or ask Collective Labs for help with one, it shows here.</p>
-            <Link href="/opportunities" className="btn">Browse opportunities</Link>
-          </div>
-        ) : (
-          <ul className="m-0 mt-8 list-none divide-y divide-line border-y border-line p-0">
-            {list.map((r) => {
-              const closed = isClosed({ deadline: r.deadline, status: r.opp_status } as any)
-              const { label, tone } = trackLabel(r)
-              const waiting = r.stage === 'New' || r.stage === 'Helping', final = r.stage === 'Won' || r.stage === 'Not selected'
-              const dates = [r.clicked_at && `Opened on ${fmtDate(r.clicked_at)}.`, r.asked_at && `Asked for help on ${fmtDate(r.asked_at)}.`].filter(Boolean).join(' ')
-              return (
-                <li key={r.opportunity_id} className="py-5 md:py-6">
-                  <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 sm:flex-nowrap">
-                    <div className="min-w-0">
-                      <Link href={`/o/${r.opportunity_id}`} className="inline-flex min-h-[44px] items-center font-head text-[18px] font-bold leading-snug text-navy hover:underline md:text-[20px]">{r.title}</Link>
-                      <p className="m-0 text-[14px] text-[#596277]">{r.organiser ? `${r.organiser}. ` : ''}{!closed ? `Closes ${fmtDate(r.deadline)}` : new Date(r.deadline) < new Date() ? `Closed ${fmtDate(r.deadline)}` : 'Closed early'}. {dates}</p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:pt-2.5"><span className={`pill ${tone}`}>{label}</span><DeadlinePill o={{ deadline: r.deadline, status: r.opp_status }} /></div>
-                  </div>
-                  {r.request_id && <p className="mb-0 mt-2 text-[14px]"><span className="text-[#596277]">Help with:</span> {r.help.join(', ') || 'Not given'}</p>}
-                  {r.clicked_at && !final && <div className="mt-3"><HowDidItGo opportunityId={r.opportunity_id} title={r.title} answer={r.answer ?? (r.stage === 'Submitted' ? 'submitted' : null)} canHelp={!closed} /></div>}
-                  {((!r.clicked_at && waiting) || (!closed && savedLink(r))) && (
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                      {!closed && savedLink(r) && <ApplyButton id={r.opportunity_id} to={isReady(me) ? null : '/account/welcome?next=/account'} className={r.clicked_at ? 'btn btn-ghost' : 'btn'}>{r.clicked_at ? 'Open the application again' : 'Apply now'}</ApplyButton>}
-                      {!r.clicked_at && waiting && <MarkSubmitted id={r.request_id!} />}
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-
+      <PageBand title={`Hello, ${me.name.trim().split(/\s+/)[0]}`} />
+      {lead ? <NextDeadline lead={lead} ready={isReady(me)} /> : (
+        <div className="card mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5 md:px-7 md:py-6">
+          <p className="m-0 max-w-[52ch] text-[#596277]"><span className="font-semibold text-navy">Nothing is due right now.</span> When you open an application, its deadline shows here.</p>
+          <Link href="/account/opportunities" className="btn w-full sm:w-auto">Browse opportunities</Link>
+        </div>
+      )}
+      <HomeQuestions items={questions.map((r) => ({ id: r.opportunity_id, title: r.title, openedOn: r.clicked_at!, canHelp: r.opp_status === 'published' && !isClosed(r) }))} />
+      {me.kind && picks.length > 0 && (
+        <div className="card mb-5 px-5 pt-5 md:px-7 md:pt-6">
+          <PickedForYou kind={me.kind} headClass="text-[20px] font-extrabold">
+            <ul className="m-0 mt-2 list-none border-t border-line p-0 [&>li:last-child]:border-b-0">
+              {picks.map((o) => <OppLine key={o.id} o={o} stacked actions={<Link href={`/o/${o.id}`} className="btn btn-ghost" aria-label={`See details of ${o.title}`}>See details</Link>} />)}
+            </ul>
+          </PickedForYou>
+        </div>
+      )}
     </>
+  )
+}
+
+// The same block execs see on Deadlines: how long is left, for what, and the next step.
+function NextDeadline({ lead, ready }: { lead: Lead; ready: boolean }) {
+  const mine = lead.kind === 'application' ? lead.row : null
+  const { id, title, deadline } = lead.kind === 'pick' ? lead.o : { id: lead.row.opportunity_id, title: lead.row.title, deadline: lead.row.deadline }
+  const days = wholeDaysLeft(deadline)
+  const why = !mine ? 'You have not opened this one yet.' : mine.clicked_at ? `You opened this application on ${fmtDate(mine.clicked_at, { year: undefined })}.` : 'You asked Collective Labs for help with this one.'
+  const canApply = !!mine && !!savedLink(mine)
+  return (
+    <section aria-label="Your next deadline" className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[14px] border border-crimson/15 bg-tint p-5 md:px-7 md:py-6 lg:flex-nowrap" suppressHydrationWarning>
+      <b className="tnum font-head text-[64px] font-extrabold leading-none tracking-tight text-crimson md:text-[76px]">{days < 1 ? 'Today' : days}</b>
+      <p className="m-0 min-w-0 flex-1 basis-[14rem] text-[#596277]">
+        {days < 1 ? 'is the last day for' : `${days === 1 ? 'day' : 'days'} left for`} <span className="font-semibold text-navy">{title}</span><br />
+        Closes {fmtDate(deadline, { weekday: 'long', year: undefined })}. {why}
+      </p>
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:shrink-0">
+        {canApply && <ApplyButton id={id} to={ready ? null : '/account/welcome?next=%2Faccount'} className="btn">{mine.clicked_at ? 'Open the application again' : 'Apply now'}</ApplyButton>}
+        <Link href={`/o/${id}`} className={canApply ? 'btn btn-ghost' : 'btn'} aria-label={`See details of ${title}`}>See details</Link>
+      </div>
+    </section>
   )
 }

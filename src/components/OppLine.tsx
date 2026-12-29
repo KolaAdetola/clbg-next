@@ -3,11 +3,12 @@ import { isClosed, timeLeft, fmtDate } from '@/lib/util'
 import type { PublicOpportunity } from '@/lib/types'
 
 // One opportunity as a ruled line: days left, what it is, what you can do with it.
-export default function OppLine({ o, status = false, actions }: { o: PublicOpportunity; status?: boolean; actions: React.ReactNode }) {
+// `stacked` keeps the actions under the text until lg, for actions too wide to sit beside it on a tablet.
+export default function OppLine({ o, status = false, stacked = false, actions }: { o: PublicOpportunity; status?: boolean; stacked?: boolean; actions: React.ReactNode }) {
   const closed = isClosed(o)
   const days = Math.floor((new Date(o.deadline).getTime() - Date.now()) / 864e5)
   return (
-    <li className="grid grid-cols-[72px_1fr] items-center gap-x-4 gap-y-3 border-b border-line py-5 md:grid-cols-[120px_1fr_auto] md:gap-x-7">
+    <li className={'grid grid-cols-[72px_1fr] items-center gap-x-4 gap-y-3 border-b border-line py-5 ' + (stacked ? 'lg:grid-cols-[120px_1fr_auto] lg:gap-x-7' : 'md:grid-cols-[120px_1fr_auto] md:gap-x-7')}>
       <div suppressHydrationWarning>
         {!closed && days >= 1 ? (
           <>
@@ -21,7 +22,7 @@ export default function OppLine({ o, status = false, actions }: { o: PublicOppor
         <p className="text-[13px] text-muted">{o.type}{o.organiser ? ` | ${o.organiser}` : ''}</p>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">Closes {fmtDate(o.deadline, { weekday: 'short' })}{status && <span className="pill">{o.status}</span>}</p>
       </div>
-      <div className="col-span-2 flex justify-end md:col-span-1">{actions}</div>
+      <div className={'col-span-2 flex justify-end ' + (stacked ? 'lg:col-span-1' : 'md:col-span-1')}>{actions}</div>
     </li>
   )
 }
