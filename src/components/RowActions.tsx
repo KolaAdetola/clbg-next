@@ -81,7 +81,7 @@ export default function RowActions({ id, status, title }: { id: string; status: 
   const [pending, start] = useTransition()
   const [copied, setCopied] = useState(false)
   const set = (s: string) => start(async () => { await setStatusAction(id, s); r.refresh() })
-  const del = () => { if (confirm(`Delete "${title}"? This cannot be undone.`)) start(async () => { await deleteOpportunityAction(id); r.refresh() }) }
+  const del = () => { if (confirm(`Delete "${title}"? Any help requests and apply records for it are deleted too. This cannot be undone.`)) start(async () => { await deleteOpportunityAction(id); r.refresh() }) }
   const copy = async () => { try { await navigator.clipboard.writeText(oppLink(id)); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch {} }
   const copyLabel = copied ? 'Link copied' : 'Copy link'
 

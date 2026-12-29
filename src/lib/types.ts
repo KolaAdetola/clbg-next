@@ -1,3 +1,4 @@
+export type Audience = 'startup' | 'developer' | 'both'
 export type Opportunity = {
   id: string
   title: string
@@ -11,6 +12,10 @@ export type Opportunity = {
   sectors: string[]
   stages: string[]
   status: 'draft' | 'published' | 'closed'
+  audience: Audience
   created_at: string
+  published_at: string | null // first time it was published; edits never change it
 }
-export type OppInput = Partial<Omit<Opportunity, 'created_at'>> & { title: string; deadline: string }
+/** What visitors are sent. The outside link stays on the server; Apply opens it through /o/[id]/apply. */
+export type PublicOpportunity = Omit<Opportunity, 'external_url'>
+export type OppInput = Partial<Omit<Opportunity, 'created_at' | 'published_at'>> & { title: string; deadline: string }

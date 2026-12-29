@@ -2,11 +2,12 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { studentSignOutAction } from '@/app/account/actions'
 import { logoutAction, resetDemoAction } from '@/app/actions'
 
-// Desktop account menu: who is signed in, the public board, demo reset and sign out.
+// Desktop account menu: who is signed in, the public board, demo reset and sign out. Students also get their Account page.
 // A disclosure (button + panel): Escape or a click outside closes it, arrow keys move between items.
-export default function AccountMenu({ email, demo }: { email: string; demo: boolean }) {
+export default function AccountMenu({ email, demo, student = false }: { email: string; demo: boolean; student?: boolean }) {
   const [open, setOpen] = useState(false)
   const [resetting, setResetting] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -34,6 +35,7 @@ export default function AccountMenu({ email, demo }: { email: string; demo: bool
     e.preventDefault(); els[n]?.focus()
   }
   const reset = async () => { setResetting(true); await resetDemoAction(); setResetting(false); setOpen(false); router.refresh() }
+  const leave = async () => { await studentSignOutAction(); router.push('/'); router.refresh() }
   const item = 'menu-item text-navy hover:bg-off focus-visible:bg-off focus-visible:outline-none'
 
   return (
@@ -53,8 +55,9 @@ export default function AccountMenu({ email, demo }: { email: string; demo: bool
             <div className="truncate text-sm font-semibold" title={email}>{email}</div>
           </div>
           <div className="mx-1.5 mb-1.5 border-t border-line" />
+          {student && <Link data-item href="/account/settings" className={item}><MenuIcon d="M15.7 8a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 0 1 7.4 0M4.8 20a7.2 7.2 0 0 1 14.4 0" />Account</Link>}
           <Link data-item href="/" className={item}>
-            <MenuIcon d="M3.5 10.5 12 4l8.5 6.5M6 9v10h12V9" />View public board
+            <MenuIcon d="M3.5 10.5 12 4l8.5 6.5M6 9v10h12V9" />{student ? 'View public site' : 'View public board'}
           </Link>
           {demo && (
             <button data-item type="button" onClick={reset} disabled={resetting} className={item + ' disabled:opacity-60'}>
@@ -62,7 +65,7 @@ export default function AccountMenu({ email, demo }: { email: string; demo: bool
             </button>
           )}
           <div className="mx-1.5 my-1.5 border-t border-line" />
-          <form action={logoutAction}>
+          <form action={student ? leave : logoutAction}>
             <button data-item className={item}><MenuIcon d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />Sign out</button>
           </form>
         </div>

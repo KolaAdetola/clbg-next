@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { requireAdmin, signIn, signOut } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures } from '@/lib/ratelimit'
 import * as db from '@/lib/db'
+import { parseAudience } from '@/lib/people'
 import type { OppInput } from '@/lib/types'
 
 const clean = (o: OppInput): OppInput => {
@@ -20,6 +21,7 @@ const clean = (o: OppInput): OppInput => {
     external_url: o.external_url?.trim() || null,
     sectors: (o.sectors || []).map((s) => s.trim()).filter(Boolean).slice(0, 12),
     stages: o.stages || [],
+    audience: o.audience === undefined ? undefined : parseAudience(o.audience),
     status: (['draft', 'published', 'closed'].includes(o.status as string) ? o.status : 'draft') as any,
   }
 }
@@ -30,10 +32,10 @@ export async function loginAction(email: string, password: string) {
   // Vercel sets x-forwarded-for itself, so the first entry is the real client IP there
   const ip = h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || 'local'
   const key = String(email || '').trim().toLowerCase()
-  const wait = retryAfter(ip, key)
+  const wait = retryAfter('admin', ip, key)
   if (wait) return { ok: false, error: `Too many failed attempts. Try again in ${Math.ceil(wait / 60)} minute${wait > 60 ? 's' : ''}.` }
   const ok = await signIn(email, password)
-  if (ok) clearFailures(ip, key); else recordFailure(ip, key)
+  if (ok) clearFailures('admin', ip, key); else recordFailure('admin', ip, key)
   return { ok, error: '' }
 }
 export async function logoutAction() { await signOut(); revalidatePath('/', 'layout') }

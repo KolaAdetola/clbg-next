@@ -1,10 +1,11 @@
-# CLBG Opportunities (Next.js + Tailwind + Neon)
+# Collective Labs Opportunities (Next.js + Tailwind + Neon)
 
-A standalone CLBG product with two jobs:
+A standalone Collective Labs product with three jobs:
 1. **Send fliers with messages.** Pick an opportunity, get a branded flier (portrait, square or 9:16 status) and a ready WhatsApp message, then share them together.
 2. **Track the dates.** The Deadlines screen shows what is open, what closes in 3 days or less (time for a reminder), this week, later, drafts and recently closed.
+3. **Know who is applying, and help.** See which startups and developers opened an application, ask how it went, and help the ones who are stuck.
 
-It does not track students or applications. Students use the apply link printed on the flier (for example your Google Form).
+Browsing is open to everyone. Applying happens on the organiser's own page (for example a Google Form) and needs a free account: the app records who opened which application and when, then sends them on. A record means they opened it, not that they submitted it. Anyone signed in can also press **Get help from Collective Labs** on a listing. Both show up for admins under **Applicants**.
 
 ## Stack
 Next.js 15 (App Router, TypeScript) | Tailwind CSS 3 | Neon serverless Postgres (`@neondatabase/serverless`) | admin login with bcrypt-hashed passwords and a signed cookie (`jose`) | server actions for all writes.
@@ -23,27 +24,46 @@ With no `DATABASE_URL`, sample data is kept in `.data/demo.json` and the admin n
    - `DATABASE_URL` (Neon connection string)
    - `AUTH_SECRET` (run `openssl rand -base64 32`)
    - `NEXT_PUBLIC_SITE_URL` (your final address, printed on share links)
-3. Create the tables: `npm run db:setup` (or paste `db/schema.sql` into the Neon SQL Editor).
+3. Create the tables: `npm run db:setup` (or paste `db/schema.sql` into the Neon SQL Editor). It is safe to run again after an update: tables and columns are added only if they are missing, so existing rows are kept.
+   **Run `npm run db:setup` before deploying this version.** It adds the columns and tables that sign-up and apply tracking need.
 4. Create each exec's login (min 10 characters):
    ```bash
    npm run admin:create -- you@example.com 'a-strong-password'
    ```
    Run it again for each exec. Running it for an existing email resets that password.
-5. Deploy to Vercel: import the repo and add the same three environment variables. No other setup needed.
+5. Deploy to Vercel: import the repo and add the same three environment variables. No other setup needed. `NEXT_PUBLIC_SITE_URL` must be your real address: every WhatsApp message, flier and QR code uses it.
+
+## Tests
+```bash
+npm test           # all tests, against a Postgres that runs in memory
+npm run test:app   # the site on http://localhost:3100 with sample listings and the same kind of database
+```
+Neither one reads `DATABASE_URL`, and both refuse to connect to Neon, so the live database is never touched. `npm run test:app` starts empty each time; the admin login is `exec@test.local` with the password `test-password-1`.
 
 ## Pages
-- `/` public board with deadline countdowns, type/sector/stage filters and search
-- `/o/[id]` details page with live countdown and an Apply button (your link)
-- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code for the apply link)
+- `/` public board with deadline countdowns, type/sector/stage filters and search, plus "Picked for you" for people who are signed in
+- `/opportunities` the full board for visitors (signed-in students are sent to `/account/opportunities`) | `/o/[id]` details page with live countdown, Apply now and Get help from Collective Labs | `/o/[id]/apply` records that a signed-in person opened the application, then sends them to the listing's saved link
+- `/account` the student dashboard: Home (next deadline, "How did it go?" questions, picks) | `/account/opportunities` their own board: Browse, and My applications at `?view=mine` | `/account/settings` Account | `/account/sign-in`, `/account/sign-up` | `/account/welcome` one question after sign-up: startup or developer | `/account/notifications` what the bell opens | `/account/reset/[token]` one-time set-password link
+- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (everyone who opened an application or asked for help, and totals by opportunity)
+
+## Accounts and applicant tracking
+Needs `DATABASE_URL`: in demo mode these pages show a short note instead, because demo mode lets anyone into the admin area, and Apply now goes straight to the organiser.
+- **Students** sign up with name, email, WhatsApp number, a password (8 or more characters) and a consent tick, then say whether they are a startup or a developer. The tick covers being contacted and having the applications they open recorded. Accounts from before this version are asked both when they next sign in or apply. Passwords are stored as bcrypt hashes. Sign-up, sign-in and requests are rate limited in memory, and sign-up has a hidden field that turns away bots.
+- **Apply now** asks signed-out visitors to sign up or sign in, then brings them back to the same listing. For signed-in people it keeps one record per person per listing, with the time they first opened it. Closed and draft listings record nothing. The organiser's link is never sent to signed-out visitors.
+- **How did it go?** Three days after someone opens an application, the bell and their Home page ask: Submitted, Stuck or Didn't apply. They can also answer sooner in My applications. Stuck sends the execs a request for help. The bell also shows new listings for their type, and reminds them 2 days before a deadline if they opened the application and have not said they submitted it.
+- **Get help** sends one request per person per opportunity: student or startup, team name, idea and the help needed. **My applications**, on their Opportunities page, lists everything they opened or asked about. **Account** lets them delete their account with everything in it.
+- **Applicants** (admins): see who opened what, when, and how it went. Filter by answer, startup or developer, opportunity, help stage and help needed, or switch to totals by opportunity. For requests, set the stage (New, Helping, Submitted, Won, Not selected), the assigned exec and private notes. Students never see notes or the assigned exec. Message on WhatsApp, add a person by hand, download a CSV.
+- **Forgotten passwords:** confirm the person on their saved WhatsApp number, then make a one-time link on their record (it works once, for 1 hour) and send it on WhatsApp. People added by hand use the same link to set their first password.
+- **Sessions** carry a role. Admins and students have separate cookies, and admin pages, server actions and the CSV download accept only an admin session, so a student can never reach `/admin`. Sessions from before this change carry no role, so admins sign in once more.
 
 ## Sharing to WhatsApp
 WhatsApp links cannot attach images. On a phone, **Share flier + message** opens the share sheet with both, so choose WhatsApp and then the group. On a computer it downloads the flier and copies the message to paste as the caption.
 
 ## Import file format
-Sheet or CSV: first row headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year. Markdown: one `## Title` heading per opportunity followed by `Key: value` lines. Imports land as drafts for review.
+Sheet or CSV: first row headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, For (Startups, Developers or Both; Both if left out), Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year. Markdown: one `## Title` heading per opportunity followed by `Key: value` lines. Imports land as drafts for review.
 
 ## Notes
 - Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
-- `/admin/*` is protected by middleware and every write also re-checks the session on the server.
-- Login attempts are rate limited in memory (`src/lib/ratelimit.ts`): 5 failed attempts per IP + email and 20 per IP, per 15 minutes. On Vercel each server instance keeps its own count and a cold start resets it, so this slows guessing but is not a hard guarantee. For a hard limit, add a Vercel Firewall rate-limit rule on `/admin/login`.
+- `/admin/*` is protected by middleware (`src/middleware.ts`), the admin layout and every server action, each checking for an admin session on its own.
+- Login attempts are rate limited in memory (`src/lib/ratelimit.ts`), per 15 minutes: 5 failed attempts per IP + email, and per IP 20 for admins and 100 for students, counted apart so students cannot lock an admin out. Sign-ups are limited to 60 an hour per IP, because everyone on campus Wi-Fi can share one. On Vercel each server instance keeps its own count and a cold start resets it, so this slows guessing but is not a hard guarantee. For a hard limit, add a Vercel Firewall rate-limit rule on `/admin/login`.
 - Logo: put the file at `public/logo.png`. It is used in the header and as a small mark on fliers; without it the "CL" mark is shown. The file is detected when the site builds or `npm run dev` starts, so restart the dev server after adding it.

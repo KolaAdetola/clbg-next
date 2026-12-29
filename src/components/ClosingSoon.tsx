@@ -1,13 +1,13 @@
 import Link from 'next/link'
 import DeadlinePill from './DeadlinePill'
 import { TZ } from '@/lib/util'
-import type { Opportunity } from '@/lib/types'
+import type { PublicOpportunity } from '@/lib/types'
 
 const part = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, ...o })
 
 // The next deadlines as a dated list, read top to bottom in the order they close.
 // The date leads each row, like the two-week strip in the hero; the full board with filters is at /opportunities.
-export default function ClosingSoon({ items }: { items: Opportunity[] }) {
+export default function ClosingSoon({ items }: { items: PublicOpportunity[] }) {
   return (
     <ol className="m-0 mt-8 list-none divide-y divide-line border-y border-line p-0">
       {items.map((o) => (

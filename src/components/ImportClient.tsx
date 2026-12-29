@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { importAction } from '@/app/actions'
+import { audienceLabel } from '@/lib/people'
 import { parseCSV, rowsToOpportunities, markdownToOpportunities, fmtDate } from '@/lib/util'
 
 export default function ImportClient() {
@@ -39,14 +40,15 @@ export default function ImportClient() {
         <label htmlFor="import-file" className="sr-only">File to import</label>
         <input id="import-file" type="file" accept=".xlsx,.csv,.md,.txt" onChange={onFile} className="min-h-[44px] cursor-pointer file:mr-3 file:min-h-[36px] file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-white file:px-4 file:text-sm file:font-semibold file:text-navy" />
         <details className="mt-3.5"><summary className="flex min-h-[44px] cursor-pointer items-center font-semibold">File format help</summary>
-          <p className="mt-2 text-xs text-muted"><b>Sheet or CSV:</b> first row is headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year.</p>
+          <p className="mt-2 text-xs text-muted"><b>Sheet or CSV:</b> first row is headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, For (Startups, Developers or Both), Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year.</p>
           <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] border border-line bg-off p-3.5 text-[13px]">{`## Nile Founders Pitch Challenge
 Type: Competition
-Organiser: CLBG
+Organiser: Collective Labs
 Offer: N500,000 seed grant
 Eligibility: Nile University students
 Deadline: 31/01/2027
 Link: https://forms.gle/xyz
+For: Startups
 Sectors: AgriTech, Climate
 Description: Pitch your startup live to a panel of founders.`}</pre>
         </details>
@@ -57,9 +59,10 @@ Description: Pitch your startup live to a panel of founders.`}</pre>
           <h3 className="mb-2.5 mt-6 text-lg font-bold">Preview: {items.length} found</h3>
           {bad > 0 && <div className="notice notice-err">{bad} item(s) have no readable deadline and will be skipped.</div>}
           <div className="tablewrap"><table>
-            <thead><tr><th>Title</th><th>Type</th><th>Deadline</th><th>Apply link</th><th></th></tr></thead>
+            <thead><tr><th>Title</th><th>Type</th><th>For</th><th>Deadline</th><th>Apply link</th><th></th></tr></thead>
             <tbody>{items.map((o, i) => (
               <tr key={i}><td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.offer}</div></td><td className="max-xl:text-sm max-xl:text-muted">{o.type}</td>
+                <td data-label="For">{audienceLabel(o.audience || 'both')}</td>
                 <td data-label="Deadline">{o.deadline ? fmtDate(o.deadline) : <span className="text-[#991B1B]">missing</span>}</td>
                 <td className="max-xl:text-sm">{o.external_url ? 'Link added' : <span className="text-[#991B1B]">no link</span>}</td>
                 <td className="cell-actions xl:text-right"><button className="btn btn-sm btn-danger max-xl:w-full" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove</button></td></tr>

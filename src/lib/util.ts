@@ -1,3 +1,5 @@
+import { parseAudience } from './people'
+
 export const TYPES = ['Competition', 'Grant', 'Funding', 'Accelerator', 'Incubator', 'Internship', 'Event', 'Other']
 export const STAGES = ['Idea', 'Prototype', 'Launched', 'Making revenue']
 export const PUBLIC_URL = (process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, '')
@@ -45,7 +47,14 @@ export const endOfDayISO = (ymd: string) => new Date(`${ymd}T23:59:00+01:00`).to
 
 export const oppLink = (id) => `${PUBLIC_URL}/o/${id}`
 
-export const applyLink = (o) => (o.external_url && /^https?:\/\//.test(o.external_url) ? cleanUrl(o.external_url) : oppLink(o.id))
+// The flier's QR code and printed address: the listing page, so everyone applies through this site.
+// null while a new opportunity is being written, because it has no page yet.
+export const flierLink = (o: any): string | null => (o.id ? oppLink(o.id) : null)
+
+// The organiser's address saved on a listing, ready for a redirect; null when there is none or it is not a web address
+export function savedLink(o: any): string | null {
+  try { const u = new URL(o.external_url); return /^https?:$/.test(u.protocol) ? u.href : null } catch { return null }
+}
 
 export function whatsappCaption(o: any, mode: any = 'new') {
   const left = wholeDaysLeft(o.deadline)
@@ -59,8 +68,8 @@ export function whatsappCaption(o: any, mode: any = 'new') {
   if (o.eligibility) lines.push(`*Who can apply:* ${o.eligibility}`)
   lines.push(`*Deadline:* ${fmtDate(o.deadline, { weekday: 'long' })}`, '')
   if (mode !== 'reminder' && o.description) lines.push(o.description.length > 280 ? o.description.slice(0, 277) + '...' : o.description, '')
-  lines.push(`*Apply here:* ${applyLink(o)}`, '')
-  lines.push(mode === 'reminder' ? 'Do not miss it. Share with a friend who is building.' : '_Collective Labs Builders Group (CLBG), Nile University_')
+  lines.push(`*Apply here:* ${oppLink(o.id)}`, '')
+  lines.push(mode === 'reminder' ? 'Do not miss it. Share with a friend who is building.' : '_Collective Labs, Nile University_')
   return lines.join('\n')
 }
 
@@ -107,6 +116,7 @@ const ALIASES = {
   external_url: ['link', 'url', 'apply link', 'application link', 'apply', 'website'],
   sectors: ['sectors', 'sector', 'industry', 'industries'],
   stages: ['stages', 'stage'],
+  audience: ['for', 'audience', 'who it is for'],
   description: ['description', 'details', 'about', 'summary'],
 }
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -138,6 +148,7 @@ function build(obj: any) {
     const k = keyFor(h)
     if (!k || v == null || String(v).trim() === '') continue
     if (k === 'deadline') o.deadline = parseDeadline(v)
+    else if (k === 'audience') o.audience = parseAudience(v)
     else if (k === 'type') o.type = TYPES.find((t) => t.toLowerCase() === String(v).trim().toLowerCase()) || 'Other'
     else if (k === 'sectors') o.sectors = String(v).split(/[,;]/).map((x) => x.trim()).filter(Boolean)
     else if (k === 'stages') o.stages = String(v).split(/[,;]/).map((x) => STAGES.find((s) => s.toLowerCase() === x.trim().toLowerCase())).filter(Boolean)

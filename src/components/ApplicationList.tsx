@@ -1,0 +1,50 @@
+import Link from 'next/link'
+import type { MyApplication } from '@/lib/applicants'
+import { trackLabel } from '@/lib/track'
+import { fmtDate, isClosed, savedLink } from '@/lib/util'
+import ApplyButton from './ApplyButton'
+import DeadlinePill from './DeadlinePill'
+import HowDidItGo from './HowDidItGo'
+import { MarkSubmitted } from './MyApplicationsClient'
+
+const WELCOME = `/account/welcome?next=${encodeURIComponent('/account/opportunities?view=mine')}`
+
+// My applications: everything a student opened or asked for help with. `ready` is false until they answer "startup or developer?".
+export default function ApplicationList({ rows, ready }: { rows: MyApplication[]; ready: boolean }) {
+  if (!rows.length) return (
+    <div className="px-5 py-14 text-center">
+      <p className="m-0 font-semibold">Nothing here yet.</p>
+      <p className="mx-auto mb-5 mt-1 max-w-[44ch] text-muted">When you tap Apply now on an opportunity, or ask Collective Labs for help with one, it shows here.</p>
+      <Link href="/account/opportunities" className="btn">Browse opportunities</Link>
+    </div>
+  )
+  return (
+    <ul className="m-0 list-none divide-y divide-line p-0">
+      {rows.map((r) => {
+        const closed = isClosed({ deadline: r.deadline, status: r.opp_status } as any)
+        const { label, tone } = trackLabel(r)
+        const waiting = r.stage === 'New' || r.stage === 'Helping', final = r.stage === 'Won' || r.stage === 'Not selected'
+        const dates = [r.clicked_at && `Opened on ${fmtDate(r.clicked_at)}.`, r.asked_at && `Asked for help on ${fmtDate(r.asked_at)}.`].filter(Boolean).join(' ')
+        return (
+          <li key={r.opportunity_id} className="py-5 md:py-6">
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 lg:flex-nowrap">
+              <div className="min-w-0">
+                <Link href={`/o/${r.opportunity_id}`} className="inline-flex min-h-[44px] items-center font-head text-[18px] font-bold leading-snug text-navy hover:underline md:text-[20px]">{r.title}</Link>
+                <p className="m-0 text-[14px] text-[#596277]">{r.organiser ? `${r.organiser}. ` : ''}{!closed ? `Closes ${fmtDate(r.deadline)}` : new Date(r.deadline) < new Date() ? `Closed ${fmtDate(r.deadline)}` : 'Closed early'}. {dates}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:pt-2.5"><span className={`pill ${tone}`}>{label}</span><DeadlinePill o={{ deadline: r.deadline, status: r.opp_status }} /></div>
+            </div>
+            {r.request_id && <p className="mb-0 mt-2 text-[14px]"><span className="text-[#596277]">Help with:</span> {r.help.join(', ') || 'Not given'}</p>}
+            {r.clicked_at && !final && <div className="mt-3"><HowDidItGo opportunityId={r.opportunity_id} title={r.title} answer={r.answer ?? (r.stage === 'Submitted' ? 'submitted' : null)} canHelp={!closed} /></div>}
+            {((!r.clicked_at && waiting) || (!closed && savedLink(r))) && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {!closed && savedLink(r) && <ApplyButton id={r.opportunity_id} to={ready ? null : WELCOME} className={r.clicked_at ? 'btn btn-ghost' : 'btn'}>{r.clicked_at ? 'Open the application again' : 'Apply now'}</ApplyButton>}
+                {!r.clicked_at && waiting && <MarkSubmitted id={r.request_id!} />}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

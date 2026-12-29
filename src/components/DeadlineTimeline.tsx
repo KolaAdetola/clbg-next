@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { fmtDate } from '@/lib/util'
-import type { Opportunity } from '@/lib/types'
+import type { PublicOpportunity } from '@/lib/types'
 
 const SPAN = 30 // days shown
 const SOON = 3, WEEK = 7 // the same cut-offs as the "Send a reminder now" and "Closing this week" groups
@@ -8,14 +8,14 @@ const SOON = 3, WEEK = 7 // the same cut-offs as the "Send a reminder now" and "
 // The next 30 days as a runway. The reminder window (3 days or less) and the rest of the week are shaded,
 // with short gold ticks on the axis at day 3 and day 7 (they never cross a label). Each deadline is a marker that opens its flier.
 // The gold line sweeping out to the nearest deadline is the page's one animation (off under reduced motion).
-export default function DeadlineTimeline({ items }: { items: Opportunity[] }) {
+export default function DeadlineTimeline({ items }: { items: PublicOpportunity[] }) {
   const now = Date.now()
-  const days = (o: Opportunity) => (+new Date(o.deadline) - now) / 864e5
+  const days = (o: PublicOpportunity) => (+new Date(o.deadline) - now) / 864e5
   const all = [...items].sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline))
   if (!all.length) return null
   const shown = all.filter((o) => days(o) <= SPAN)
   const beyond = all.length - shown.length
-  const at = (o: Opportunity) => Math.min(100, Math.max(0, (days(o) / SPAN) * 100))
+  const at = (o: PublicOpportunity) => Math.min(100, Math.max(0, (days(o) / SPAN) * 100))
   const count = (lo: number, hi: number) => all.filter((o) => days(o) > lo && days(o) <= hi).length
   const pct = (d: number) => `${(d / SPAN) * 100}%`
   const zones: [string, number, string][] = [
@@ -40,9 +40,9 @@ export default function DeadlineTimeline({ items }: { items: Opportunity[] }) {
             const x = at(o), flip = x > 55
             return (
               <li key={o.id} className={'absolute bottom-0 max-w-[44%] text-xs leading-snug ' + (flip ? '-translate-x-full border-r-2 pr-2 text-right' : 'border-l-2 pl-2') + ' border-crimson'}
-                style={{ left: `${x}%`, height: [120, 84, 50][i % 3] }}>
+                style={{ left: `${x}%`, height: [136, 92, 48][i % 3] }}>
                 <Link href={`/admin/flier/${o.id}${days(o) <= SOON ? '?mode=reminder' : ''}`} aria-label={`Flier for ${o.title}, closes ${fmtDate(o.deadline)}`}
-                  className="block truncate rounded-sm text-navy hover:text-crimson">
+                  className="block min-h-[44px] truncate rounded-sm text-navy hover:text-crimson">
                   <b className="block truncate">{o.organiser || o.title}</b>{fmtDate(o.deadline, { month: 'short', year: undefined })}
                 </Link>
               </li>
