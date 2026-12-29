@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { getOpportunity, listOpportunities, saveOpportunity, setStatus } from '@/lib/db'
-import { inDays, makeOpp, q, resetDb, runSchemaAgain } from './support/helpers'
+import { NOT_ASKED, inDays, makeOpp, makeStudent, q, resetDb, runSchemaAgain } from './support/helpers'
 
 beforeEach(resetDb)
 
@@ -24,6 +24,26 @@ describe('running the schema again on a database with data', () => {
     const o = await makeOpp({ created_at: '2026-11-01T10:00:00Z', published_at: '2026-12-01T10:00:00Z' })
     await runSchemaAgain()
     expect((await getOpportunity(o.id))!.published_at).toBe('2026-12-01T10:00:00.000Z')
+  })
+})
+
+describe('adding level, faculty and department to a database with accounts', () => {
+  it('keeps every account and everything linked to it, and marks them as not asked yet', async () => {
+    const s = await makeStudent({ kind: 'startup', tracking_consent_at: '2026-12-01T10:00:00Z', password_hash: 'x' }), o = await makeOpp()
+    await q('insert into apply_clicks (student_id, opportunity_id) values ($1, $2)', [s.id, o.id])
+    await q('insert into help_requests (student_id, opportunity_id) values ($1, $2)', [s.id, o.id])
+    // back to the table as it is on the live site today
+    await q('alter table students drop column nile_student, drop column level, drop column faculty, drop column department')
+    const [before] = await q('select * from students')
+    await runSchemaAgain()
+    expect(await q('select * from students')).toEqual([{ ...before, ...NOT_ASKED }])
+    expect((await q('select (select count(*) from apply_clicks)::int as clicks, (select count(*) from help_requests)::int as asks'))[0]).toEqual({ clicks: 1, asks: 1 })
+  })
+  it('keeps the answers when it is run again', async () => {
+    await makeStudent()
+    const before = await q('select * from students')
+    await runSchemaAgain()
+    expect(await q('select * from students')).toEqual(before)
   })
 })
 

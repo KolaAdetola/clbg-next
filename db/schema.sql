@@ -76,6 +76,13 @@ create table if not exists password_resets (
 alter table students add column if not exists kind text check (kind in ('startup','developer'));
 alter table students add column if not exists tracking_consent_at timestamptz;
 
+-- What they study at Nile University. nile_student is empty until they have been asked, and false for anyone who is not
+-- a student there, who has none of the other three. The choices are in src/lib/studies.ts; a department can also be typed.
+alter table students add column if not exists nile_student boolean;
+alter table students add column if not exists level text check (level in ('100','200','300','400','500','600','Postgraduate'));
+alter table students add column if not exists faculty text;
+alter table students add column if not exists department text;
+
 -- Who a listing is for, and when it was first published (later edits never change it).
 alter table opportunities add column if not exists audience text not null default 'both' check (audience in ('startup','developer','both'));
 alter table opportunities add column if not exists published_at timestamptz;

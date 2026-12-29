@@ -41,6 +41,14 @@ describe('finding people', () => {
     expect(await names({ answer: 'stuck' })).toEqual(['Stuck'])
     expect(await names({ answer: 'didnt_apply' })).toEqual(['Didnt'])
   })
+  it('filters by level and faculty, together with the others', async () => {
+    await q("update students set level = '100', faculty = 'Law', department = 'Law' where name in ('None', 'Asked')")
+    await q("update students set nile_student = false, level = null, faculty = null, department = null where name = 'Sent'")
+    expect(await names({ level: '100' })).toEqual(['None', 'Asked'])
+    expect(await names({ faculty: 'Engineering' })).toEqual(['Stuck', 'Didnt'])
+    expect(await names({ level: '300', faculty: 'Law' })).toEqual([])
+    expect(await names({ faculty: 'Law', type: 'developer' })).toEqual(['Asked'])
+  })
   it('still filters by stage, help, opportunity and name', async () => {
     expect(await names({ stage: 'New' })).toEqual(['Stuck', 'Asked'])
     expect(await names({ help: 'Other' })).toEqual(['Stuck'])
@@ -174,7 +182,19 @@ describe('the CSV', () => {
     expect(row).toContain('Startup,Open Grant,')
     expect(row).toContain(`20 December 2026,Stuck,'=1+1`)
   })
+  it('has the email, level, faculty and department of each person', async () => {
+    await open(await person('Student', { email: 'ada@test.local', level: 'Postgraduate', faculty: 'Science', department: '=Physics' }), grant, 1)
+    await open(await person('Visitor', { email: 'bo@test.local', nile_student: false, level: null, faculty: null, department: null }), grant, 2)
+    await open(await person('Before', { email: 'cy@test.local', nile_student: null, level: null, faculty: null, department: null }), grant, 3)
+    const [head, ...rows] = (await read()).map((r) => r.split(','))
+    const at = ['Email', 'Nile student', 'Level', 'Faculty', 'Department'].map((h) => head.indexOf(h))
+    expect(rows.map((r) => at.map((i) => r[i]))).toEqual([
+      ['ada@test.local', 'Yes', 'Postgraduate', 'Science', "'=Physics"], ['bo@test.local', 'No', '', '', ''], ['cy@test.local', 'Not asked yet', '', '', '']])
+  })
   it('uses the same filters as the page', async () => {
+    await open(await person('Law', { faculty: 'Law', department: 'Law', level: '500' }), await makeOpp())
+    expect((await read('?faculty=Law&level=500')).slice(1).map((r) => r.split(',')[0])).toEqual(['Law'])
+    await q("delete from students where name = 'Law'")
     await open(await person('One', { kind: 'startup' }), grant); await open(await person('Two', { kind: 'developer' }), grant)
     expect((await read('?type=developer')).slice(1).map((r) => r.split(',')[0])).toEqual(['Two'])
     expect((await read('?answer=none')).length).toBe(3)

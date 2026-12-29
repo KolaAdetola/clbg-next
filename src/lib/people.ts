@@ -44,7 +44,7 @@ export function initials(name: string) {
 }
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const
 
-export const CONSENT_TEXT = 'I agree that Collective Labs admins can see the details I give here and which applications I open from this site, and contact me by email or WhatsApp about them.'
+export const CONSENT_TEXT = 'I agree that Collective Labs stores the details I give, including my level, faculty and department, and which applications I open from this site. Collective Labs staff can see them, and contact me by email or WhatsApp about them.'
 
 // Nigerian numbers are often written 0803 123 4567; WhatsApp links need 2348031234567.
 export function normaliseWhatsapp(input: string): string | null {

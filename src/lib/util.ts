@@ -195,3 +195,10 @@ export function download(filename: any, text: any, mime: any = 'text/csv') {
   a.href = url; a.download = filename; a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+/** What comes after "?" in an address, in one fixed order, from the browser's reading of it or a page's searchParams. */
+export function queryKey(p: URLSearchParams | Record<string, string | string[] | undefined>): string {
+  const all = new URLSearchParams(p instanceof URLSearchParams ? p : Object.entries(p).flatMap(([k, v]) => (v === undefined ? [] : [v].flat().map((x) => [k, x]))))
+  all.sort()
+  return all.toString()
+}

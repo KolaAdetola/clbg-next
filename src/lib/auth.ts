@@ -88,10 +88,12 @@ export const currentStudent = cache(async (): Promise<StudentRow | null> => {
   return s ? getStudent(s.id) : null
 })
 
-/** They have said whether they are a startup or a developer, and agreed that Apply taps are recorded. */
-export const isReady = (s: StudentRow) => !!(s.kind && s.tracking_consent_at)
+/** They have said whether they are a startup or a developer, and agreed that Apply taps are recorded. Phone notifications need no more than this. */
+export const hasType = (s: StudentRow) => !!(s.kind && s.tracking_consent_at)
+/** They have answered everything asked after sign-up: also their level, faculty and department, or that they are not a Nile student. */
+export const isReady = (s: StudentRow) => hasType(s) && s.nile_student != null
 
-/** Where to go once signed in: the question first if it is still unanswered, then the page they came from. */
+/** Where to go once signed in: the questions first if any is still unanswered, then the page they came from. */
 export const afterSignIn = (s: StudentRow, next?: string) =>
   isReady(s) ? safeNext(next) : `/account/welcome?next=${encodeURIComponent(safeNext(next))}`
 

@@ -1,7 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { hasDb, getOpportunity } from '@/lib/db'
-import { afterSignIn, currentStudent, isReady, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
+import { afterSignIn, currentStudent, hasType, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures, take, minutesLeft } from '@/lib/ratelimit'
 import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
@@ -9,6 +9,7 @@ import { answerClick, stuckClick } from '@/lib/clicks'
 import { markRead } from '@/lib/notifications'
 import { forgetDevice, notifyStep, pushKey, saveDevice, type DeviceInput } from '@/lib/push'
 import { HELP, MIN_PASSWORD, isKind, normaliseWhatsapp, validEmail, type Kind } from '@/lib/people'
+import { readStudies, type StudyForm } from '@/lib/studies'
 import { isClosed } from '@/lib/util'
 
 type Result = { ok: boolean; error?: string; next?: string }
@@ -39,14 +40,16 @@ export async function signUpAction(f: { name: string; email: string; whatsapp: s
   return { ok: true, next: afterSignIn(s, f.next) }
 }
 
-/** "Are you a startup or a developer?" Accounts from before apply tracking also agree to it here, once. */
-export async function welcomeAction(f: { kind: Kind; consent: boolean; next?: string }): Promise<Result> {
+/** The questions after sign-up: startup or developer, and what they study. Accounts from before apply tracking also agree to it here, once. */
+export async function welcomeAction(f: { kind: Kind; studies: StudyForm; consent: boolean; next?: string }): Promise<Result> {
   if (!hasDb) return OFF
   const s = await currentStudent()
   if (!s) return OUT
   if (!isKind(f.kind)) return { ok: false, error: 'Choose startup or developer.' }
+  const studies = readStudies(f.studies)
+  if (!studies.value) return { ok: false, error: studies.error }
   if (!s.tracking_consent_at && !f.consent) return { ok: false, error: 'Tick the box to agree before you continue.' }
-  await people.saveWelcome(s.id, f.kind)
+  await people.saveWelcome(s.id, f.kind, studies.value)
   revalidatePath('/', 'layout')
   return { ok: true, next: await notifyStep(s.id, safeNext(f.next)) }
 }
@@ -57,6 +60,17 @@ export async function setKindAction(kind: Kind): Promise<Result> {
   if (!s) return OUT
   if (!isKind(kind)) return { ok: false, error: 'Choose startup or developer.' }
   await people.setKind(s.id, kind)
+  revalidatePath('/', 'layout')
+  return { ok: true }
+}
+
+export async function setStudiesAction(f: StudyForm): Promise<Result> {
+  if (!hasDb) return OFF
+  const s = await currentStudent()
+  if (!s) return OUT
+  const studies = readStudies(f)
+  if (!studies.value) return { ok: false, error: studies.error }
+  await people.setStudies(s.id, studies.value)
   revalidatePath('/', 'layout')
   return { ok: true }
 }
@@ -142,7 +156,7 @@ export async function turnOnAction(d: DeviceInput): Promise<Result> {
   const s = await currentStudent()
   if (!s) return OUT
   // new listings go to one type or the other, so without an answer they would never arrive
-  if (!isReady(s)) return { ok: false, error: 'First tell us whether you are a startup or a developer.' }
+  if (!hasType(s)) return { ok: false, error: 'First tell us whether you are a startup or a developer.' }
   if (!take('push:' + s.id, 20, 60 * 60 * 1000)) return { ok: false, error: 'You have turned this on and off a lot. Try again in an hour.' }
   if (!(await saveDevice(s.id, d))) return { ok: false, error: 'This browser gave an address we cannot use. Try Chrome, Edge, Firefox or Safari.' }
   revalidatePath('/account', 'layout')

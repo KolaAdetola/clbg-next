@@ -19,7 +19,7 @@ describe('where people are sent after signing in', () => {
     'does not follow %j', (n) => expect(safeNext(n)).toBe('/account'))
   it.each([`/o/${ID}`, `/o/${ID}/help`, '/opportunities?type=Grant&q=a%20b', '/', '/administration-guide'])('follows %s', (n) => expect(safeNext(n)).toBe(n))
 
-  const row = { id: ID, name: 'Ada', email: 'a@test.local', whatsapp: null, password_hash: null }
+  const row = { id: ID, name: 'Ada', email: 'a@test.local', whatsapp: null, password_hash: null, nile_student: true, level: '300', faculty: 'Law', department: 'Law' }
   it('asks the question first when it has not been answered, and remembers the listing', () => {
     const next = `/account/welcome?next=${encodeURIComponent(`/o/${ID}`)}`
     expect(afterSignIn({ ...row, kind: null, tracking_consent_at: null }, `/o/${ID}`)).toBe(next)
@@ -28,6 +28,11 @@ describe('where people are sent after signing in', () => {
   })
   it('goes straight to the listing when it has', () => {
     expect(afterSignIn({ ...row, kind: 'startup', tracking_consent_at: '2026-12-28' }, `/o/${ID}`)).toBe(`/o/${ID}`)
+  })
+  it('asks an account that answered before level and faculty were asked, and never someone who is not a Nile student', () => {
+    const old = { ...row, kind: 'startup' as const, tracking_consent_at: '2026-12-28', level: null, faculty: null, department: null }
+    expect(afterSignIn({ ...old, nile_student: null }, `/o/${ID}`)).toBe(`/account/welcome?next=${encodeURIComponent(`/o/${ID}`)}`)
+    expect(afterSignIn({ ...old, nile_student: false }, `/o/${ID}`)).toBe(`/o/${ID}`)
   })
   it('never carries an outside address through the question', () => {
     expect(afterSignIn({ ...row, kind: null, tracking_consent_at: null }, '//evil.com')).toBe('/account/welcome?next=%2Faccount')

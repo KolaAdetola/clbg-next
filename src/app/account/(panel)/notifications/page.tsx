@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
-import { currentStudent } from '@/lib/auth'
+import { currentStudent, isReady } from '@/lib/auth'
 import { freshCount, listNotifications } from '@/lib/notifications'
 import AuthCard from '@/components/AuthCard'
 import NeedsDb from '@/components/NeedsDb'
@@ -16,6 +16,7 @@ export default async function Notifications() {
   if (!hasDb) return <AuthCard title="Notifications"><NeedsDb what="Notifications" /></AuthCard>
   const me = await currentStudent()
   if (!me) redirect('/account/sign-in?next=/account/notifications')
+  if (!isReady(me)) redirect('/account/welcome?next=/account/notifications')
   await freshCount(me.id)
   const items = await listNotifications(me.id)
   return (
