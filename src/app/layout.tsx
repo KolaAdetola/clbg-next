@@ -12,6 +12,8 @@ import { isClosed } from '@/lib/util'
 export const metadata: Metadata = {
   title: 'Collective Labs Opportunities',
   description: 'Competitions, grants and programmes for student startups at Nile University, curated by Collective Labs.',
+  // the name under the icon, and a full screen window, on iPhones
+  appleWebApp: { capable: true, title: 'Collective Labs', statusBarStyle: 'default' },
 }
 
 // viewportFit 'cover' lets env(safe-area-inset-*) report the iPhone home-indicator area for the bottom bars

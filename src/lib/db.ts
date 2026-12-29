@@ -68,29 +68,55 @@ export async function getOpportunity(id: string): Promise<Opportunity | null> {
   return rows[0] ? norm(rows[0]) : null
 }
 
-export async function saveOpportunity(o: OppInput): Promise<void> {
+/*
+ * Saving and publishing answer with the ids published for the first time by that very call, so each listing is announced
+ * once. The old publish date is read with a lock: of two taps at the same moment, only one finds it empty.
+ */
+export async function saveOpportunity(o: OppInput): Promise<string | null> {
   if (!hasDb) {
     const list = readDemo()
     if (o.id) writeDemo(list.map((x) => (x.id === o.id ? { ...x, ...o, audience: o.audience || x.audience } as Opportunity : x)))
     else writeDemo([...list, { ...(o as any), id: uid(), created_at: new Date().toISOString(), sectors: o.sectors || [], stages: o.stages || [], status: o.status || 'draft', type: o.type || 'Competition', audience: o.audience || 'both', published_at: null }])
-    return
+    return null
   }
   const v = { type: 'Competition', status: 'draft', sectors: [], stages: [], ...o }
   if (o.id) {
-    await sql`update opportunities set title=${v.title}, type=${v.type}, organiser=${v.organiser ?? null}, description=${v.description ?? null},
+    const [r] = await sql`with old as (select id, published_at from opportunities where id=${o.id} for update)
+      update opportunities o set title=${v.title}, type=${v.type}, organiser=${v.organiser ?? null}, description=${v.description ?? null},
       offer=${v.offer ?? null}, eligibility=${v.eligibility ?? null}, deadline=${v.deadline}, external_url=${v.external_url ?? null},
-      sectors=${v.sectors}, stages=${v.stages}, audience=coalesce(${v.audience ?? null}, audience), status=${v.status},
-      published_at=case when ${v.status}::text = 'published' then coalesce(published_at, now()) else published_at end where id=${o.id}`
+      sectors=${v.sectors}, stages=${v.stages}, audience=coalesce(${v.audience ?? null}, o.audience), status=${v.status},
+      published_at=case when ${v.status}::text = 'published' then coalesce(o.published_at, now()) else o.published_at end
+      from old where o.id=old.id returning (old.published_at is null and o.published_at is not null) as first`
+    return r?.first ? o.id : null
   } else {
-    await sql`insert into opportunities (title,type,organiser,description,offer,eligibility,deadline,external_url,sectors,stages,audience,status,published_at)
-      values (${v.title},${v.type},${v.organiser ?? null},${v.description ?? null},${v.offer ?? null},${v.eligibility ?? null},${v.deadline},${v.external_url ?? null},${v.sectors},${v.stages},${v.audience ?? 'both'},${v.status},case when ${v.status}::text = 'published' then now() end)`
+    const [r] = await sql`insert into opportunities (title,type,organiser,description,offer,eligibility,deadline,external_url,sectors,stages,audience,status,published_at)
+      values (${v.title},${v.type},${v.organiser ?? null},${v.description ?? null},${v.offer ?? null},${v.eligibility ?? null},${v.deadline},${v.external_url ?? null},${v.sectors},${v.stages},${v.audience ?? 'both'},${v.status},case when ${v.status}::text = 'published' then now() end) returning id, published_at`
+    return r.published_at ? r.id : null
   }
 }
 
-export async function setStatus(id: string, status: string): Promise<void> {
-  if (!hasDb) return writeDemo(readDemo().map((o) => (o.id === id ? { ...o, status } as Opportunity : o)))
-  await sql`update opportunities set status=${status},
-    published_at=case when ${status}::text = 'published' then coalesce(published_at, now()) else published_at end where id=${id}`
+export async function setStatus(id: string, status: string): Promise<string | null> {
+  if (!hasDb) { writeDemo(readDemo().map((o) => (o.id === id ? { ...o, status } as Opportunity : o))); return null }
+  const [r] = await sql`with old as (select id, published_at from opportunities where id=${id} for update)
+    update opportunities o set status=${status},
+      published_at=case when ${status}::text = 'published' then coalesce(o.published_at, now()) else o.published_at end
+    from old where o.id=old.id returning (old.published_at is null and o.published_at is not null) as first`
+  return r?.first ? id : null
+}
+
+/** Publishes several drafts at once. Anything that is not a draft, or whose deadline has passed, is left as it is. */
+export async function publishDrafts(ids: string[]): Promise<{ published: number; first: string[] }> {
+  if (!hasDb) {
+    const ready = (o: Opportunity) => ids.includes(o.id) && o.status === 'draft' && +new Date(o.deadline) > Date.now(), list = readDemo()
+    writeDemo(list.map((o) => (ready(o) ? { ...o, status: 'published' } : o)))
+    return { published: list.filter(ready).length, first: [] }
+  }
+  const known = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id))
+  if (!known.length) return { published: 0, first: [] }
+  const rows = await sql`with old as (select id, published_at from opportunities where id = any(${known}::uuid[]) and status='draft' and deadline > now() for update)
+    update opportunities o set status='published', published_at=coalesce(o.published_at, now())
+    from old where o.id=old.id and o.status='draft' returning o.id, old.published_at is null as first`
+  return { published: rows.length, first: rows.filter((r: any) => r.first).map((r: any) => r.id) }
 }
 
 export async function deleteOpportunity(id: string): Promise<void> {

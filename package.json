@@ -8,6 +8,7 @@
     "start": "next start",
     "db:setup": "node --env-file=.env.local scripts/setup-db.mjs",
     "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
+    "push:keys": "node scripts/push-keys.mjs",
     "test": "node scripts/test.mjs",
     "test:app": "node scripts/test-app.mjs"
   },
@@ -19,7 +20,8 @@
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "read-excel-file": "^5.8.5"
+    "read-excel-file": "^5.8.5",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

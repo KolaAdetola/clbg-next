@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { studentSignOutAction } from '@/app/account/actions'
+import { signOutHere } from '@/lib/this-device'
 import { logoutAction, resetDemoAction } from '@/app/actions'
 
 // Desktop account menu: who is signed in, the public board, demo reset and sign out. Students also get their Account page.
@@ -35,7 +35,7 @@ export default function AccountMenu({ email, demo, student = false }: { email: s
     e.preventDefault(); els[n]?.focus()
   }
   const reset = async () => { setResetting(true); await resetDemoAction(); setResetting(false); setOpen(false); router.refresh() }
-  const leave = async () => { await studentSignOutAction(); router.push('/'); router.refresh() }
+  const leave = async () => { await signOutHere(); router.push('/'); router.refresh() }
   const item = 'menu-item text-navy hover:bg-off focus-visible:bg-off focus-visible:outline-none'
 
   return (

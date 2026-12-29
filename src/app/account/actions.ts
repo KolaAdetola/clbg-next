@@ -1,12 +1,13 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { hasDb, getOpportunity } from '@/lib/db'
-import { afterSignIn, currentStudent, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
+import { afterSignIn, currentStudent, isReady, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures, take, minutesLeft } from '@/lib/ratelimit'
 import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
 import { answerClick, stuckClick } from '@/lib/clicks'
 import { markRead } from '@/lib/notifications'
+import { forgetDevice, notifyStep, pushKey, saveDevice, type DeviceInput } from '@/lib/push'
 import { HELP, MIN_PASSWORD, isKind, normaliseWhatsapp, validEmail, type Kind } from '@/lib/people'
 import { isClosed } from '@/lib/util'
 
@@ -47,7 +48,7 @@ export async function welcomeAction(f: { kind: Kind; consent: boolean; next?: st
   if (!s.tracking_consent_at && !f.consent) return { ok: false, error: 'Tick the box to agree before you continue.' }
   await people.saveWelcome(s.id, f.kind)
   revalidatePath('/', 'layout')
-  return { ok: true, next: safeNext(f.next) }
+  return { ok: true, next: await notifyStep(s.id, safeNext(f.next)) }
 }
 
 export async function setKindAction(kind: Kind): Promise<Result> {
@@ -133,6 +134,27 @@ export async function markReadAction(): Promise<void> {
   if (!hasDb) return
   const s = await currentStudent()
   if (s) await markRead(s.id)
+}
+
+/** "Turn on notifications": called with the address this browser was given, after the person said yes to the browser's question. */
+export async function turnOnAction(d: DeviceInput): Promise<Result> {
+  if (!pushKey()) return { ok: false, error: 'Phone notifications are not available right now.' }
+  const s = await currentStudent()
+  if (!s) return OUT
+  // new listings go to one type or the other, so without an answer they would never arrive
+  if (!isReady(s)) return { ok: false, error: 'First tell us whether you are a startup or a developer.' }
+  if (!take('push:' + s.id, 20, 60 * 60 * 1000)) return { ok: false, error: 'You have turned this on and off a lot. Try again in an hour.' }
+  if (!(await saveDevice(s.id, d))) return { ok: false, error: 'This browser gave an address we cannot use. Try Chrome, Edge, Firefox or Safari.' }
+  revalidatePath('/account', 'layout')
+  return { ok: true }
+}
+
+export async function turnOffAction(): Promise<Result> {
+  if (!hasDb) return OFF
+  const s = await currentStudent()
+  await forgetDevice() // also when the session has ended: they asked for it to stop
+  revalidatePath('/account', 'layout')
+  return s ? { ok: true } : OUT
 }
 
 export async function deleteAccountAction(password: string): Promise<Result> {

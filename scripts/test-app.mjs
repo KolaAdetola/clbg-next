@@ -4,6 +4,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import bcrypt from 'bcryptjs'
+import { generateVAPIDKeys } from 'web-push'
 import { startLocalNeon } from '../tests/support/neon-local.mjs'
 import { TEST_URL } from '../tests/support/guard.mjs'
 
@@ -26,6 +27,8 @@ const listings = [
   ['Closed Early Grant', 'Grant', 'Partner foundation', 'N200,000', 15, 'closed', 'both', 10],
   ['Past Hackathon', 'Competition', 'Collective Labs', 'N300,000 prize pool', -3, 'published', 'both', 20],
   ['Draft Grant', 'Grant', 'Partner foundation', 'N100,000', 25, 'draft', 'both', null],
+  ['Draft Hackathon for Developers', 'Competition', 'Collective Labs', 'N250,000 prize pool', 18, 'draft', 'developer', null],
+  ['Draft Pitch Training for Startups with a Rather Long Name', 'Event', 'Partner accelerator', 'Two evenings with investors', 14, 'draft', 'startup', null],
 ]
 for (const [i, [title, type, organiser, offer, left, status, audience, age, sector]] of listings.entries()) {
   await run(`insert into opportunities (title, type, organiser, offer, eligibility, description, deadline, external_url, status, audience, created_at, published_at, sectors)
@@ -46,10 +49,13 @@ http.createServer(async (req, res) => {
 
 console.log(`Test site: http://localhost:${PORT}\nAdmin: exec@test.local, existing account: old@test.local, password for both: test-password-1\nEverything is forgotten when you stop it (Ctrl+C).`)
 const guard = pathToFileURL(fileURLToPath(new URL('../tests/support/guard.mjs', import.meta.url))).href
+// Phone notifications work here too, on http://localhost, with keys made up each time
+const vapid = generateVAPIDKeys()
 const next = spawn(process.execPath, [fileURLToPath(new URL('../node_modules/next/dist/bin/next', import.meta.url)), 'dev', '-p', String(PORT)], {
   stdio: 'inherit',
   // values set here win over .env.local
-  env: { ...process.env, DATABASE_URL: TEST_URL, AUTH_SECRET: 'test-only-secret-test-only-secret-0123', NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`, TEST_DB_PORT: String(DB_PORT), NODE_OPTIONS: `--import ${guard}` },
+  env: { ...process.env, DATABASE_URL: TEST_URL, AUTH_SECRET: 'test-only-secret-test-only-secret-0123', NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
+    VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_KEY: vapid.privateKey, CRON_SECRET: 'test-only-cron-secret', TEST_DB_PORT: String(DB_PORT), NODE_OPTIONS: `--import ${guard}` },
 })
 next.on('exit', (code) => process.exit(code ?? 0))
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => next.kill())

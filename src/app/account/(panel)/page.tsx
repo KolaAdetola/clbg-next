@@ -1,16 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
 import { currentStudent, isReady } from '@/lib/auth'
 import { myApplications } from '@/lib/applicants'
 import { publicList } from '@/lib/board'
+import { LATER_COOKIE } from '@/lib/device-state'
+import { deviceIsOn, pushKey } from '@/lib/push'
 import { homeFor, type Lead } from '@/lib/track'
 import { fmtDate, isClosed, savedLink, wholeDaysLeft } from '@/lib/util'
 import ApplyButton from '@/components/ApplyButton'
 import AuthCard from '@/components/AuthCard'
 import HomeQuestions from '@/components/HomeQuestions'
 import NeedsDb from '@/components/NeedsDb'
+import NotifyCard from '@/components/NotifyCard'
 import OppLine from '@/components/OppLine'
 import PageBand from '@/components/PageBand'
 import PickedForYou from '@/components/PickedForYou'
@@ -23,7 +27,8 @@ export default async function StudentHome() {
   if (!hasDb) return <AuthCard title="Home"><NeedsDb what="Your dashboard" /></AuthCard>
   const me = await currentStudent()
   if (!me) redirect('/account/sign-in?next=/account')
-  const [rows, list] = await Promise.all([myApplications(me.id), publicList()])
+  const key = isReady(me) ? pushKey() : null // asked for once we know who they are
+  const [rows, list, on, jar] = await Promise.all([myApplications(me.id), publicList(), key ? deviceIsOn(me.id).catch(() => false) : false, cookies()])
   const { lead, questions, picks } = homeFor(rows, list, me.kind)
   return (
     <>
@@ -35,6 +40,7 @@ export default async function StudentHome() {
         </div>
       )}
       <HomeQuestions items={questions.map((r) => ({ id: r.opportunity_id, title: r.title, openedOn: r.clicked_at!, canHelp: r.opp_status === 'published' && !isClosed(r) }))} />
+      {key && <NotifyCard publicKey={key} on={on} kind={me.kind} place="home" later={jar.get(LATER_COOKIE)?.value ?? null} />}
       {me.kind && picks.length > 0 && (
         <div className="card mb-5 px-5 pt-5 md:px-7 md:pt-6">
           <PickedForYou kind={me.kind} headClass="text-[20px] font-extrabold">

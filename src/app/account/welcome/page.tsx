@@ -18,7 +18,7 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
   if (!me) redirect(`/account/sign-in?next=${encodeURIComponent(next)}`)
   if (isReady(me)) redirect(next)
   return (
-    <AuthCard title={title} intro={<>We use this to show the opportunities that fit you first. You can change this in your account.{next.startsWith('/o/') && ' Next, you go straight back to the opportunity.'}</>}>
+    <AuthCard title={title} intro={<>We use this to show the opportunities that fit you first. You can change this in your account.{next.startsWith('/o/') && ' Then you go back to the opportunity.'}</>}>
       <WelcomeForm next={next} kind={me.kind} askConsent={!me.tracking_consent_at} />
     </AuthCard>
   )

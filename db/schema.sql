@@ -104,3 +104,18 @@ create table if not exists notifications (
   read_at timestamptz,
   unique (student_id, opportunity_id, kind)
 );
+
+-- ---------- Phone notifications ----------
+-- When a bell item was sent to the person's phone. Empty for items that were never sent.
+alter table notifications add column if not exists pushed_at timestamptz;
+
+-- One browser on one phone or computer, and who turned notifications on there.
+create table if not exists push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references students(id) on delete cascade,
+  endpoint text not null unique,             -- the address the browser's push service gave this device
+  p256dh text not null,                      -- the device's own keys: messages are encrypted for it
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_student_idx on push_subscriptions (student_id);

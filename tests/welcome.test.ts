@@ -1,20 +1,40 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import bcrypt from 'bcryptjs'
-import { resetPasswordAction, setKindAction, signUpAction, studentSignInAction, welcomeAction } from '@/app/account/actions'
+import { resetPasswordAction, setKindAction, signUpAction, studentSignInAction, turnOnAction, welcomeAction } from '@/app/account/actions'
 import { createResetToken, getStudent } from '@/lib/applicants'
-import { jar, makeStudent, q, resetDb, signInAs } from './support/helpers'
+import { jar, makeStudent, phone, q, resetDb, signInAs } from './support/helpers'
 
 beforeEach(resetDb)
+afterEach(() => { vi.unstubAllEnvs() })
 const HERE = '/o/11111111-2222-4333-8444-555555555555'
 const ASK = `/account/welcome?next=${encodeURIComponent(HERE)}`
+const NOTIFY = `/account/notify?next=${encodeURIComponent(HERE)}` // "Turn on notifications", which then goes on to HERE
 const form = { name: 'Ada Obi', email: 'ada@test.local', whatsapp: '0803 123 4567', password: 'password-1', consent: true }
 const row = async () => (await q('select * from students'))[0]
 
 describe('signing up from a listing', () => {
-  it('asks startup or developer, then returns to the same listing', async () => {
+  it('asks startup or developer, then offers notifications, and keeps the same listing to return to', async () => {
     expect(await signUpAction({ ...form, next: HERE })).toEqual({ ok: true, next: ASK })
-    expect(await welcomeAction({ kind: 'startup', consent: false, next: HERE })).toEqual({ ok: true, next: HERE })
+    expect(await welcomeAction({ kind: 'startup', consent: false, next: HERE })).toEqual({ ok: true, next: NOTIFY })
     expect((await row()).kind).toBe('startup')
+  })
+  it('goes straight back to the listing while notifications are not set up', async () => {
+    vi.stubEnv('VAPID_PUBLIC_KEY', '')
+    await signUpAction({ ...form, next: HERE })
+    expect(await welcomeAction({ kind: 'startup', consent: false, next: HERE })).toEqual({ ok: true, next: HERE })
+  })
+  it('goes straight back when this device is already on, as when the question is answered again in another tab', async () => {
+    await signUpAction({ ...form, next: HERE })
+    await welcomeAction({ kind: 'developer', consent: false, next: HERE })
+    expect((await turnOnAction(phone('a'))).ok).toBe(true)
+    expect((await welcomeAction({ kind: 'startup', consent: false, next: HERE })).next).toBe(HERE)
+  })
+  it('goes straight back when devices cannot be looked up, so sign-up never stops on this step', async () => {
+    await signUpAction({ ...form, next: HERE })
+    jar().set('clbg_push', '99999999-2222-4333-8444-555555555555')
+    await q('alter table push_subscriptions rename to push_away')
+    try { expect(await welcomeAction({ kind: 'startup', consent: false, next: HERE })).toEqual({ ok: true, next: HERE }) }
+    finally { await q('alter table push_away rename to push_subscriptions') }
   })
   it('stores both consents', async () => {
     await signUpAction(form)
@@ -27,7 +47,7 @@ describe('signing up from a listing', () => {
   })
   it('never follows an outside address after the question', async () => {
     await signUpAction(form)
-    expect((await welcomeAction({ kind: 'startup', consent: false, next: '//evil.com' })).next).toBe('/account')
+    expect((await welcomeAction({ kind: 'startup', consent: false, next: '//evil.com' })).next).toBe('/account/notify?next=%2Faccount')
   })
 })
 
@@ -41,7 +61,7 @@ describe('an account from before the question', () => {
     expect(refused.error).toMatch(/Tick the box/)
     expect(await getStudent(s.id)).toMatchObject({ kind: null, tracking_consent_at: null })
 
-    expect(await welcomeAction({ kind: 'developer', consent: true, next: HERE })).toEqual({ ok: true, next: HERE })
+    expect(await welcomeAction({ kind: 'developer', consent: true, next: HERE })).toEqual({ ok: true, next: NOTIFY })
     expect((await studentSignInAction(s.email, 'password-1', HERE)).next).toBe(HERE)
   })
   it('keeps the date of the first agreement when the type is answered again', async () => {
