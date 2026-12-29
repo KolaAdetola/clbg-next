@@ -6,12 +6,15 @@ import { startLocalNeon } from './neon-local.mjs'
 process.env.DATABASE_URL = TEST_URL
 process.env.AUTH_SECRET = 'test-secret-test-secret-test-secret-0123'
 process.env.NEXT_PUBLIC_SITE_URL = 'https://site.test'
+process.env.VAPID_PUBLIC_KEY = 'test-public-key'
+process.env.VAPID_PRIVATE_KEY = 'test-private-key'
 
 // One database per test file, in this process
 const local = await startLocalNeon(new Blob([readFileSync(inject('snapshot' as never) as string)]))
 guardFetch(async (init: any) => { const r = await local.handle(init.body); return new Response(r.body, { status: r.status }) }, { only: true })
 
-const world = { jar: new Map<string, string>(), ip: '10.0.0.1', loadSchema: local.loadSchema }
+// `sent` is every phone message a test caused; `push` answers in place of the push service and may throw
+const world = { jar: new Map<string, string>(), ip: '10.0.0.1', loadSchema: local.loadSchema, sent: [] as any[], push: null as null | ((endpoint: string) => unknown) }
 ;(globalThis as any).__world = world
 
 vi.mock('next/cache', () => ({ revalidatePath: () => {}, revalidateTag: () => {} }))
@@ -25,6 +28,17 @@ vi.mock('next/headers', () => {
       delete: (n: string) => { w().jar.delete(n) },
     }),
   }
+})
+
+// Phone messages are recorded, never sent: web-push talks to the push services over the network itself, past the fetch guard
+vi.mock('web-push', () => {
+  const sendNotification = async (sub: any, payload: string, options: any) => {
+    const w = (globalThis as any).__world
+    await w.push?.(sub.endpoint)
+    w.sent.push({ endpoint: sub.endpoint, keys: sub.keys, options, ...JSON.parse(payload) })
+    return { statusCode: 201 }
+  }
+  return { sendNotification, default: { sendNotification } }
 })
 
 // Real password hashing at its lowest cost, so tests that sign up many people stay quick

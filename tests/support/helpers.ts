@@ -2,7 +2,8 @@ import { neon } from '@neondatabase/serverless'
 import { SignJWT } from 'jose'
 import { TEST_URL } from './guard.mjs'
 
-const world = () => (globalThis as any).__world as { jar: Map<string, string>; ip: string; loadSchema: () => Promise<void> }
+const world = () => (globalThis as any).__world as { jar: Map<string, string>; ip: string; loadSchema: () => Promise<void>; sent: Sent[]; push: null | ((endpoint: string) => unknown) }
+export type Sent = { endpoint: string; title: string; body: string; url: string; tag: string; options: any }
 const db = neon(TEST_URL)
 
 /** Runs one SQL statement on the test database. */
@@ -14,9 +15,17 @@ let ip = 1
 export async function resetDb() {
   await q('truncate opportunities, admins, students cascade')
   world().jar.clear()
+  world().sent = []
+  world().push = null
   world().ip = `10.0.${Math.floor(++ip / 250)}.${ip % 250}`
 }
 export const jar = () => world().jar
+/** The phone messages sent since resetDb(). */
+export const sent = () => world().sent
+/** Makes the push service answer with an error status, for the addresses that `match`. */
+export const failPush = (statusCode: number, match = '') => {
+  world().push = (endpoint) => { if (endpoint.includes(match)) throw Object.assign(new Error('Received unexpected response code'), { statusCode }) }
+}
 
 const day = 864e5
 export const inDays = (n: number) => new Date(Date.now() + n * day).toISOString()

@@ -1,0 +1,66 @@
+import 'server-only'
+import { cookies } from 'next/headers'
+import { hasDb, sql } from './db'
+
+/*
+ * Phone notifications. A device is one browser on one phone or computer: the address its push service gave it, and who
+ * turned notifications on there. The row's id is also kept in a cookie on that device, so signing out can stop it from
+ * the server, whatever the page is doing. The cookie outlives a session (7 days): people keep getting messages until
+ * they sign out, turn them off, or someone else signs in there.
+ */
+export const PUSH_COOKIE = 'clbg_push'
+export type DeviceInput = { endpoint: string; keys: { p256dh: string; auth: string } }
+const cookieOpts = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 400 }
+const uuid = (v: unknown) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : null)
+const thisDevice = async () => uuid((await cookies()).get(PUSH_COOKIE)?.value)
+
+/** The public key browsers need, or null while phone notifications are not set up. */
+export const pushKey = (): string | null => (hasDb && process.env.VAPID_PRIVATE_KEY && process.env.VAPID_PUBLIC_KEY) || null
+
+// The server posts to this address later, so only the browsers' own push services are accepted
+const SERVICES = ['googleapis.com', 'google.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com']
+function acceptable(d: DeviceInput): boolean {
+  const { endpoint, keys } = d || {}
+  if (typeof endpoint !== 'string' || endpoint.length > 1000) return false
+  if (!/^[\w-]{87}=?$/.test(keys?.p256dh || '') || !/^[\w-]{22}(==)?$/.test(keys?.auth || '')) return false
+  try {
+    const u = new URL(endpoint)
+    return u.protocol === 'https:' && !u.port && !u.username && SERVICES.some((s) => u.hostname === s || u.hostname.endsWith('.' + s))
+  } catch { return false }
+}
+
+/** Turns this device on for one person. A device that was someone else's becomes theirs, from now. */
+export async function saveDevice(studentId: string, d: DeviceInput): Promise<boolean> {
+  if (!hasDb || !acceptable(d)) return false
+  const old = await thisDevice()
+  const [row] = await sql`insert into push_subscriptions as p (student_id, endpoint, p256dh, auth)
+    values (${studentId}, ${d.endpoint}, ${d.keys.p256dh}, ${d.keys.auth})
+    on conflict (endpoint) do update set student_id = excluded.student_id, p256dh = excluded.p256dh, auth = excluded.auth,
+      created_at = case when p.student_id = excluded.student_id then p.created_at else now() end
+    returning id`
+  // a browser has one address at a time, so a new one replaces the last
+  if (old && old !== row.id) await sql`delete from push_subscriptions where id = ${old}`
+  ;(await cookies()).set(PUSH_COOKIE, row.id, cookieOpts)
+  return true
+}
+
+export async function deviceIsOn(studentId: string): Promise<boolean> {
+  const id = await thisDevice()
+  return !!(hasDb && id) && (await sql`select 1 from push_subscriptions where id = ${id} and student_id = ${studentId}`).length > 0
+}
+
+/** Stops messages to this device: when turned off, and on every way of signing out. */
+export async function forgetDevice(): Promise<void> {
+  const id = await thisDevice()
+  if (hasDb && id) await sql`delete from push_subscriptions where id = ${id}`
+  ;(await cookies()).delete(PUSH_COOKIE)
+}
+
+/** On signing in: a device that belongs to someone else stops, so their messages never reach the next person. */
+export async function claimDevice(studentId: string): Promise<void> {
+  const id = await thisDevice()
+  if (!hasDb || !id) return
+  const gone = await sql`delete from push_subscriptions where id = ${id} and student_id <> ${studentId} returning id`
+  const jar = await cookies()
+  if (gone.length) jar.delete(PUSH_COOKIE); else jar.set(PUSH_COOKIE, id, cookieOpts)
+}

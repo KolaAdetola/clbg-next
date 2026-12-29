@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import bcrypt from 'bcryptjs'
 import { getAdminByEmail, hasDb } from './db'
 import { getStudent, type StudentRow } from './applicants'
+import { claimDevice, forgetDevice } from './push'
 import { safeNext } from './request-info'
 
 /*
@@ -99,11 +100,18 @@ export async function getLiveStudent(): Promise<StudentSession | null> {
   return (await currentStudent()) ? getStudentSession() : null
 }
 
+// Phone notifications follow who is signed in on the device. A problem there never stops anyone signing in or out.
+const quietly = (p: Promise<void>) => p.catch((e) => console.error('Phone notifications:', e?.message))
+
 export async function startStudentSession(s: { id: string; email: string; name: string }) {
+  await quietly(claimDevice(s.id))
   await issue('student', { sub: s.id, email: s.email, name: s.name }, STUDENT_COOKIE)
 }
 
-export async function signOutStudent() { (await cookies()).delete(STUDENT_COOKIE) }
+export async function signOutStudent() {
+  await quietly(forgetDevice())
+  ;(await cookies()).delete(STUDENT_COOKIE)
+}
 
 export const DUMMY_HASH = '$2a$12$C6UzMDM.H6dfI/f/IKcEeO5G0pS1vqJ3m8mVwTq4h7xk5uH9F0y2y'
 export const hashPassword = (pw: string) => bcrypt.hash(pw, 12)
