@@ -3,11 +3,13 @@ import { Suspense } from 'react'
 import { hasDb, listOpportunities } from '@/lib/db'
 import { listApplicants, opportunityCounts, type Applicant } from '@/lib/applicants'
 import { ANSWERS, STAGES_APPLICANT, answerLabel, answerTone, initials, isKind, kindLabel, messageLabel, stageTone, whatsappTo } from '@/lib/people'
-import { fmtDate } from '@/lib/util'
+import { isFaculty, isLevel, studyLines } from '@/lib/studies'
+import { fmtDate, queryKey } from '@/lib/util'
 import PageBand from '@/components/PageBand'
 import EmptyState from '@/components/EmptyState'
 import NeedsDb from '@/components/NeedsDb'
 import ApplicantFilters from '@/components/ApplicantFilters'
+import { LinkMoving, PageMoving } from '@/components/KeepMoving'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Applicants | Collective Labs Opportunities' }
@@ -24,6 +26,7 @@ export default async function Applicants({ searchParams }: { searchParams: SP })
   const byOpportunity = one('view') === 'opportunities'
   const f = {
     opportunity: one('opportunity'), help: one('help'), q: one('q').slice(0, 80), type: isKind(one('type')) ? one('type') : '',
+    level: isLevel(one('level')) ? one('level') : '', faculty: isFaculty(one('faculty')) ? one('faculty') : '',
     stage: (STAGES_APPLICANT as readonly string[]).includes(one('stage')) ? one('stage') : '',
   }
   const answer = one('answer') === 'none' || ANSWERS.some(([k]) => k === one('answer')) ? one('answer') : ''
@@ -36,8 +39,9 @@ export default async function Applicants({ searchParams }: { searchParams: SP })
   )
   const views = (
     <nav aria-label="View" className="mb-4 flex gap-1">
+      <PageMoving shown={queryKey(sp)} />
       {[['/admin/applicants', 'People', !byOpportunity], ['/admin/applicants?view=opportunities', 'By opportunity', byOpportunity]].map(([href, label, on]) => (
-        <Link key={String(label)} href={String(href)} aria-current={on ? 'page' : undefined} className={'inline-flex min-h-[44px] items-center rounded-[9px] px-3.5 font-semibold transition-colors ' + (on ? 'bg-tint text-crimson' : 'text-navy hover:bg-white')}>{label}</Link>
+        <Link key={String(label)} href={String(href)} aria-current={on ? 'page' : undefined} className={'inline-flex min-h-[44px] items-center rounded-[9px] px-3.5 font-semibold transition-colors ' + (on ? 'bg-tint text-crimson' : 'text-navy hover:bg-white')}>{label}<LinkMoving /></Link>
       ))}
     </nav>
   )
@@ -71,7 +75,7 @@ export default async function Applicants({ searchParams }: { searchParams: SP })
         <nav aria-label="Answer to How did it go?" className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
           {TABS.map(([k, label]) => (
             <Link key={k || 'all'} href={`/admin/applicants${qs({ answer: k })}`} aria-current={answer === k ? 'page' : undefined} scroll={false}
-              className={'chip gap-2 ' + (answer === k ? 'chip-on' : '')}>{label} <span className="tnum text-[12px] opacity-70">{all.filter((a) => matches(a, k)).length}</span></Link>
+              className={'chip gap-2 ' + (answer === k ? 'chip-on' : '')}>{label} <span className="tnum text-[12px] opacity-70">{all.filter((a) => matches(a, k)).length}</span><LinkMoving /></Link>
           ))}
         </nav>
       </div>
@@ -99,6 +103,11 @@ function ApplicantCard({ a }: { a: Applicant }) {
         </Link>
         <span className={'pill shrink-0 ' + (a.answer ? answerTone[a.answer] : '')}>{a.answer || a.clicked_at ? answerLabel(a.answer) : 'Not asked'}</span>
       </div>
+      {/* under the name, past the 40px circle and its gap */}
+      <div className="mt-1.5 grid gap-0.5 pl-[52px] text-[13px] leading-snug text-[#596277] [overflow-wrap:anywhere]">
+        {studyLines(a).map((l) => <p key={l} className="m-0 line-clamp-2">{l}</p>)}
+        <p className="m-0 text-navy">{a.email}</p>
+      </div>
       <div className="mt-3 flex flex-1 flex-col border-t border-line pt-3 text-[13px] text-[#596277]">
         <p className="m-0 line-clamp-2 text-[14.5px] font-medium leading-snug text-navy [overflow-wrap:anywhere]">{a.title}</p>
         <div className="mt-auto flex items-end justify-between gap-3 pt-1.5">
@@ -124,7 +133,7 @@ function Nobody({ filtered = false }: { filtered?: boolean }) {
   return (
     <EmptyState icon="inbox" title={filtered ? 'Nobody matches these filters' : 'Nobody has opened an application yet'}
       actions={filtered ? <Link className="btn btn-ghost" href="/admin/applicants">Clear filters</Link> : <Link className="btn" href="/admin/applicants/new">Add a person</Link>}>
-      {filtered ? 'Try another answer, type or opportunity.' : 'People appear here when they press Apply now or "Get help from Collective Labs" on a listing. You can also add someone by hand.'}
+      {filtered ? 'Change or clear a filter to see more people.' : 'People appear here when they press Apply now or "Get help from Collective Labs" on a listing. You can also add someone by hand.'}
     </EmptyState>
   )
 }

@@ -40,8 +40,13 @@ async function insert(table: string, row: Record<string, any>) {
 let n = 0
 export const makeOpp = (over: Record<string, any> = {}) =>
   insert('opportunities', { title: `Listing ${++n}`, type: 'Grant', deadline: inDays(10), external_url: 'https://forms.gle/open1', status: 'published', ...over })
+export const STUDIES = { nile_student: true, level: '300', faculty: 'Engineering', department: 'Civil Engineering' }
+/** The columns of someone who has not been asked about their studies yet. */
+export const NOT_ASKED = { nile_student: null, level: null, faculty: null, department: null }
+/** The same answers as the form sends them. */
+export const studies = (over: Record<string, any> = {}) => ({ notNile: false, level: '300', faculty: 'Engineering', department: 'Civil Engineering', other: '', ...over })
 export const makeStudent = (over: Record<string, any> = {}) =>
-  insert('students', { name: 'Ada Obi', email: `person${++n}@test.local`, whatsapp: '2348031234567', consent_at: new Date().toISOString(), ...over })
+  insert('students', { name: 'Ada Obi', email: `person${++n}@test.local`, whatsapp: '2348031234567', consent_at: new Date().toISOString(), ...STUDIES, ...over })
 export const makeAdmin = (over: Record<string, any> = {}) => insert('admins', { email: `exec${++n}@test.local`, password_hash: 'x', ...over })
 
 /** A device with notifications on, turned on `days` from now (so -30 is a month ago). */

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { hasDb } from '@/lib/db'
 import { getApplicant, listAdmins } from '@/lib/applicants'
 import { answerLabel, answerTone, kindLabel, showWhatsapp, stageTone, whatsappTo } from '@/lib/people'
+import { facultyName, levelName } from '@/lib/studies'
 import { fmtDate, fmtDateTime } from '@/lib/util'
 import NeedsDb from '@/components/NeedsDb'
 import DeadlinePill from '@/components/DeadlinePill'
@@ -51,9 +52,14 @@ export default async function ApplicantPage({ params }: { params: Promise<{ id: 
             </dl>
           </section>}
           <section aria-labelledby="who" className="card px-5 py-6 md:px-7">
-            <h2 id="who" className="text-[19px] font-bold">Contact</h2>
+            <h2 id="who" className="text-[19px] font-bold">Details</h2>
             <dl className="m-0 mt-2">
               {row('Type', kindLabel(a.kind))}
+              {a.nile_student ? <>
+                {row('Level', a.level ? levelName(a.level) : 'Not given')}
+                {row('Faculty', a.faculty ? facultyName(a.faculty) : 'Not given')}
+                {row('Department', a.department || 'Not given')}
+              </> : row('Studies', a.nile_student === false ? 'Not a Nile student' : 'Not given yet. They are asked at their next visit.')}
               {row('Email', <a href={`mailto:${a.email}`} className="inline-flex min-h-[44px] items-center text-navy underline">{a.email}</a>)}
               {row('WhatsApp', showWhatsapp(a.whatsapp) || 'Not given')}
               {row('Consent', a.consent_at ? `Agreed to be contacted on ${fmtDate(a.consent_at)}` : 'Added by an exec, so they have not ticked the consent box yet')}

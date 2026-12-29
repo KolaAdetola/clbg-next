@@ -27,13 +27,14 @@ export default async function StudentHome() {
   if (!hasDb) return <AuthCard title="Home"><NeedsDb what="Your dashboard" /></AuthCard>
   const me = await currentStudent()
   if (!me) redirect('/account/sign-in?next=/account')
-  const key = isReady(me) ? pushKey() : null // asked for once we know who they are
+  if (!isReady(me)) redirect('/account/welcome?next=/account') // the questions come first, once
+  const key = pushKey()
   const [rows, list, on, jar] = await Promise.all([myApplications(me.id), publicList(), key ? deviceIsOn(me.id).catch(() => false) : false, cookies()])
   const { lead, questions, picks } = homeFor(rows, list, me.kind)
   return (
     <>
       <PageBand title={`Hello, ${me.name.trim().split(/\s+/)[0]}`} />
-      {lead ? <NextDeadline lead={lead} ready={isReady(me)} /> : (
+      {lead ? <NextDeadline lead={lead} /> : (
         <div className="card mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5 md:px-7 md:py-6">
           <p className="m-0 max-w-[52ch] text-[#596277]"><span className="font-semibold text-navy">Nothing is due right now.</span> When you open an application, its deadline shows here.</p>
           <Link href="/account/opportunities" className="btn w-full sm:w-auto">Browse opportunities</Link>
@@ -55,7 +56,7 @@ export default async function StudentHome() {
 }
 
 // The same block execs see on Deadlines: how long is left, for what, and the next step.
-function NextDeadline({ lead, ready }: { lead: Lead; ready: boolean }) {
+function NextDeadline({ lead }: { lead: Lead }) {
   const mine = lead.kind === 'application' ? lead.row : null
   const { id, title, deadline } = lead.kind === 'pick' ? lead.o : { id: lead.row.opportunity_id, title: lead.row.title, deadline: lead.row.deadline }
   const days = wholeDaysLeft(deadline)
@@ -69,7 +70,7 @@ function NextDeadline({ lead, ready }: { lead: Lead; ready: boolean }) {
         Closes {fmtDate(deadline, { weekday: 'long', year: undefined })}. {why}
       </p>
       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:shrink-0">
-        {canApply && <ApplyButton id={id} to={ready ? null : '/account/welcome?next=%2Faccount'} className="btn">{mine.clicked_at ? 'Open the application again' : 'Apply now'}</ApplyButton>}
+        {canApply && <ApplyButton id={id} className="btn">{mine.clicked_at ? 'Open the application again' : 'Apply now'}</ApplyButton>}
         <Link href={`/o/${id}`} className={canApply ? 'btn btn-ghost' : 'btn'} aria-label={`See details of ${title}`}>See details</Link>
       </div>
     </section>

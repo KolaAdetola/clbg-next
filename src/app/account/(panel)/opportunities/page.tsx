@@ -24,7 +24,9 @@ export default async function MyOpportunities({ searchParams }: { searchParams: 
   const sp = await searchParams
   const view = viewOf(sp.view), { q, type } = boardFilters(sp)
   const me = await currentStudent()
-  if (!me) redirect('/account/sign-in?next=' + encodeURIComponent(view === 'mine' ? MINE : boardPath(q, type)))
+  const here = encodeURIComponent(view === 'mine' ? MINE : boardPath(q, type))
+  if (!me) redirect('/account/sign-in?next=' + here)
+  if (!isReady(me)) redirect('/account/welcome?next=' + here)
   const [rows, list] = await Promise.all([myApplications(me.id), view === 'browse' ? publicList() : []])
   const tab = (on: boolean) => ({ className: 'chip gap-2 ' + (on ? 'chip-on' : ''), 'aria-current': on ? ('page' as const) : undefined })
   return (
@@ -40,7 +42,7 @@ export default async function MyOpportunities({ searchParams }: { searchParams: 
       {view === 'mine' ? (
         <>
           {sp.sent === '1' && <div role="status" className="notice notice-ok !mb-4 !mt-0">Request sent. A Collective Labs exec will contact you on WhatsApp.</div>}
-          <div className="card px-5 sm:px-8"><ApplicationList rows={rows} ready={isReady(me)} /></div>
+          <div className="card px-5 sm:px-8"><ApplicationList rows={rows} /></div>
         </>
       ) : (
         <div className="card px-5 pb-8 pt-6 sm:px-8 md:pt-8"><BoardClient inPanel list={list} initialQ={q} initialType={type} kind={me.kind} mine={labelsFor(rows)} /></div>

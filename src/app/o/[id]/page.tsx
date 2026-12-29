@@ -19,7 +19,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const link = savedLink(o), ok = !!link
   const me = hasDb ? await currentStudent() : null
   const opened = me && (await clickFor(me.id, o.id))
-  // where Apply leads before it can be recorded: sign up, the startup or developer question, or straight out in demo mode
+  // where Apply leads before it can be recorded: sign up, the questions after it, or straight out in demo mode
   const next = encodeURIComponent(`/o/${o.id}`)
   const to = closed ? null : !hasDb ? link : !me ? `/account/sign-up?next=${next}` : !isReady(me) ? `/account/welcome?next=${next}` : null
   const about = !hasDb ? "Applications are made on the organiser's page."

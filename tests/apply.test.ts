@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET, POST } from '@/app/o/[id]/apply/route'
 import { publicList } from '@/lib/board'
 import { clickFor, recordClick } from '@/lib/clicks'
-import { inDays, jar, makeAdmin, makeOpp, makeStudent, q, resetDb, signInAs } from './support/helpers'
+import { NOT_ASKED, inDays, jar, makeAdmin, makeOpp, makeStudent, q, resetDb, signInAs } from './support/helpers'
 
 beforeEach(resetDb)
 const now = new Date().toISOString()
@@ -107,6 +107,12 @@ describe('someone who cannot be recorded yet', () => {
   })
   it('has not answered the question: asked first, then back to the listing', async () => {
     await signInAs('student', await makeStudent())
+    const o = await makeOpp()
+    expect(await tap(o.id)).toEqual([303, `/account/welcome?next=%2Fo%2F${o.id}`])
+    expect(await clicks()).toEqual([])
+  })
+  it('asks an account from before level and faculty were asked, and records nothing yet', async () => {
+    await signInAs('student', await ready(NOT_ASKED))
     const o = await makeOpp()
     expect(await tap(o.id)).toEqual([303, `/account/welcome?next=%2Fo%2F${o.id}`])
     expect(await clicks()).toEqual([])

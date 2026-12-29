@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import bcrypt from 'bcryptjs'
 import { deleteAccountAction, studentSignInAction, studentSignOutAction, turnOffAction, turnOnAction } from '@/app/account/actions'
 import { deviceIsOn } from '@/lib/push'
-import { inDays, jar, makeStudent, phone, q, resetDb, runSchemaAgain, signInAs } from './support/helpers'
+import { NOT_ASKED, inDays, jar, makeStudent, phone, q, resetDb, runSchemaAgain, signInAs } from './support/helpers'
 
 const person = (over = {}) => makeStudent({ kind: 'startup', tracking_consent_at: inDays(-20), password_hash: bcrypt.hashSync('password-1', 4), ...over })
 const devices = async () => (await q('select student_id, endpoint from push_subscriptions order by endpoint')).map((d) => [d.student_id, d.endpoint.split('/').pop()])
@@ -29,6 +29,11 @@ describe('turning on notifications', () => {
   it.each([[{ p256dh: '', auth: '' }], [{ p256dh: 'short', auth: 'a'.repeat(22) }], [{ p256dh: '<'.repeat(87), auth: 'a'.repeat(22) }], [undefined]])('refuses keys like %j', async (keys) => {
     expect((await turnOnAction({ ...phone('a'), keys } as any)).ok).toBe(false)
     expect(await devices()).toEqual([])
+  })
+  it('works for an account that has not been asked for its level and faculty yet', async () => {
+    await signInAs('student', await person(NOT_ASKED))
+    expect(await turnOnAction(phone('a'))).toEqual({ ok: true })
+    expect((await turnOffAction()).ok).toBe(true)
   })
   it('refuses someone who is signed out', async () => {
     jar().clear()

@@ -7,10 +7,8 @@ import DeadlinePill from './DeadlinePill'
 import HowDidItGo from './HowDidItGo'
 import { MarkSubmitted } from './MyApplicationsClient'
 
-const WELCOME = `/account/welcome?next=${encodeURIComponent('/account/opportunities?view=mine')}`
-
-// My applications: everything a student opened or asked for help with. `ready` is false until they answer "startup or developer?".
-export default function ApplicationList({ rows, ready }: { rows: MyApplication[]; ready: boolean }) {
+// My applications: everything a student opened or asked for help with.
+export default function ApplicationList({ rows }: { rows: MyApplication[] }) {
   if (!rows.length) return (
     <div className="px-5 py-14 text-center">
       <p className="m-0 font-semibold">Nothing here yet.</p>
@@ -38,7 +36,7 @@ export default function ApplicationList({ rows, ready }: { rows: MyApplication[]
             {r.clicked_at && !final && <div className="mt-3"><HowDidItGo opportunityId={r.opportunity_id} title={r.title} answer={r.answer ?? (r.stage === 'Submitted' ? 'submitted' : null)} canHelp={!closed} /></div>}
             {((!r.clicked_at && waiting) || (!closed && savedLink(r))) && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                {!closed && savedLink(r) && <ApplyButton id={r.opportunity_id} to={ready ? null : WELCOME} className={r.clicked_at ? 'btn btn-ghost' : 'btn'}>{r.clicked_at ? 'Open the application again' : 'Apply now'}</ApplyButton>}
+                {!closed && savedLink(r) && <ApplyButton id={r.opportunity_id} className={r.clicked_at ? 'btn btn-ghost' : 'btn'}>{r.clicked_at ? 'Open the application again' : 'Apply now'}</ApplyButton>}
                 {!r.clicked_at && waiting && <MarkSubmitted id={r.request_id!} />}
               </div>
             )}

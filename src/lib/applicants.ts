@@ -2,6 +2,7 @@ import 'server-only'
 import crypto from 'node:crypto'
 import { sql, hasDb } from './db'
 import type { Answer, ApplicantStage, Kind } from './people'
+import type { Studies } from './studies'
 
 /*
  * Students, help requests and password reset links. These need the database: demo mode keeps
@@ -12,8 +13,8 @@ const need = () => { if (!hasDb) throw new Error('Accounts need the database (DA
 const uuid = (v: unknown) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v) ? v : null)
 const iso = (d: any) => (d ? new Date(d).toISOString() : null)
 
-export type StudentRow = { id: string; name: string; email: string; whatsapp: string | null; password_hash: string | null; kind: Kind | null; tracking_consent_at: string | null }
-export type Applicant = {
+export type StudentRow = { id: string; name: string; email: string; whatsapp: string | null; password_hash: string | null; kind: Kind | null; tracking_consent_at: string | null } & Studies
+export type Applicant = Studies & {
   /** The help request's id, or the apply record's when they have not asked for help. getApplicant() accepts either. */
   id: string; request_id: string | null
   opportunity_id: string; title: string; organiser: string | null; deadline: string; opp_status: string
@@ -26,7 +27,7 @@ export type Applicant = {
 /* ---------- students ---------- */
 export async function findStudentByEmail(email: string): Promise<StudentRow | null> {
   need()
-  const r = await sql`select id, name, email, whatsapp, password_hash, kind, tracking_consent_at from students where email = ${email.trim().toLowerCase()}`
+  const r = await sql`select id, name, email, whatsapp, password_hash, kind, tracking_consent_at, nile_student, level, faculty, department from students where email = ${email.trim().toLowerCase()}`
   return (r[0] as StudentRow) || null
 }
 
@@ -35,24 +36,29 @@ export async function createStudent(s: { name: string; email: string; whatsapp: 
   need()
   const r = await sql`insert into students (name, email, whatsapp, password_hash, consent_at, tracking_consent_at)
     values (${s.name}, ${s.email.toLowerCase()}, ${s.whatsapp}, ${s.password_hash}, now(), now())
-    on conflict (email) do nothing returning id, name, email, whatsapp, password_hash, kind, tracking_consent_at`
+    on conflict (email) do nothing returning id, name, email, whatsapp, password_hash, kind, tracking_consent_at, nile_student, level, faculty, department`
   return (r[0] as StudentRow) || null
 }
 
 export async function getStudent(id: string): Promise<StudentRow | null> {
   need()
   if (!uuid(id)) return null
-  const r = await sql`select id, name, email, whatsapp, password_hash, kind, tracking_consent_at from students where id = ${id}`
+  const r = await sql`select id, name, email, whatsapp, password_hash, kind, tracking_consent_at, nile_student, level, faculty, department from students where id = ${id}`
   return (r[0] as StudentRow) || null
 }
 
-/** The answer to "startup or developer?", with the agreement that comes with it. Dates already set are kept. */
-export async function saveWelcome(id: string, kind: Kind): Promise<void> {
+/** The answers to the questions after sign-up, with the agreement that comes with them. Dates already set are kept. */
+export async function saveWelcome(id: string, kind: Kind, s: Studies): Promise<void> {
   need()
-  await sql`update students set kind = ${kind}, consent_at = coalesce(consent_at, now()), tracking_consent_at = coalesce(tracking_consent_at, now()) where id = ${id}`
+  await sql`update students set kind = ${kind}, nile_student = ${s.nile_student}, level = ${s.level}, faculty = ${s.faculty}, department = ${s.department}, consent_at = coalesce(consent_at, now()), tracking_consent_at = coalesce(tracking_consent_at, now()) where id = ${id}`
 }
 /** Changing the type later, from the account page. */
 export async function setKind(id: string, kind: Kind): Promise<void> { need(); await sql`update students set kind = ${kind} where id = ${id}` }
+/** Changing level, faculty and department later, from the account page. */
+export async function setStudies(id: string, s: Studies): Promise<void> {
+  need()
+  await sql`update students set nile_student = ${s.nile_student}, level = ${s.level}, faculty = ${s.faculty}, department = ${s.department} where id = ${id}`
+}
 
 /** Deletes the account and, through the foreign keys, its requests and reset links. */
 export async function deleteStudent(id: string) { need(); await sql`delete from students where id = ${id}` }
@@ -109,7 +115,7 @@ export async function markSubmitted(studentId: string, requestId: string): Promi
 }
 
 /* ---------- admins ---------- */
-export type ApplicantFilter = { opportunity?: string; stage?: string; help?: string; q?: string; type?: string; answer?: string }
+export type ApplicantFilter = { opportunity?: string; stage?: string; help?: string; q?: string; type?: string; level?: string; faculty?: string; answer?: string }
 
 /*
  * One row per person per opportunity, from the applications people opened and the help they asked for together.
@@ -118,7 +124,7 @@ export type ApplicantFilter = { opportunity?: string; stage?: string; help?: str
  */
 async function applicantRows(f: ApplicantFilter & { id?: string }): Promise<Applicant[]> {
   need()
-  const id = f.id || null, opp = uuid(f.opportunity), stage = f.stage || null, help = f.help || null, type = f.type || null, answer = f.answer || null
+  const id = f.id || null, opp = uuid(f.opportunity), stage = f.stage || null, help = f.help || null, type = f.type || null, level = f.level || null, faculty = f.faculty || null, answer = f.answer || null
   const q = f.q ? `%${f.q.toLowerCase().replace(/[%_\\]/g, '\\$&')}%` : null
   const rows = await sql`with b as (
       select coalesce(r.student_id, c.student_id) as student_id, coalesce(r.opportunity_id, c.opportunity_id) as opportunity_id,
@@ -128,13 +134,15 @@ async function applicantRows(f: ApplicantFilter & { id?: string }): Promise<Appl
       from help_requests r full join apply_clicks c on c.student_id = r.student_id and c.opportunity_id = r.opportunity_id
     )
     select b.*, coalesce(b.request_id, b.click_id) as id, o.title, o.organiser, o.deadline, o.status as opp_status, a.email as assigned_email,
-      s.name, s.email, s.whatsapp, s.kind, s.consent_at, (s.password_hash is not null) as has_password
+      s.name, s.email, s.whatsapp, s.kind, s.nile_student, s.level, s.faculty, s.department, s.consent_at, (s.password_hash is not null) as has_password
     from b join opportunities o on o.id = b.opportunity_id join students s on s.id = b.student_id left join admins a on a.id = b.assigned_admin_id
     where (${id}::uuid is null or b.request_id = ${id}::uuid or b.click_id = ${id}::uuid)
       and (${opp}::uuid is null or b.opportunity_id = ${opp}::uuid)
       and (${stage}::text is null or b.stage = ${stage}::text)
       and (${help}::text is null or ${help}::text = any(b.help))
       and (${type}::text is null or s.kind = ${type}::text)
+      and (${level}::text is null or s.level = ${level}::text)
+      and (${faculty}::text is null or s.faculty = ${faculty}::text)
       and (${answer}::text is null or b.answer = ${answer}::text or (${answer}::text = 'none' and b.answer is null and b.click_id is not null))
       and (${q}::text is null or lower(s.name) like ${q}::text or s.email like ${q}::text or lower(coalesce(b.team_name,'')) like ${q}::text)
     order by (b.answer is not distinct from 'stuck') desc, greatest(b.clicked_at, b.asked_at) desc`
@@ -233,6 +241,6 @@ export async function useResetToken(token: string, passwordHash: string): Promis
     where token_hash = ${hashToken(token)} and used_at is null and expires_at > now() returning student_id`
   if (!r[0]) return null
   const s = await sql`update students set password_hash = ${passwordHash} where id = ${r[0].student_id}
-    returning id, name, email, whatsapp, password_hash, kind, tracking_consent_at`
+    returning id, name, email, whatsapp, password_hash, kind, tracking_consent_at, nile_student, level, faculty, department`
   return (s[0] as StudentRow) || null
 }

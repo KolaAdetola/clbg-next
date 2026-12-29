@@ -38,6 +38,9 @@ for (const [i, [title, type, organiser, offer, left, status, audience, age, sect
 await run('insert into admins (email, password_hash) values ($1, $2)', ['exec@test.local', bcrypt.hashSync('test-password-1', 4)])
 // An account from before the startup or developer question
 await run(`insert into students (name, email, whatsapp, password_hash, consent_at) values ('Old Account', 'old@test.local', '2348031234567', $1, now())`, [bcrypt.hashSync('test-password-1', 4)])
+// An account from before level, faculty and department were asked, which had opened one application
+await run(`insert into students (name, email, whatsapp, password_hash, consent_at, kind, tracking_consent_at) values ('Existing Account', 'existing@test.local', '2348031234568', $1, now(), 'developer', now())`, [bcrypt.hashSync('test-password-1', 4)])
+await run(`insert into apply_clicks (student_id, opportunity_id) select s.id, o.id from students s, opportunities o where s.email = 'existing@test.local' and o.title = 'Campus Pitch Night'`)
 
 http.createServer(async (req, res) => {
   let body = ''
@@ -47,7 +50,7 @@ http.createServer(async (req, res) => {
   res.writeHead(r.status, { 'content-type': 'application/json' }).end(r.body)
 }).listen(DB_PORT, '127.0.0.1')
 
-console.log(`Test site: http://localhost:${PORT}\nAdmin: exec@test.local, existing account: old@test.local, password for both: test-password-1\nEverything is forgotten when you stop it (Ctrl+C).`)
+console.log(`Test site: http://localhost:${PORT}\nAdmin: exec@test.local, existing accounts: old@test.local and existing@test.local, password for all: test-password-1\nEverything is forgotten when you stop it (Ctrl+C).`)
 const guard = pathToFileURL(fileURLToPath(new URL('../tests/support/guard.mjs', import.meta.url))).href
 // Phone notifications work here too, on http://localhost, with keys made up each time
 const vapid = generateVAPIDKeys()
