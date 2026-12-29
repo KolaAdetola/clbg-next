@@ -32,7 +32,7 @@ Every opportunity is checked by Collective Labs, the list is made for Nile Unive
 - Students mostly arrive from WhatsApp, on a phone, by tapping a share link or scanning the QR code on a flier.
 - Applications happen on the organiser's own page (for example a Google Form). Browsing is open to everyone; applying needs a free account. The product records who opened which application and when, then sends them to the organiser. That shows they opened it, not that they submitted it, so the product asks them how it went.
 - Execs share on phones through the share sheet (flier and message together). On a computer, the flier downloads and the message is copied to paste as the caption, because WhatsApp links can't attach images.
-- Opportunities come in by hand or as bulk imports (.xlsx, .csv, .md), which land as drafts for review. Execs publish them one by one or several at once.
+- Opportunities come in by hand or as bulk imports (an .xlsx, .csv or .md file, or pasted Markdown or sheet cells), which are previewed row by row and land as drafts for review. Execs publish them one by one or several at once.
 
 ## Capabilities and Constraints
 

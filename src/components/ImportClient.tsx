@@ -1,75 +1,143 @@
 'use client'
-import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
-import { importAction } from '@/app/actions'
-import { audienceLabel } from '@/lib/people'
-import { parseCSV, rowsToOpportunities, markdownToOpportunities, fmtDate } from '@/lib/util'
+import { useEffect, useRef, useState } from 'react'
+import Icon from '@/components/Icon'
+import ImportPreview from '@/components/ImportPreview'
+import { exampleMarkdown, fileProblem, readMarkdown, readPaste, readSheet, type Found, type ImportResult } from '@/lib/import'
+import { parseCSV } from '@/lib/util'
+
+const TABS = [['upload', 'Upload file'], ['paste', 'Paste']] as const
+type Tab = (typeof TABS)[number][0]
+// n: which read this is, so a new one starts a fresh preview
+type Read = { n: number; result: ImportResult }
+
+async function readFile(file: File): Promise<ImportResult> {
+  const problem = fileProblem(file.name)
+  if (problem) return { error: problem }
+  const name = file.name.toLowerCase()
+  try {
+    if (name.endsWith('.xlsx')) { const { default: readXlsx } = await import('read-excel-file'); return readSheet(await readXlsx(file)) }
+    const text = await file.text()
+    return name.endsWith('.md') ? readMarkdown(text) : name.endsWith('.txt') ? readPaste(text) : readSheet(parseCSV(text))
+  } catch { return { error: `Could not read ${file.name}. Check that it opens on your computer, save it again, then upload the new copy.` } }
+}
 
 export default function ImportClient() {
-  const [items, setItems] = useState<any[] | null>(null)
-  const [err, setErr] = useState('')
-  const [pending, start] = useTransition()
-  const r = useRouter()
+  const [tab, setTab] = useState<Tab>('upload')
+  const [read, setRead] = useState<Partial<Record<Tab, Read>>>({}) // each tab keeps its own
+  const [fileName, setFileName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [over, setOver] = useState(false)
+  const [text, setText] = useState('')
+  const [copied, setCopied] = useState('')
+  const count = useRef(0)
+  const pasted = useRef(false)
 
-  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setErr(''); setItems(null)
-    const file = e.target.files?.[0]; if (!file) return
-    try {
-      const name = file.name.toLowerCase()
-      let list: any[]
-      if (name.endsWith('.md') || name.endsWith('.txt')) list = markdownToOpportunities(await file.text())
-      else if (name.endsWith('.xlsx')) { const { default: readXlsx } = await import('read-excel-file'); list = rowsToOpportunities(await readXlsx(file)) }
-      else list = rowsToOpportunities(parseCSV(await file.text()))
-      if (!list.length) return setErr('No opportunities found. Check that your file has a Title column (or "## Title" headings for .md).')
-      setItems(list)
-    } catch (x: any) { setErr('Could not read that file: ' + x.message) }
-  }
-  const bad = (items || []).filter((o) => !o.deadline).length
-  const save = () => start(async () => {
-    try {
-      const res = await importAction(items!.filter((o) => o.deadline))
-      if (!res.ok) return setErr(res.error || 'Could not import.')
-      r.push('/admin/opportunities'); r.refresh()
-    } catch (x: any) { setErr(x.message) }
+  const show = (t: Tab, result: ImportResult | null) => setRead((all) => ({ ...all, [t]: result ? { n: ++count.current, result } : undefined }))
+  const remove = (t: Tab, i: number) => setRead((all) => {
+    const { n, result } = all[t]!, found = result as Found
+    const rows = found.rows.filter((_, j) => j !== i)
+    return { ...all, [t]: rows.length ? { n, result: { ...found, rows } } : undefined }
   })
+
+  // A file dropped beside the box would otherwise open in place of this page
+  useEffect(() => {
+    const stop = (e: DragEvent) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault() }
+    window.addEventListener('dragover', stop); window.addEventListener('drop', stop)
+    return () => { window.removeEventListener('dragover', stop); window.removeEventListener('drop', stop) }
+  }, [])
+
+  const latest = useRef(0)
+  const take = async (files: FileList | null) => {
+    if (!files?.length) return
+    const mine = ++latest.current
+    setFileName(''); setBusy(false); show('upload', null)
+    if (files.length > 1) return show('upload', { error: 'Drop one file at a time.' })
+    const file = files[0]
+    setBusy(true)
+    const result = await readFile(file)
+    if (mine !== latest.current) return // another file was chosen meanwhile
+    setBusy(false); setFileName(file.name); show('upload', result)
+  }
+
+  const onTabsKey = (e: React.KeyboardEvent) => {
+    const to: Tab | null = e.key === 'Home' ? 'upload' : e.key === 'End' ? 'paste' : e.key === 'ArrowRight' || e.key === 'ArrowLeft' ? (tab === 'upload' ? 'paste' : 'upload') : null
+    if (!to) return
+    e.preventDefault(); setTab(to); document.getElementById(`tab-${to}`)?.focus()
+  }
+
+  const copyExample = async () => {
+    try { await navigator.clipboard.writeText(exampleMarkdown()); setCopied('Copied') } catch { setCopied('Select the example and copy it') }
+    setTimeout(() => setCopied(''), 2500)
+  }
+
+  const a = fileName ? 'another' : 'a', link = 'font-semibold text-crimson underline underline-offset-4'
+  const errorOf = (t: Tab) => { const res = read[t]?.result; return res && 'error' in res ? res.error : '' }
+  const fail = (t: Tab) => errorOf(t) && <div id={`${t}-error`} role="alert" className="notice notice-err mb-0 [overflow-wrap:anywhere]">{errorOf(t)}</div>
+
   return (
-    <div className="max-w-[900px]">
-      <h1 className="mb-1.5 text-[24px] font-extrabold tracking-tight md:text-[28px]">Import opportunities</h1>
-      <p className="mt-0 text-muted">Upload an Excel (.xlsx), CSV or Markdown (.md) file. Imported items are saved as drafts so you can review before publishing.</p>
-      <div className="panel">
-        <label htmlFor="import-file" className="sr-only">File to import</label>
-        <input id="import-file" type="file" accept=".xlsx,.csv,.md,.txt" onChange={onFile} className="min-h-[44px] cursor-pointer file:mr-3 file:min-h-[36px] file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-white file:px-4 file:text-sm file:font-semibold file:text-navy" />
-        <details className="mt-3.5"><summary className="flex min-h-[44px] cursor-pointer items-center font-semibold">File format help</summary>
-          <p className="mt-2 text-xs text-muted"><b>Sheet or CSV:</b> first row is headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, For (Startups, Developers or Both), Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year.</p>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] border border-line bg-off p-3.5 text-[13px]">{`## Nile Founders Pitch Challenge
-Type: Competition
-Organiser: Collective Labs
-Offer: N500,000 seed grant
-Eligibility: Nile University students
-Deadline: 31/01/2027
-Link: https://forms.gle/xyz
-For: Startups
-Sectors: AgriTech, Climate
-Description: Pitch your startup live to a panel of founders.`}</pre>
+    <>
+      <div className="card">
+        <div role="tablist" aria-label="How to add them" onKeyDown={onTabsKey} className="flex gap-1 border-b border-line px-5 py-3 md:px-7">
+          {TABS.map(([k, label]) => (
+            <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`panel-${k}`} tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}
+              className={'min-h-[44px] rounded-[9px] px-3.5 font-semibold transition-colors ' + (tab === k ? 'bg-tint text-crimson' : 'text-navy hover:bg-off')}>{label}</button>
+          ))}
+        </div>
+
+        <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" hidden={tab !== 'upload'} className="px-5 py-5 md:px-7 md:py-6">
+          <input id="import-file" type="file" accept=".xlsx,.csv,.md,.txt" className="peer sr-only" aria-describedby={errorOf('upload') ? 'upload-error' : undefined}
+            onChange={(e) => { take(e.target.files); e.target.value = '' }} />
+          <label htmlFor="import-file"
+            onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
+            onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files) }}
+            className={'mb-0 flex min-h-[180px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed px-5 py-7 text-center text-sm font-medium transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-crimson '
+              + (over ? 'border-crimson bg-tint' : 'border-[#D3D8E3] hover:border-[#c5cbd8] hover:bg-off')}>
+            <span className="mb-1.5 text-crimson"><Icon name="publish" size={22} /></span>
+            {fileName && <span className="max-w-full font-semibold [overflow-wrap:anywhere]">{fileName}</span>}
+            {busy ? <span>Reading the file...</span> : <>
+              <span className={link + ' mouse:hidden'}>Choose {a} file</span>
+              <span className="hidden mouse:inline">Drop {a} file here, or <span className={link}>choose {a} file</span></span>
+            </>}
+            <span className="text-[13px] font-normal text-[#596277]">.xlsx, .csv or .md</span>
+          </label>
+          {fail('upload')}
+        </div>
+
+        <div id="panel-paste" role="tabpanel" aria-labelledby="tab-paste" hidden={tab !== 'paste'} className="px-5 py-5 md:px-7 md:py-6">
+          <label htmlFor="import-text">Markdown, or cells copied from Excel or Google Sheets</label>
+          <textarea id="import-text" rows={8} value={text} spellCheck={false} aria-describedby={'paste-hint' + (errorOf('paste') ? ' paste-error' : '')} aria-invalid={!!errorOf('paste')}
+            onPaste={() => { pasted.current = true }}
+            onChange={(e) => { setText(e.target.value); show('paste', pasted.current ? readPaste(e.target.value) : null); pasted.current = false }} />
+          <p id="paste-hint" className="mb-0 mt-1.5 text-[13px] text-[#596277]">When you copy from a sheet, include the row of column names.</p>
+          {fail('paste')}
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="btn" onClick={() => show('paste', readPaste(text))}>Preview</button>
+            {text && <button type="button" className="btn btn-ghost" onClick={() => { setText(''); show('paste', null); document.getElementById('import-text')?.focus() }}>Clear</button>}
+          </div>
+        </div>
+
+        <details className="group border-t border-line px-5 py-1.5 md:px-7">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90"><path d="M9 6l6 6-6 6" /></svg>
+            Format help
+          </summary>
+          <div className="max-w-[76ch] pb-4 pt-1 text-sm text-[#596277]">
+            <p className="m-0"><b className="font-semibold text-navy">Excel, CSV or copied cells:</b> the first row is the column names. Title and Deadline are needed. You can also use Type, Organiser, Offer (or Prize), Eligibility, Link, For (Startups, Developers or Both), Sectors, Stages and Description.</p>
+            <p className="mb-0 mt-2.5"><b className="font-semibold text-navy">Dates</b> are read day first, so 03/04/2027 is 3 April. 3 April 2027 works too. Always include the year.</p>
+            <div className="mb-2 mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p className="m-0"><b className="font-semibold text-navy">Markdown:</b> start each opportunity with a ## line.</p>
+              <button type="button" className="btn btn-sm btn-ghost" onClick={copyExample}><span aria-live="polite">{copied || 'Copy example'}</span></button>
+            </div>
+            <pre suppressHydrationWarning className="m-0 whitespace-pre-wrap break-words rounded-[10px] border border-line bg-off p-3.5 text-[13px] text-navy">{exampleMarkdown()}</pre>
+          </div>
         </details>
       </div>
-      {err && <div className="notice notice-err">{err}</div>}
-      {items && (
-        <>
-          <h3 className="mb-2.5 mt-6 text-lg font-bold">Preview: {items.length} found</h3>
-          {bad > 0 && <div className="notice notice-err">{bad} item(s) have no readable deadline and will be skipped.</div>}
-          <div className="tablewrap"><table>
-            <thead><tr><th>Title</th><th>Type</th><th>For</th><th>Deadline</th><th>Apply link</th><th></th></tr></thead>
-            <tbody>{items.map((o, i) => (
-              <tr key={i}><td className="cell-main font-semibold">{o.title}<div className="text-xs font-normal text-muted">{o.offer}</div></td><td className="max-xl:text-sm max-xl:text-muted">{o.type}</td>
-                <td data-label="For">{audienceLabel(o.audience || 'both')}</td>
-                <td data-label="Deadline">{o.deadline ? fmtDate(o.deadline) : <span className="text-[#991B1B]">missing</span>}</td>
-                <td className="max-xl:text-sm">{o.external_url ? 'Link added' : <span className="text-[#991B1B]">no link</span>}</td>
-                <td className="cell-actions xl:text-right"><button className="btn btn-sm btn-danger max-xl:w-full" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove</button></td></tr>
-            ))}</tbody></table></div>
-          <div className="mt-4"><button className="btn w-full sm:w-auto" disabled={pending || items.length === bad} onClick={save}>{pending ? 'Saving...' : `Save ${items.length - bad} as drafts`}</button></div>
-        </>
-      )}
-    </div>
+
+      {TABS.map(([k]) => {
+        const it = read[k]
+        return it && !('error' in it.result) && <div key={`${k}${it.n}`} hidden={tab !== k}><ImportPreview found={it.result} onRemove={(i) => remove(k, i)} /></div>
+      })}
+    </>
   )
 }
