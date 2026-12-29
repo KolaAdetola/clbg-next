@@ -12,13 +12,13 @@ import ApplicantFilters from '@/components/ApplicantFilters'
 import { LinkMoving, PageMoving } from '@/components/KeepMoving'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Applicants | Collective Labs Opportunities' }
+export const metadata = { title: 'Applicants | Collective Lab Opportunities' }
 
 type SP = Promise<Record<string, string | string[] | undefined>>
 const TABS: [string, string][] = [['', 'All'], ['stuck', 'Stuck'], ['none', 'No answer'], ['submitted', 'Submitted'], ['didnt_apply', "Didn't apply"]]
 const day = (d: string) => fmtDate(d, { month: 'short', year: undefined })
 
-// Everyone who opened an application or asked Collective Labs for help, in one list, or counted per opportunity.
+// Everyone who opened an application or asked Collective Lab for help, in one list, or counted per opportunity.
 export default async function Applicants({ searchParams }: { searchParams: SP }) {
   if (!hasDb) return <><PageBand title="Applicants" /><div className="card p-6"><NeedsDb what="Applicant tracking" /></div></>
   const sp = await searchParams
@@ -34,7 +34,7 @@ export default async function Applicants({ searchParams }: { searchParams: SP })
 
   const band = (
     <PageBand title="Applicants" actions={<><a className="btn btn-ghost" href={`/admin/applicants/export${byOpportunity ? '' : qs({})}`} download>Download CSV</a><Link className="btn" href="/admin/applicants/new">Add a person</Link></>}>
-      <p className="mt-2 max-w-[68ch] text-muted">Everyone who opened an application or asked Collective Labs for help. Opened means they went to the organiser&rsquo;s page, not that they sent anything. They never see your notes or who is assigned.</p>
+      <p className="mt-2 max-w-[68ch] text-muted">Everyone who opened an application or asked Collective Lab for help. Opened means they went to the organiser&rsquo;s page, not that they sent anything. They never see your notes or who is assigned.</p>
     </PageBand>
   )
   const views = (
@@ -133,7 +133,7 @@ function Nobody({ filtered = false }: { filtered?: boolean }) {
   return (
     <EmptyState icon="inbox" title={filtered ? 'Nobody matches these filters' : 'Nobody has opened an application yet'}
       actions={filtered ? <Link className="btn btn-ghost" href="/admin/applicants">Clear filters</Link> : <Link className="btn" href="/admin/applicants/new">Add a person</Link>}>
-      {filtered ? 'Change or clear a filter to see more people.' : 'People appear here when they press Apply now or "Get help from Collective Labs" on a listing. You can also add someone by hand.'}
+      {filtered ? 'Change or clear a filter to see more people.' : 'People appear here when they press Apply now or "Get help from Collective Lab" on a listing. You can also add someone by hand.'}
     </EmptyState>
   )
 }

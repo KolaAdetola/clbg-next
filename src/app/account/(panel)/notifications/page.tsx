@@ -10,7 +10,7 @@ import NotificationList from '@/components/NotificationList'
 import PageBand from '@/components/PageBand'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Notifications | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Notifications | Collective Lab Opportunities' }
 
 export default async function Notifications() {
   if (!hasDb) return <AuthCard title="Notifications"><NeedsDb what="Notifications" /></AuthCard>

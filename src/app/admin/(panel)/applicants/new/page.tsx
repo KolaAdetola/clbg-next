@@ -5,7 +5,7 @@ import NeedsDb from '@/components/NeedsDb'
 import AddApplicantForm from '@/components/AddApplicantForm'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Add a person | Collective Labs Opportunities' }
+export const metadata = { title: 'Add a person | Collective Lab Opportunities' }
 
 export default async function NewApplicant() {
   const opps = hasDb ? (await listOpportunities(true)).filter((o) => o.status !== 'draft').map((o) => ({ id: String(o.id), title: o.title })) : []

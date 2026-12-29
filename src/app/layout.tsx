@@ -10,10 +10,10 @@ import { publicList } from '@/lib/board'
 import { isClosed } from '@/lib/util'
 
 export const metadata: Metadata = {
-  title: 'Collective Labs Opportunities',
-  description: 'Competitions, grants and programmes for student startups at Nile University, curated by Collective Labs.',
+  title: 'Collective Lab Opportunities',
+  description: 'Competitions, grants and programmes for student startups at Nile University, curated by Collective Lab.',
   // the name under the icon, and a full screen window, on iPhones
-  appleWebApp: { capable: true, title: 'Collective Labs', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'Collective Lab', statusBarStyle: 'default' },
 }
 
 // viewportFit 'cover' lets env(safe-area-inset-*) report the iPhone home-indicator area for the bottom bars

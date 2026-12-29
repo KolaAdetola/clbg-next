@@ -1,4 +1,4 @@
-# Handoff: CLBG Opportunities redesign (23 Dec 2026)
+# Handoff: Collective Lab Opportunities redesign (23 Dec 2026)
 
 ## Done (in this folder, not yet committed or pushed)
 - Home page: "Find it before it closes" opening, listings as ruled rows, scroll-dot timeline, checklist, share box, FAQ.

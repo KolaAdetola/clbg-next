@@ -8,7 +8,7 @@ import NeedsDb from '@/components/NeedsDb'
 import { SignUpForm } from '@/components/AccountForms'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Create an account | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Create an account | Collective Lab Opportunities' }
 
 export default async function SignUp({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next)
@@ -17,7 +17,7 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
   return (
     <AuthCard title="Create an account" intro={next.startsWith('/o/')
       ? `You need a free account to ${next.endsWith('/help') ? 'ask for help' : 'apply'}. You will come straight back to the opportunity.`
-      : 'Applying and asking Collective Labs for help need a free account. Browsing never does.'}>
+      : 'Applying and asking Collective Lab for help need a free account. Browsing never does.'}>
       {hasDb ? <SignUpForm next={next} /> : <NeedsDb what="Creating an account" />}
     </AuthCard>
   )

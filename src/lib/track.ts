@@ -12,16 +12,16 @@ export type TrackLabel = { label: string; tone: '' | 'pill-soon' | 'pill-ok' | '
 export type Lead = { kind: 'application'; row: MyApplication } | { kind: 'pick'; o: PublicOpportunity }
 export type SearchEntry = { id: string; title: string; organiser: string; type: string }
 
-// What a student sees of each stage. Collective Labs' private notes and the assigned exec are never shown.
+// What a student sees of each stage. Collective Lab's private notes and the assigned exec are never shown.
 const STAGE: Record<string, TrackLabel> = {
-  New: { label: 'Sent to Collective Labs', tone: 'pill-soon' },
-  Helping: { label: 'Collective Labs is helping', tone: 'pill-ok' },
+  New: { label: 'Sent to Collective Lab', tone: 'pill-soon' },
+  Helping: { label: 'Collective Lab is helping', tone: 'pill-ok' },
   Submitted: { label: 'Submitted', tone: 'pill-ok' },
   Won: { label: 'Won', tone: 'pill-ok' },
   'Not selected': { label: 'Not selected', tone: 'pill-closed' },
 }
 
-/** Where they are with one opportunity. The stage Collective Labs set comes before their own answer. */
+/** Where they are with one opportunity. The stage Collective Lab set comes before their own answer. */
 export function trackLabel(r: Pick<MyApplication, 'stage' | 'answer'>): TrackLabel {
   if (r.stage) return STAGE[r.stage]
   if (r.answer === 'submitted') return STAGE.Submitted
@@ -32,7 +32,7 @@ export const labelsFor = (rows: MyApplication[]): Record<string, TrackLabel> =>
   Object.fromEntries(rows.map((r) => [r.opportunity_id, trackLabel(r)]))
 
 const isOpen = (o: { status: string; deadline: string }) => o.status === 'published' && !isClosed(o)
-// Collective Labs has not recorded Submitted, Won or Not selected
+// Collective Lab has not recorded Submitted, Won or Not selected
 const unsettled = (r: MyApplication) => !r.stage || r.stage === 'New' || r.stage === 'Helping'
 const ASK_AFTER = 3 * 864e5 // the bell's rule, see syncNotifications
 

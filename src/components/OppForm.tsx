@@ -24,7 +24,7 @@ const Hint = ({ children }: { children: React.ReactNode }) => <p className="mb-2
 
 export default function OppForm({ initial }: { initial?: Opportunity }) {
   const r = useRouter()
-  const [f, setF] = useState<any>(initial ? { ...initial, deadline: toDateInput(initial.deadline), external_url: initial.external_url || '' } : { title: '', type: 'Competition', organiser: 'Collective Labs', description: '', offer: '', eligibility: 'Nile University students', deadline: '', external_url: '', stages: [], audience: 'both', status: 'draft' })
+  const [f, setF] = useState<any>(initial ? { ...initial, deadline: toDateInput(initial.deadline), external_url: initial.external_url || '' } : { title: '', type: 'Competition', organiser: 'Collective Lab', description: '', offer: '', eligibility: 'Nile University students', deadline: '', external_url: '', stages: [], audience: 'both', status: 'draft' })
   const [sectors, setSectors] = useState((initial?.sectors || []).join(', '))
   const [err, setErr] = useState('')
   const [bad, setBad] = useState<string[]>([])

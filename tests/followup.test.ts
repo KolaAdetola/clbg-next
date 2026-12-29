@@ -48,11 +48,11 @@ describe('"How did it go?" in the bell', () => {
     await answerAction(o.id, 'didnt_apply')
     expect(await bell()).toEqual([])
   })
-  it.each(['Submitted', 'Won', 'Not selected'])('is not asked when Collective Labs already has them as %s', async (stage) => {
+  it.each(['Submitted', 'Won', 'Not selected'])('is not asked when Collective Lab already has them as %s', async (stage) => {
     await ask((await opened(73)).id, { stage })
     expect(await bell()).toEqual([])
   })
-  it('is still asked while Collective Labs is helping', async () => {
+  it('is still asked while Collective Lab is helping', async () => {
     await ask((await opened(73, { title: 'Due' })).id, { stage: 'Helping' })
     expect(await bell()).toEqual(['follow_up: Due'])
   })

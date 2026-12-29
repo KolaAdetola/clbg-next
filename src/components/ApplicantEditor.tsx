@@ -50,7 +50,7 @@ export function ResetLink({ id, hasPassword }: { id: string; hasPassword: boolea
     setErr(''); const r = await attempt(() => createResetLinkAction(id))
     if (r.ok && r.url) setLink({ url: r.url, wa: r.whatsapp || null, name: r.name || '' }); else setErr(r.error || 'Could not make a link.')
   })
-  const text = link ? `Hello ${link.name.split(' ')[0]}, here is your link to set a ${hasPassword ? 'new ' : ''}password for Collective Labs Opportunities. It works once, for 1 hour: ${link.url}` : ''
+  const text = link ? `Hello ${link.name.split(' ')[0]}, here is your link to set a ${hasPassword ? 'new ' : ''}password for Collective Lab Opportunities. It works once, for 1 hour: ${link.url}` : ''
   return (
     <div>
       <p className="mb-3 mt-0 text-sm text-muted">{hasPassword ? 'Forgot their password?' : 'Added by hand, so they have no password yet.'} Confirm who they are on their saved WhatsApp number first.</p>

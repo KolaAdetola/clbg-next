@@ -203,8 +203,8 @@ describe('the CSV', () => {
 })
 
 describe('the ready WhatsApp message', () => {
-  const asks = 'Hello Ada, this is Collective Labs. How did your application go for "Open Grant"?'
-  const helps = 'Hello Ada, this is Collective Labs, about your request for help with "Open Grant".'
+  const asks = 'Hello Ada, this is Collective Lab. How did your application go for "Open Grant"?'
+  const helps = 'Hello Ada, this is Collective Lab, about your request for help with "Open Grant".'
   it('asks how it went', () => expect(followUpMessage('Ada Obi', 'Open Grant')).toBe(asks))
   // opened, help stage, answer
   it.each([

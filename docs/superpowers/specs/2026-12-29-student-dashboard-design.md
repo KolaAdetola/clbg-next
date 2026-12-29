@@ -4,7 +4,7 @@ Status: waiting for approval. Builds on [2026-12-28-signup-apply-tracking-design
 
 ## Why
 
-Execs have a dashboard. Signed-in students do not: they stay on the public site, with My applications and their account details on one long page and notifications on another. The aim is one place to come back to, so students meet deadlines and tell Collective Labs how it went.
+Execs have a dashboard. Signed-in students do not: they stay on the public site, with My applications and their account details on one long page and notifications on another. The aim is one place to come back to, so students meet deadlines and tell Collective Lab how it went.
 
 In the owner's words: "when visitors come in they see the one on the landing page and signed in users have their own opportunities page where they can see and track the opportunities."
 
@@ -34,7 +34,7 @@ Empty sections are left out.
 
 ### Opportunities (`/account/opportunities`): see and track in one page
 Two views, switched at the top of the page:
-- **Browse:** the full board, with the same categories, search and filters as the public one. A listing they are tracking also shows where they are with it: Opened, Sent to Collective Labs, Collective Labs is helping, Submitted, Won, Not selected or Didn't apply.
+- **Browse:** the full board, with the same categories, search and filters as the public one. A listing they are tracking also shows where they are with it: Opened, Sent to Collective Lab, Collective Lab is helping, Submitted, Won, Not selected or Didn't apply.
 - **My applications:** today's list: everything they opened or asked for help with, its status, "How did it go?" and the button to open it again.
 
 Tracking starts when they tap Apply now or ask for help, as it does today.

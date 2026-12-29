@@ -27,12 +27,12 @@ export async function signUpAction(f: { name: string; email: string; whatsapp: s
   if (!whatsapp) return { ok: false, error: 'Enter your WhatsApp number, for example 0803 123 4567.' }
   if (String(f.password || '').length < MIN_PASSWORD) return { ok: false, error: `Use a password of at least ${MIN_PASSWORD} characters.` }
   if (String(f.password).length > 200) return { ok: false, error: 'That password is too long.' }
-  if (!f.consent) return { ok: false, error: 'Tick the box to agree that Collective Labs can see your details and contact you.' }
+  if (!f.consent) return { ok: false, error: 'Tick the box to agree that Collective Lab can see your details and contact you.' }
   // counted only once the form is filled in properly; a whole campus can share one connection
   const ip = await clientIp()
   if (!take('signup:' + ip, 60, 60 * 60 * 1000)) return { ok: false, error: `Too many new accounts from this connection. Try again in ${minutesLeft('signup:' + ip)} minutes.` }
   const existing = await people.findStudentByEmail(email)
-  if (existing) return { ok: false, error: existing.password_hash ? 'An account with this email already exists. Sign in instead.' : 'Collective Labs has already added this email. Ask an exec for a link to set your password.' }
+  if (existing) return { ok: false, error: existing.password_hash ? 'An account with this email already exists. Sign in instead.' : 'Collective Lab has already added this email. Ask an exec for a link to set your password.' }
   const s = await people.createStudent({ name, email, whatsapp, password_hash: await hashPassword(f.password) })
   if (!s) return { ok: false, error: 'An account with this email already exists. Sign in instead.' }
   await startStudentSession(s)
@@ -137,7 +137,7 @@ export async function stuckAction(opportunityId: string, f: { help: string[]; no
   const help = HELP.filter((h) => (f.help || []).includes(h))
   if (!help.length) return { ok: false, error: 'Choose at least one thing you need help with.' }
   const o = await getOpportunity(opportunityId)
-  if (!o || o.status !== 'published' || isClosed(o)) return { ok: false, error: 'This opportunity has closed, so Collective Labs can no longer help with it.' }
+  if (!o || o.status !== 'published' || isClosed(o)) return { ok: false, error: 'This opportunity has closed, so Collective Lab can no longer help with it.' }
   if (!take('help:' + s.id, 10, 60 * 60 * 1000)) return { ok: false, error: 'You have sent a lot of requests. Try again in an hour.' }
   if (!(await stuckClick(s.id, o.id, help, str(f.note, 2000) || null))) return FINAL
   revalidatePath('/account', 'layout'); revalidatePath('/admin', 'layout')
@@ -188,7 +188,7 @@ export async function resetPasswordAction(token: string, password: string): Prom
   if (!take('reset:' + ip, 10, 15 * 60 * 1000)) return { ok: false, error: 'Too many attempts. Try again in a few minutes.' }
   if (String(password || '').length < MIN_PASSWORD) return { ok: false, error: `Use a password of at least ${MIN_PASSWORD} characters.` }
   const s = await people.useResetToken(String(token || ''), await hashPassword(password))
-  if (!s) return { ok: false, error: 'This link has expired or was already used. Ask a Collective Labs exec for a new one.' }
+  if (!s) return { ok: false, error: 'This link has expired or was already used. Ask a Collective Lab exec for a new one.' }
   await startStudentSession(s)
   revalidatePath('/', 'layout')
   return { ok: true, next: afterSignIn(s) }

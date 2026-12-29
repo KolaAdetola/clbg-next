@@ -101,7 +101,7 @@ export async function myApplications(studentId: string): Promise<MyApplication[]
   return rows.map((r: any) => ({ ...r, deadline: iso(r.deadline)!, asked_at: iso(r.asked_at), clicked_at: iso(r.clicked_at), help: r.help || [] }))
 }
 
-/** A student marks their own request as submitted (only while Collective Labs has not recorded a result). Also answers "How did it go?". */
+/** A student marks their own request as submitted (only while Collective Lab has not recorded a result). Also answers "How did it go?". */
 export async function markSubmitted(studentId: string, requestId: string): Promise<boolean> {
   need()
   if (!uuid(requestId)) return false

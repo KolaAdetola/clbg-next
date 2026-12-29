@@ -74,7 +74,7 @@ const leadId = (h: any) => h.lead && (h.lead.kind === 'pick' ? h.lead.o.id : h.l
 describe('status labels', () => {
   it.each([
     [null, null, 'Opened', ''], [null, 'stuck', 'Opened', ''], [null, 'submitted', 'Submitted', 'pill-ok'], [null, 'didnt_apply', "Didn't apply", 'pill-closed'],
-    ['New', null, 'Sent to Collective Labs', 'pill-soon'], ['Helping', 'stuck', 'Collective Labs is helping', 'pill-ok'],
+    ['New', null, 'Sent to Collective Lab', 'pill-soon'], ['Helping', 'stuck', 'Collective Lab is helping', 'pill-ok'],
     ['Submitted', 'submitted', 'Submitted', 'pill-ok'], ['Won', 'submitted', 'Won', 'pill-ok'], ['Not selected', 'submitted', 'Not selected', 'pill-closed'],
   ])('stage %j, answer %j reads %s', (stage, answer, label, tone) => expect(trackLabel({ stage, answer } as any)).toEqual({ label, tone }))
 })

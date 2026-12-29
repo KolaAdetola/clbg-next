@@ -69,7 +69,7 @@ export function whatsappCaption(o: any, mode: any = 'new') {
   lines.push(`*Deadline:* ${fmtDate(o.deadline, { weekday: 'long' })}`, '')
   if (mode !== 'reminder' && o.description) lines.push(o.description.length > 280 ? o.description.slice(0, 277) + '...' : o.description, '')
   lines.push(`*Apply here:* ${oppLink(o.id)}`, '')
-  lines.push(mode === 'reminder' ? 'Do not miss it. Share with a friend who is building.' : '_Collective Labs, Nile University_')
+  lines.push(mode === 'reminder' ? 'Do not miss it. Share with a friend who is building.' : '_Collective Lab, Nile University_')
   return lines.join('\n')
 }
 

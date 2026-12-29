@@ -15,7 +15,7 @@ import StudySetting from '@/components/StudySetting'
 import { SignOutButton, DeleteAccount } from '@/components/MyApplicationsClient'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Account | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Account | Collective Lab Opportunities' }
 
 export default async function Account() {
   if (!hasDb) return <AuthCard title="Account"><NeedsDb what="Your account" /></AuthCard>

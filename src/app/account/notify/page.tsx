@@ -8,7 +8,7 @@ import AuthCard from '@/components/AuthCard'
 import NotifyCard from '@/components/NotifyCard'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Turn on notifications | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Turn on notifications | Collective Lab Opportunities' }
 
 // The last step of signing up, once. Anyone with nothing to do here goes straight on to the page they came from.
 export default async function Notify({ searchParams }: { searchParams: Promise<{ next?: string }> }) {

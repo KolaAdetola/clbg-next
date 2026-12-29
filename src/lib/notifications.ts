@@ -21,7 +21,7 @@ const iso = (d: any) => (d ? new Date(d).toISOString() : null)
 export async function syncNotifications(studentId: string | null): Promise<void> {
   if (!hasDb) return
   await sql.transaction([
-    // "How did it go?" 3 days after they opened the application, unless they or Collective Labs already said
+    // "How did it go?" 3 days after they opened the application, unless they or Collective Lab already said
     sql`insert into notifications (student_id, opportunity_id, kind, created_at)
       select c.student_id, c.opportunity_id, 'follow_up', c.clicked_at + interval '3 days'
       from apply_clicks c left join help_requests r on r.student_id = c.student_id and r.opportunity_id = c.opportunity_id

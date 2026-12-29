@@ -26,7 +26,7 @@ export const answerTone: Record<Answer, string> = { submitted: 'pill-ok', stuck:
 export const kindLabel = (k: Kind | null) => KINDS.find(([v]) => v === k)?.[1] ?? 'Not given'
 
 /** The ready WhatsApp message to someone who opened an application. */
-export const followUpMessage = (name: string, title: string) => `Hello ${name.trim().split(/\s+/)[0]}, this is Collective Labs. How did your application go for "${title}"?`
+export const followUpMessage = (name: string, title: string) => `Hello ${name.trim().split(/\s+/)[0]}, this is Collective Lab. How did your application go for "${title}"?`
 type Messaged = { clicked_at: string | null; stage: ApplicantStage | null; answer: Answer | null }
 const asksHowItWent = (a: Messaged) => !!a.clicked_at && a.stage !== 'New' && a.stage !== 'Helping' && a.answer !== 'stuck'
 /** The button that opens the message below, named after what the message says. */
@@ -34,7 +34,7 @@ export const messageLabel = (a: Messaged) => (asksHowItWent(a) ? 'Ask how it wen
 /** WhatsApp link with the message that fits: about their request while they are waiting for help, otherwise "How did it go?". */
 export function whatsappTo(a: Messaged & { whatsapp: string | null; name: string; title: string }): string | null {
   if (!a.whatsapp) return null
-  const text = asksHowItWent(a) ? followUpMessage(a.name, a.title) : `Hello ${a.name.trim().split(/\s+/)[0]}, this is Collective Labs, about your request for help with "${a.title}".`
+  const text = asksHowItWent(a) ? followUpMessage(a.name, a.title) : `Hello ${a.name.trim().split(/\s+/)[0]}, this is Collective Lab, about your request for help with "${a.title}".`
   return `https://wa.me/${a.whatsapp}?text=${encodeURIComponent(text)}`
 }
 /** First and last initials, for the circle beside a name. */
@@ -44,7 +44,7 @@ export function initials(name: string) {
 }
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const
 
-export const CONSENT_TEXT = 'I agree that Collective Labs stores the details I give, including my level, faculty and department, and which applications I open from this site. Collective Labs staff can see them, and contact me by email or WhatsApp about them.'
+export const CONSENT_TEXT = 'I agree that Collective Lab stores the details I give, including my level, faculty and department, and which applications I open from this site. Collective Lab staff can see them, and contact me by email or WhatsApp about them.'
 
 // Nigerian numbers are often written 0803 123 4567; WhatsApp links need 2348031234567.
 export function normaliseWhatsapp(input: string): string | null {

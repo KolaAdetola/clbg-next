@@ -1,7 +1,7 @@
 import PageBand from '@/components/PageBand'
 import ImportClient from '@/components/ImportClient'
 
-export const metadata = { title: 'Import opportunities | Collective Labs Opportunities' }
+export const metadata = { title: 'Import opportunities | Collective Lab Opportunities' }
 
 export default function Import() {
   return (

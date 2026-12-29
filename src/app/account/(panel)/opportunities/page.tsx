@@ -13,7 +13,7 @@ import NeedsDb from '@/components/NeedsDb'
 import PageBand from '@/components/PageBand'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Opportunities | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'Opportunities | Collective Lab Opportunities' }
 
 type Param = string | string[] | undefined
 const MINE = '/account/opportunities?view=mine'
@@ -41,7 +41,7 @@ export default async function MyOpportunities({ searchParams }: { searchParams: 
       </PageBand>
       {view === 'mine' ? (
         <>
-          {sp.sent === '1' && <div role="status" className="notice notice-ok !mb-4 !mt-0">Request sent. A Collective Labs exec will contact you on WhatsApp.</div>}
+          {sp.sent === '1' && <div role="status" className="notice notice-ok !mb-4 !mt-0">Request sent. A Collective Lab exec will contact you on WhatsApp.</div>}
           <div className="card px-5 sm:px-8"><ApplicationList rows={rows} /></div>
         </>
       ) : (

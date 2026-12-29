@@ -20,11 +20,11 @@ export default function AdminFrame({ initialCollapsed, nav, children, home = '/a
       <div className="md:grid md:transition-[grid-template-columns] md:duration-200 md:ease-out"
         style={{ gridTemplateColumns: `${collapsed ? 72 : 232}px minmax(0,1fr)` }}>
         <aside id="sidebar" className="sticky top-0 z-40 hidden h-[100dvh] flex-col self-start border-r border-line bg-side md:flex">
-          <Link href={home} aria-label={collapsed ? 'Collective Labs Opportunities' : undefined}
+          <Link href={home} aria-label={collapsed ? 'Collective Lab Opportunities' : undefined}
             className={'flex h-[68px] shrink-0 items-center gap-3 overflow-hidden text-navy ' + (collapsed ? 'justify-center px-0' : 'px-5')}>
             <Logo />
             {!collapsed && (
-              <span className="whitespace-nowrap font-head text-[17px] font-extrabold leading-none tracking-[-.01em]">Collective Labs
+              <span className="whitespace-nowrap font-head text-[17px] font-extrabold leading-none tracking-[-.01em]">Collective Lab
                 <small className="mt-1 block font-sans text-[11px] font-medium uppercase tracking-[.14em] text-muted">Opportunities</small></span>
             )}
           </Link>

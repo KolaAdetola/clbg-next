@@ -1,4 +1,4 @@
--- Collective Labs Opportunities (Neon Postgres). Run once: npm run db:setup  (or paste into the Neon SQL Editor)
+-- Collective Lab Opportunities (Neon Postgres). Run once: npm run db:setup  (or paste into the Neon SQL Editor)
 create extension if not exists "pgcrypto";
 
 create table if not exists opportunities (
@@ -28,7 +28,7 @@ create table if not exists admins (
 -- ---------- Applicant tracking (stage 1) ----------
 -- Added with "create ... if not exists", so running this file again keeps every existing row.
 
--- Students and startup founders who asked Collective Labs for help.
+-- Students and startup founders who asked Collective Lab for help.
 create table if not exists students (
   id uuid primary key default gen_random_uuid(),
   name text not null,

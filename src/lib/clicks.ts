@@ -44,7 +44,7 @@ export async function applyTarget(opportunityId: string, s: StudentRow | null): 
 
 /*
  * "How did it go?" Submitted is one fact kept in step in three places: this answer, the help request and, through it,
- * the admin record. Taking Submitted back reopens the request. Once Collective Labs has recorded a result (Won or
+ * the admin record. Taking Submitted back reopens the request. Once Collective Lab has recorded a result (Won or
  * Not selected) the answer is final. Each change below is a single statement, so it happens completely or not at all.
  * Both return false when this person never opened the application or the answer is final.
  */

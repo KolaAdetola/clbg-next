@@ -9,7 +9,7 @@ import NeedsDb from '@/components/NeedsDb'
 import WelcomeForm from '@/components/WelcomeForm'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'About you | Collective Labs Opportunities' }
+export const metadata: Metadata = { title: 'About you | Collective Lab Opportunities' }
 
 export default async function Welcome({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next)

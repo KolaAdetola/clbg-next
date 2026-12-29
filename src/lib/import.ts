@@ -87,7 +87,7 @@ export function fileProblem(name: string): string | null {
 /** The example in the format help. Its deadline is always in the coming year, so it never shows as passed. */
 export const exampleMarkdown = () => `## Nile Founders Pitch Challenge
 Type: Competition
-Organiser: Collective Labs
+Organiser: Collective Lab
 Offer: N500,000 seed grant
 Eligibility: Nile University students
 Deadline: 31/01/${new Date().getFullYear() + 1}

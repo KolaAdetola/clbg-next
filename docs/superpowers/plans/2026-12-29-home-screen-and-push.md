@@ -177,7 +177,7 @@ After the startup or developer question     iPhone, in the browser
 
 **Files:** Create `src/app/manifest.ts`, `public/sw.js`, `scripts/make-icons.mjs`, icons. Modify `src/app/layout.tsx`. Test `tests/app.test.ts`.
 
-**Interfaces, produces:** `/manifest.webmanifest` with name "Collective Labs Opportunities", short name "Collective Labs", `id` and `scope` `/`, `start_url` `/account`, `display` `standalone`, white background and theme. Icons in `public/icons`: 192, 512 and 512 maskable on white, and a 96px one-colour badge. `src/app/apple-icon.png` at 180.
+**Interfaces, produces:** `/manifest.webmanifest` with name "Collective Lab Opportunities", short name "Collective Lab", `id` and `scope` `/`, `start_url` `/account`, `display` `standalone`, white background and theme. Icons in `public/icons`: 192, 512 and 512 maskable on white, and a 96px one-colour badge. `src/app/apple-icon.png` at 180.
 
 - [ ] **Step 1: Failing tests**, running `public/sw.js` in a sandbox with a fake `self`
   - `the service worker listens for push and notificationclick only`: no `fetch` listener, and `caches` is never touched
