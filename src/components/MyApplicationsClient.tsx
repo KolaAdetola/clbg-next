@@ -1,7 +1,8 @@
 'use client'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { markSubmittedAction, deleteAccountAction, studentSignOutAction } from '@/app/account/actions'
+import { markSubmittedAction, deleteAccountAction } from '@/app/account/actions'
+import { signOutHere } from '@/lib/this-device'
 import { attempt } from '@/lib/attempt'
 
 export function MarkSubmitted({ id }: { id: string }) {
@@ -22,7 +23,7 @@ export function MarkSubmitted({ id }: { id: string }) {
 export function SignOutButton() {
   const [pending, start] = useTransition()
   const router = useRouter()
-  return <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => start(async () => { await studentSignOutAction(); router.push('/'); router.refresh() })}>{pending ? 'Signing out...' : 'Sign out'}</button>
+  return <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => start(async () => { await signOutHere(); router.push('/'); router.refresh() })}>{pending ? 'Signing out...' : 'Sign out'}</button>
 }
 
 // Deleting asks for the password, then removes the account and every request and apply record with it.

@@ -27,7 +27,7 @@ export default async function StudentHome() {
   if (!hasDb) return <AuthCard title="Home"><NeedsDb what="Your dashboard" /></AuthCard>
   const me = await currentStudent()
   if (!me) redirect('/account/sign-in?next=/account')
-  const key = pushKey()
+  const key = isReady(me) ? pushKey() : null // asked for once we know who they are
   const [rows, list, on, jar] = await Promise.all([myApplications(me.id), publicList(), key ? deviceIsOn(me.id).catch(() => false) : false, cookies()])
   const { lead, questions, picks } = homeFor(rows, list, me.kind)
   return (

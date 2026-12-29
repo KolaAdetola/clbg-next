@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
-import { currentStudent } from '@/lib/auth'
+import { currentStudent, isReady } from '@/lib/auth'
 import { showWhatsapp } from '@/lib/people'
 import { deviceIsOn, pushKey } from '@/lib/push'
 import AuthCard from '@/components/AuthCard'
@@ -19,7 +19,7 @@ export default async function Account() {
   if (!hasDb) return <AuthCard title="Account"><NeedsDb what="Your account" /></AuthCard>
   const me = await currentStudent()
   if (!me) redirect('/account/sign-in?next=/account/settings')
-  const key = pushKey(), on = !!key && (await deviceIsOn(me.id).catch(() => false))
+  const key = isReady(me) ? pushKey() : null, on = !!key && (await deviceIsOn(me.id).catch(() => false))
   const details: [string, string][] = [['Name', me.name], ['Email', me.email], ['WhatsApp', showWhatsapp(me.whatsapp) || 'Not given']]
   return (
     <>

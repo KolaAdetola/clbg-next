@@ -23,9 +23,10 @@ describe('signing up from a listing', () => {
     await signUpAction({ ...form, next: HERE })
     expect(await welcomeAction({ kind: 'startup', consent: false, next: HERE })).toEqual({ ok: true, next: HERE })
   })
-  it('goes straight back when this device is already on', async () => {
+  it('goes straight back when this device is already on, as when the question is answered again in another tab', async () => {
     await signUpAction({ ...form, next: HERE })
-    await turnOnAction(phone('a'))
+    await welcomeAction({ kind: 'developer', consent: false, next: HERE })
+    expect((await turnOnAction(phone('a'))).ok).toBe(true)
     expect((await welcomeAction({ kind: 'startup', consent: false, next: HERE })).next).toBe(HERE)
   })
   it('goes straight back when devices cannot be looked up, so sign-up never stops on this step', async () => {

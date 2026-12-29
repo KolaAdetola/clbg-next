@@ -1,7 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { hasDb, getOpportunity } from '@/lib/db'
-import { afterSignIn, currentStudent, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
+import { afterSignIn, currentStudent, isReady, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures, take, minutesLeft } from '@/lib/ratelimit'
 import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
@@ -141,6 +141,8 @@ export async function turnOnAction(d: DeviceInput): Promise<Result> {
   if (!pushKey()) return { ok: false, error: 'Phone notifications are not available right now.' }
   const s = await currentStudent()
   if (!s) return OUT
+  // new listings go to one type or the other, so without an answer they would never arrive
+  if (!isReady(s)) return { ok: false, error: 'First tell us whether you are a startup or a developer.' }
   if (!take('push:' + s.id, 20, 60 * 60 * 1000)) return { ok: false, error: 'You have turned this on and off a lot. Try again in an hour.' }
   if (!(await saveDevice(s.id, d))) return { ok: false, error: 'This browser gave an address we cannot use. Try Chrome, Edge, Firefox or Safari.' }
   revalidatePath('/account', 'layout')

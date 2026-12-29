@@ -2,10 +2,11 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState, useTransition } from 'react'
-import { turnOffAction, turnOnAction } from '@/app/account/actions'
+import { turnOffAction } from '@/app/account/actions'
 import { attempt } from '@/lib/attempt'
 import { LATER_COOKIE, deviceState, showCard, whatYouGet, type Browser, type DeviceState } from '@/lib/device-state'
 import type { Kind } from '@/lib/people'
+import { dropAddress, isApp, isIos, turnOnHere } from '@/lib/this-device'
 import { Err } from './AccountForms'
 import Icon from './Icon'
 
@@ -18,9 +19,6 @@ type Props = {
   later?: string | null // home: where "Not now" was tapped, if it was
 }
 
-const isApp = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) // iPads say they are Macs
-
 async function readBrowser(): Promise<Browser> {
   const b: Browser = { ios: isIos(), app: isApp(), push: false, permission: null, subscribed: false }
   if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) return b
@@ -28,22 +26,6 @@ async function readBrowser(): Promise<Browser> {
     const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()
     return { ...b, push: true, permission: Notification.permission, subscribed: !!sub }
   } catch { return b } // some private windows refuse
-}
-
-/** Installs the service worker, only now that the person has said yes, and asks the browser for this device's address. */
-async function getAddress(publicKey: string) {
-  await navigator.serviceWorker.register('/sw.js')
-  const { pushManager } = await navigator.serviceWorker.ready
-  const applicationServerKey = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
-  const subscribe = () => pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })
-  const sub = await subscribe().catch(async (e) => {
-    const old = await pushManager.getSubscription() // one made with an older key stands in the way
-    if (!old) throw e
-    await old.unsubscribe()
-    return subscribe()
-  })
-  const { endpoint, keys } = sub.toJSON()
-  return { endpoint: endpoint!, keys: { p256dh: keys!.p256dh, auth: keys!.auth } }
 }
 
 const rememberLater = () => { document.cookie = `${LATER_COOKIE}=${isApp() ? 'app' : 'browser'}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}` }
@@ -78,9 +60,7 @@ export default function NotifyCard({ publicKey, on, kind, place, next = '/accoun
       const answer = await Notification.requestPermission() // first, because phones only allow it straight after a tap
       if (answer === 'denied') { setState('blocked'); return }
       if (answer !== 'granted') { setClosed(true); return }
-      let address
-      try { address = await getAddress(publicKey) } catch { setMsg('This browser could not turn on notifications. Check your connection and try again.'); return }
-      const r = await attempt(() => turnOnAction(address))
+      const r = await turnOnHere(publicKey)
       if (!r.ok) { setMsg(r.error || 'Notifications are still off. Please try again.'); return }
       if (place === 'step') { router.replace(next); router.refresh(); return }
       setMode('just on'); setState('on')
@@ -93,7 +73,7 @@ export default function NotifyCard({ publicKey, on, kind, place, next = '/accoun
       if (!r.ok) { setMsg(r.error || 'Notifications are still on. Please try again.'); return }
       rememberLater() // they have decided, so Home does not ask again
       setState('ask')
-      await navigator.serviceWorker.getRegistration().then((reg) => reg?.pushManager.getSubscription()).then((s) => s?.unsubscribe()).catch(() => {})
+      await dropAddress()
     })
   }
 
