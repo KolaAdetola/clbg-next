@@ -52,6 +52,13 @@ describe('turning on notifications', () => {
   })
 })
 
+it('turning off still stops this device when the session has ended, and says so', async () => {
+  await turnOnAction(phone('a'))
+  jar().delete('clbg_student')
+  expect(await turnOffAction()).toMatchObject({ ok: false, error: expect.stringMatching(/signed out/) })
+  expect(await devices()).toEqual([])
+})
+
 /** Someone's phone: its own cookies. */
 const onPhone = async (cookies: Map<string, string>, act: () => Promise<unknown>) => {
   const before = new Map(jar())

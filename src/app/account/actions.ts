@@ -149,9 +149,10 @@ export async function turnOnAction(d: DeviceInput): Promise<Result> {
 
 export async function turnOffAction(): Promise<Result> {
   if (!hasDb) return OFF
-  await forgetDevice()
+  const s = await currentStudent()
+  await forgetDevice() // also when the session has ended: they asked for it to stop
   revalidatePath('/account', 'layout')
-  return { ok: true }
+  return s ? { ok: true } : OUT
 }
 
 export async function deleteAccountAction(password: string): Promise<Result> {
