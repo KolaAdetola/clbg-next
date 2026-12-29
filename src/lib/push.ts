@@ -114,3 +114,10 @@ export async function announce(ids: string[]): Promise<Sent> {
   await syncNotifications(null)
   return sendAll(await claimDue(['new_opportunity'], ids))
 }
+
+/** The daily job: "How did it go?" and deadlines within 2 days, for everyone. New listings are sent when published. */
+export async function sendDue(): Promise<Sent> {
+  if (!pushKey()) return NONE
+  await syncNotifications(null)
+  return sendAll(await claimDue(['follow_up', 'deadline'], null))
+}
