@@ -27,12 +27,20 @@ export const kindLabel = (k: Kind | null) => KINDS.find(([v]) => v === k)?.[1] ?
 
 /** The ready WhatsApp message to someone who opened an application. */
 export const followUpMessage = (name: string, title: string) => `Hello ${name.trim().split(/\s+/)[0]}, this is Collective Labs. How did your application go for "${title}"?`
+type Messaged = { clicked_at: string | null; stage: ApplicantStage | null; answer: Answer | null }
+const asksHowItWent = (a: Messaged) => !!a.clicked_at && a.stage !== 'New' && a.stage !== 'Helping' && a.answer !== 'stuck'
+/** The button that opens the message below, named after what the message says. */
+export const messageLabel = (a: Messaged) => (asksHowItWent(a) ? 'Ask how it went' : 'Message about help')
 /** WhatsApp link with the message that fits: about their request while they are waiting for help, otherwise "How did it go?". */
-export function whatsappTo(a: { whatsapp: string | null; name: string; title: string; clicked_at: string | null; stage: ApplicantStage | null; answer: Answer | null }): string | null {
+export function whatsappTo(a: Messaged & { whatsapp: string | null; name: string; title: string }): string | null {
   if (!a.whatsapp) return null
-  const waiting = a.stage === 'New' || a.stage === 'Helping' || a.answer === 'stuck'
-  const text = a.clicked_at && !waiting ? followUpMessage(a.name, a.title) : `Hello ${a.name.trim().split(/\s+/)[0]}, this is Collective Labs, about your request for help with "${a.title}".`
+  const text = asksHowItWent(a) ? followUpMessage(a.name, a.title) : `Hello ${a.name.trim().split(/\s+/)[0]}, this is Collective Labs, about your request for help with "${a.title}".`
   return `https://wa.me/${a.whatsapp}?text=${encodeURIComponent(text)}`
+}
+/** First and last initials, for the circle beside a name. */
+export function initials(name: string) {
+  const all = name.split(/\s+/).map((w) => w.match(/\p{L}\p{M}*/u)?.[0]).filter(Boolean)
+  return (all.length > 1 ? all[0]! + all.at(-1) : all[0] || '?').toUpperCase()
 }
 export const APPLICANT_TYPES = [['student', 'Student'], ['startup', 'Startup']] as const
 
