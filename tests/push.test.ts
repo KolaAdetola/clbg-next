@@ -2,10 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import bcrypt from 'bcryptjs'
 import { deleteAccountAction, studentSignInAction, studentSignOutAction, turnOffAction, turnOnAction } from '@/app/account/actions'
 import { deviceIsOn } from '@/lib/push'
-import { inDays, jar, makeStudent, q, resetDb, runSchemaAgain, signInAs } from './support/helpers'
+import { inDays, jar, makeStudent, phone, q, resetDb, runSchemaAgain, signInAs } from './support/helpers'
 
 const person = (over = {}) => makeStudent({ kind: 'startup', tracking_consent_at: inDays(-20), password_hash: bcrypt.hashSync('password-1', 4), ...over })
-const phone = (name: string) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } })
 const devices = async () => (await q('select student_id, endpoint from push_subscriptions order by endpoint')).map((d) => [d.student_id, d.endpoint.split('/').pop()])
 
 let me: any

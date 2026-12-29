@@ -52,6 +52,13 @@ export async function deviceIsOn(studentId: string): Promise<boolean> {
   return !!(hasDb && id) && (await sql`select 1 from push_subscriptions where id = ${id} and student_id = ${studentId}`).length > 0
 }
 
+/** Where people go after the startup or developer question: once past "Turn on notifications", then on to `next`. */
+export async function notifyStep(studentId: string, next: string): Promise<string> {
+  // if the devices cannot be read, the step is left out: signing up must never stop here
+  const skip = !pushKey() || (await deviceIsOn(studentId).catch(() => true))
+  return skip ? next : `/account/notify?next=${encodeURIComponent(next)}`
+}
+
 /** Stops messages to this device: when turned off, and on every way of signing out. */
 export async function forgetDevice(): Promise<void> {
   const id = await thisDevice()

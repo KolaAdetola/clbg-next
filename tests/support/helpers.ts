@@ -48,6 +48,9 @@ export const makeAdmin = (over: Record<string, any> = {}) => insert('admins', { 
 export const makeDevice = (student: { id: string }, name: string, days = -30) =>
   insert('push_subscriptions', { student_id: student.id, endpoint: `https://fcm.googleapis.com/${name}`, p256dh: 'B'.repeat(87), auth: 'a'.repeat(22), created_at: inDays(days) })
 
+/** What a browser hands over when notifications are turned on. */
+export const phone = (name: string) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } })
+
 /** Puts a valid session cookie in the jar. */
 export async function signInAs(role: 'student' | 'admin', row: { id: string; email: string; name?: string }) {
   const token = await new SignJWT({ sub: row.id, email: row.email, name: row.name || '', role }).setProtectedHeader({ alg: 'HS256' })

@@ -7,7 +7,7 @@ import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
 import { answerClick, stuckClick } from '@/lib/clicks'
 import { markRead } from '@/lib/notifications'
-import { forgetDevice, pushKey, saveDevice, type DeviceInput } from '@/lib/push'
+import { forgetDevice, notifyStep, pushKey, saveDevice, type DeviceInput } from '@/lib/push'
 import { HELP, MIN_PASSWORD, isKind, normaliseWhatsapp, validEmail, type Kind } from '@/lib/people'
 import { isClosed } from '@/lib/util'
 
@@ -48,7 +48,7 @@ export async function welcomeAction(f: { kind: Kind; consent: boolean; next?: st
   if (!s.tracking_consent_at && !f.consent) return { ok: false, error: 'Tick the box to agree before you continue.' }
   await people.saveWelcome(s.id, f.kind)
   revalidatePath('/', 'layout')
-  return { ok: true, next: safeNext(f.next) }
+  return { ok: true, next: await notifyStep(s.id, safeNext(f.next)) }
 }
 
 export async function setKindAction(kind: Kind): Promise<Result> {
