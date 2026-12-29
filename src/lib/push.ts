@@ -1,6 +1,9 @@
 import 'server-only'
 import { cookies } from 'next/headers'
+import { sendNotification } from 'web-push'
 import { hasDb, sql } from './db'
+import type { Due } from './notifications'
+import { messageFor } from './push-text'
 
 /*
  * Phone notifications. A device is one browser on one phone or computer: the address its push service gave it, and who
@@ -63,4 +66,42 @@ export async function claimDevice(studentId: string): Promise<void> {
   const gone = await sql`delete from push_subscriptions where id = ${id} and student_id <> ${studentId} returning id`
   const jar = await cookies()
   if (gone.length) jar.delete(PUSH_COOKIE); else jar.set(PUSH_COOKIE, id, cookieOpts)
+}
+
+/* ---------- sending ---------- */
+export type Sent = { people: number; sent: number; failed: number; removed: number }
+
+/**
+ * Sends items already handed out by claimDue(): one message to each device, about everything that came due after it was
+ * turned on. A device the push service says is gone (404 or 410) is removed. Any other failure is logged and not
+ * retried, because the bell still has the item. Never throws.
+ */
+export async function sendAll(items: Due[]): Promise<Sent> {
+  const total: Sent = { people: new Set(items.map((i) => i.student_id)).size, sent: 0, failed: 0, removed: 0 }
+  if (!items.length || !pushKey()) return { ...total, people: 0 }
+  try {
+    const site = process.env.NEXT_PUBLIC_SITE_URL || ''
+    // the push services ask who is sending; Apple refuses anything that is not a real address
+    const vapidDetails = { subject: site.startsWith('https://') ? site : 'https://example.com', publicKey: process.env.VAPID_PUBLIC_KEY!, privateKey: process.env.VAPID_PRIVATE_KEY! }
+    const queue: any[] = await sql`select id, student_id, endpoint, p256dh, auth, created_at from push_subscriptions where student_id = any(${[...new Set(items.map((i) => i.student_id))]}::uuid[])`
+    const gone: string[] = []
+    const work = async () => {
+      for (let d = queue.pop(); d; d = queue.pop()) {
+        const mine = items.filter((i) => i.student_id === d.student_id && new Date(i.created_at) > new Date(d.created_at))
+        if (!mine.length) continue
+        try {
+          const { ttl, ...message } = messageFor(mine)
+          await sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, JSON.stringify(message), { TTL: ttl, timeout: 10000, vapidDetails })
+          total.sent++
+        } catch (e: any) {
+          if (e?.statusCode === 404 || e?.statusCode === 410) { gone.push(d.id); total.removed++; continue }
+          total.failed++
+          console.error('Phone message not sent:', new URL(d.endpoint).hostname, e?.statusCode || '', e?.message)
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: 20 }, work))
+    if (gone.length) await sql`delete from push_subscriptions where id = any(${gone}::uuid[])`
+  } catch (e: any) { console.error('Phone messages stopped:', e?.message) }
+  return total
 }
