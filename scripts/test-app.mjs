@@ -16,21 +16,21 @@ const run = async (query, params = []) => {
 
 const day = 864e5, at = (d) => new Date(Date.now() + d * day).toISOString()
 const listings = [
-  // title, type, organiser, offer, days left, status, audience, days since published
-  ['Open Grant for Student Founders', 'Grant', 'Partner foundation', 'Up to N1,000,000', 9, 'published', 'startup', 6],
-  ['Backend Developer Internship', 'Internship', 'Partner fintech company', 'N150,000 a month', 12, 'published', 'developer', 5],
+  // title, type, organiser, offer, days left, status, audience, days since published, sector (one long name, to test the filters)
+  ['Open Grant for Student Founders', 'Grant', 'Partner foundation', 'Up to N1,000,000', 9, 'published', 'startup', 6, 'Climate and renewable energy'],
+  ['Backend Developer Internship', 'Internship', 'Partner fintech company', 'N150,000 a month', 12, 'published', 'developer', 5, 'Financial services'],
   ['Campus Pitch Night', 'Competition', 'Collective Labs', 'N400,000 prize', 1.5, 'published', 'both', 4],
-  ['Seed Accelerator, Cohort 3', 'Accelerator', 'Partner accelerator', 'Mentorship and cloud credits', 20, 'published', 'startup', 3],
+  ['Seed Accelerator, Cohort 3', 'Accelerator', 'Partner accelerator', 'Mentorship and cloud credits', 20, 'published', 'startup', 3, 'AgriTech'],
   ['Open Source Weekend', 'Event', 'Collective Labs', 'Two days of building with mentors', 5, 'published', 'developer', 2],
   ['Founder Office Hours', 'Other', 'Collective Labs', 'Free 30-minute sessions', 30, 'published', 'both', 1],
   ['Closed Early Grant', 'Grant', 'Partner foundation', 'N200,000', 15, 'closed', 'both', 10],
   ['Past Hackathon', 'Competition', 'Collective Labs', 'N300,000 prize pool', -3, 'published', 'both', 20],
   ['Draft Grant', 'Grant', 'Partner foundation', 'N100,000', 25, 'draft', 'both', null],
 ]
-for (const [i, [title, type, organiser, offer, left, status, audience, age]] of listings.entries()) {
-  await run(`insert into opportunities (title, type, organiser, offer, eligibility, description, deadline, external_url, status, audience, created_at, published_at)
-    values ($1,$2,$3,$4,'Any Nile University student','A sample listing for testing.',$5,$6,$7,$8,$9,$10)`,
-  [title, type, organiser, offer, at(left), `https://forms.gle/open${i + 1}`, status, audience, at(-(age ?? 1)), age == null ? null : at(-age)])
+for (const [i, [title, type, organiser, offer, left, status, audience, age, sector]] of listings.entries()) {
+  await run(`insert into opportunities (title, type, organiser, offer, eligibility, description, deadline, external_url, status, audience, created_at, published_at, sectors)
+    values ($1,$2,$3,$4,'Any Nile University student','A sample listing for testing.',$5,$6,$7,$8,$9,$10,array_remove(array[$11::text], null))`,
+  [title, type, organiser, offer, at(left), `https://forms.gle/open${i + 1}`, status, audience, at(-(age ?? 1)), age == null ? null : at(-age), sector ?? null])
 }
 await run('insert into admins (email, password_hash) values ($1, $2)', ['exec@test.local', bcrypt.hashSync('test-password-1', 4)])
 // An account from before the startup or developer question

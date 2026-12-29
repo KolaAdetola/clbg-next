@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
 import { currentStudent } from '@/lib/auth'
@@ -25,7 +26,11 @@ export default async function Account() {
           {details.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[13px] text-[#596277]">{k}</dt><dd className="m-0 font-semibold [overflow-wrap:anywhere]">{v}</dd></div>)}
         </dl>
         <div className="py-6 md:py-8"><KindSetting kind={me.kind} /></div>
-        <div className="flex flex-wrap items-start gap-2 py-6 md:py-8"><SignOutButton /><DeleteAccount /></div>
+        <div className="flex flex-wrap items-start gap-2 py-6 md:py-8">
+          {/* md and up: this link is in the profile menu */}
+          <Link href="/" className="btn btn-ghost md:hidden">View public site</Link>
+          <SignOutButton /><DeleteAccount />
+        </div>
       </div>
     </>
   )

@@ -70,7 +70,7 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All', 
   }
 
   const title = showClosed ? 'All opportunities' : 'Open now'
-  const pillSelect = 'min-h-[44px] !w-full !rounded-full !px-4 !py-2 md:!w-auto mouse:min-h-[40px] md:!px-3.5 md:!py-2 md:!text-[13.5px]'
+  const pillSelect = 'min-h-[44px] !w-full !rounded-full !px-4 !py-2 md:!w-auto mouse:min-h-[40px] md:max-w-full md:!px-3.5 md:!py-2 md:!text-[13.5px]'
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
@@ -108,7 +108,7 @@ export default function BoardClient({ list, initialQ = '', initialType = 'All', 
           Filters{active > 0 && <span className="ml-2 grid h-5 min-w-5 place-items-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-white">{active}</span>}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className={'ml-1.5 transition-transform duration-200 ' + (filtersOpen ? 'rotate-180' : '')}><path d="M6 9l6 6 6-6" /></svg>
         </button>
-        <div id="board-filters" className={(filtersOpen ? 'grid' : 'hidden') + ' grid-cols-1 gap-2 rounded-[14px] border border-line bg-white p-3 md:flex md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none'}>
+        <div id="board-filters" className={(filtersOpen ? 'grid' : 'hidden') + ' grid-cols-1 gap-2 rounded-[14px] border border-line bg-white p-3 md:flex md:min-w-0 md:flex-wrap md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none'}>
           {sectors.length > 0 && <select aria-label="Sector" className={pillSelect} value={sector} onChange={(e) => setSector(e.target.value)}><option value="All">All sectors</option>{sectors.map((s) => <option key={s}>{s}</option>)}</select>}
           <select aria-label="Stage" className={pillSelect} value={stage} onChange={(e) => setStage(e.target.value)}><option value="All">All stages</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
           <button type="button" aria-pressed={showClosed} className={'chip justify-center md:justify-start ' + (showClosed ? 'chip-on' : '')} onClick={() => setShowClosed(!showClosed)}>Show closed</button>

@@ -21,7 +21,7 @@ In the owner's words: "when visitors come in they see the one on the landing pag
 
 The same frame execs have: a sidebar that folds to icons, a white top bar, and tabs along the bottom on phones.
 
-- **Navigation:** Home, Opportunities, Account. The bell, search and a profile menu are in the top bar.
+- **Navigation:** Home, Opportunities, Account. The bell, search and a profile menu are in the top bar. Phones have no room for the menu, so there Account has the public site link and sign out.
 - **Search** finds open listings only. It never shows drafts, and nothing from the exec side appears.
 - **No public top bar, WhatsApp strip or footer** inside the dashboard. The "Are you a startup or a developer?" strip still shows until it is answered.
 
