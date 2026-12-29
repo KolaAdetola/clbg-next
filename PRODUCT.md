@@ -32,7 +32,7 @@ Every opportunity is checked by Collective Labs, the list is made for Nile Unive
 - Students mostly arrive from WhatsApp, on a phone, by tapping a share link or scanning the QR code on a flier.
 - Applications happen on the organiser's own page (for example a Google Form). Browsing is open to everyone; applying needs a free account. The product records who opened which application and when, then sends them to the organiser. That shows they opened it, not that they submitted it, so the product asks them how it went.
 - Execs share on phones through the share sheet (flier and message together). On a computer, the flier downloads and the message is copied to paste as the caption, because WhatsApp links can't attach images.
-- Opportunities come in by hand or as bulk imports (.xlsx, .csv, .md), which land as drafts for review.
+- Opportunities come in by hand or as bulk imports (.xlsx, .csv, .md), which land as drafts for review. Execs publish them one by one or several at once.
 
 ## Capabilities and Constraints
 
@@ -41,6 +41,8 @@ Every opportunity is checked by Collective Labs, the list is made for Nile Unive
 - Student dashboard, in the same frame as the admin: `/account` Home (their next deadline, applications to tell us about, picks); `/account/opportunities` their own board, where they browse and track (Browse shows their status on each listing, My applications lists everything they opened or asked for help with); `/account/settings` Account; `/account/notifications` from the bell. Signed-in students are sent here from `/opportunities`, and see `/o/[id]` inside it. Visitors keep the public pages.
 - Admin pages: `/admin` Deadlines; `/admin/opportunities` (post, edit, open/close, delete, copy link); `/admin/import`; `/admin/flier/[id]` flier and message studio with New opportunity and Deadline reminder modes, Navy, Crimson, Light and Gold frame themes, and a QR code for the listing page on every flier; `/admin/applicants` everyone who opened an application or asked for help.
 - Follow-up: three days after someone opens an application, the bell asks how it went (Submitted, Stuck, Didn't apply). Home in their dashboard asks too, and they can answer sooner in My applications. Stuck becomes a request for help.
+- Phone notifications, for people who turn them on: a new opportunity for their type when it is published, and once a day "How did it go?" and deadlines within 2 days. They always match the bell, and nothing is sent twice. The browser's question appears only after a tap. On iPhones the site must be on the home screen first, so those steps are shown instead.
+- Home screen app: opens at the student dashboard. It needs a connection and keeps no copy of any page.
 - Opportunity fields: title, type, who it is for (startups, developers or both), organiser, offer (what winning is worth), eligibility, deadline, external link, sectors, stages, description, status (draft, published, closed).
 - Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
 - The public site has no links to the admin. `/admin/*` needs an exec login.
@@ -61,6 +63,6 @@ Every opportunity is checked by Collective Labs, the list is made for Nile Unive
 
 1. The deadline comes first. Always show how long is left, in Lagos time.
 2. Phone and WhatsApp first: most students arrive from a shared flier, so the board and details pages must work well on phones.
-3. People apply on the organiser's page. Make Apply and who can apply clear. Collect only what is needed to follow up, say plainly what is recorded, and let people delete their account and everything in it.
+3. People apply on the organiser's page. Make Apply and who can apply clear. Collect only what is needed to follow up, say plainly what is recorded, and let people delete their account and everything in it. Send few phone messages: one per person per day at most from the daily job, and one each time execs publish.
 4. Sharing should take execs one step: one flier and one ready message, sent together. Both always link to the listing page, never straight to the outside form.
 5. Only Collective Labs-checked opportunities are shown, and drafts stay hidden until an exec publishes them.

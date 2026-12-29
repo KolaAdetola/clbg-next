@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import sharp from 'sharp'
@@ -43,6 +44,15 @@ function worker() {
   const fire = async (type: string, event: any) => { let wait: any; on[type]({ ...event, waitUntil: (p: any) => { wait = p } }); await wait }
   return { on, shown, opened, windows, fire }
 }
+
+it('npm run push:keys prints the three values to add, new each time', () => {
+  const run = () => Object.fromEntries(execFileSync(process.execPath, ['scripts/push-keys.mjs'], { encoding: 'utf8' }).split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => l.split(/=(.*)/).slice(0, 2)))
+  const a = run(), b = run()
+  expect(Object.keys(a)).toEqual(['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'CRON_SECRET'])
+  expect([a.VAPID_PUBLIC_KEY.length, a.VAPID_PRIVATE_KEY.length]).toEqual([87, 43])
+  expect(a.CRON_SECRET).toMatch(/^[\w-]{43}$/)
+  for (const k of Object.keys(a)) expect(a[k]).not.toBe(b[k])
+})
 
 describe('the service worker', () => {
   let w: ReturnType<typeof worker>

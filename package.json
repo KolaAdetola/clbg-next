@@ -8,6 +8,7 @@
     "start": "next start",
     "db:setup": "node --env-file=.env.local scripts/setup-db.mjs",
     "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
+    "push:keys": "node scripts/push-keys.mjs",
     "test": "node scripts/test.mjs",
     "test:app": "node scripts/test-app.mjs"
   },

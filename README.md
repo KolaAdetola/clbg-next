@@ -8,7 +8,7 @@ A standalone Collective Labs product with three jobs:
 Browsing is open to everyone. Applying happens on the organiser's own page (for example a Google Form) and needs a free account: the app records who opened which application and when, then sends them on. A record means they opened it, not that they submitted it. Anyone signed in can also press **Get help from Collective Labs** on a listing. Both show up for admins under **Applicants**.
 
 ## Stack
-Next.js 15 (App Router, TypeScript) | Tailwind CSS 3 | Neon serverless Postgres (`@neondatabase/serverless`) | admin login with bcrypt-hashed passwords and a signed cookie (`jose`) | server actions for all writes.
+Next.js 15 (App Router, TypeScript) | Tailwind CSS 3 | Neon serverless Postgres (`@neondatabase/serverless`) | admin login with bcrypt-hashed passwords and a signed cookie (`jose`) | phone notifications with `web-push` and one daily Vercel Cron job | server actions for all writes.
 All database access happens on the server, so the database URL never reaches the browser.
 
 ## Try it now (demo mode)
@@ -25,13 +25,22 @@ With no `DATABASE_URL`, sample data is kept in `.data/demo.json` and the admin n
    - `AUTH_SECRET` (run `openssl rand -base64 32`)
    - `NEXT_PUBLIC_SITE_URL` (your final address, printed on share links)
 3. Create the tables: `npm run db:setup` (or paste `db/schema.sql` into the Neon SQL Editor). It is safe to run again after an update: tables and columns are added only if they are missing, so existing rows are kept.
-   **Run `npm run db:setup` before deploying this version.** It adds the columns and tables that sign-up and apply tracking need.
+   **Run `npm run db:setup` before deploying this version.** It adds what phone notifications need. Without it the Notifications page fails.
 4. Create each exec's login (min 10 characters):
    ```bash
    npm run admin:create -- you@example.com 'a-strong-password'
    ```
    Run it again for each exec. Running it for an existing email resets that password.
-5. Deploy to Vercel: import the repo and add the same three environment variables. No other setup needed. `NEXT_PUBLIC_SITE_URL` must be your real address: every WhatsApp message, flier and QR code uses it.
+5. Deploy to Vercel: import the repo and add the same three environment variables. `NEXT_PUBLIC_SITE_URL` must be your real `https://` address: every WhatsApp message, flier and QR code uses it.
+6. **Phone notifications:** run `npm run push:keys` once and add what it prints on Vercel, for **Production only**, so a preview can never message real people:
+
+   | Variable | What it is |
+   |---|---|
+   | `VAPID_PUBLIC_KEY` | Tells phones who is sending. Not secret |
+   | `VAPID_PRIVATE_KEY` | Signs every message. Secret |
+   | `CRON_SECRET` | Lets Vercel start the daily job, and nobody else. Secret |
+
+   Do not change the VAPID keys later: every phone would have to turn notifications on again. Settle the web address before you invite people to add the app, because home screen apps and permissions do not move to a new one. Until the keys are there, "Turn on notifications" is hidden and nothing is sent.
 
 ## Tests
 ```bash
@@ -43,8 +52,8 @@ Neither one reads `DATABASE_URL`, and both refuse to connect to Neon, so the liv
 ## Pages
 - `/` public board with deadline countdowns, type/sector/stage filters and search, plus "Picked for you" for people who are signed in
 - `/opportunities` the full board for visitors (signed-in students are sent to `/account/opportunities`) | `/o/[id]` details page with live countdown, Apply now and Get help from Collective Labs | `/o/[id]/apply` records that a signed-in person opened the application, then sends them to the listing's saved link
-- `/account` the student dashboard: Home (next deadline, "How did it go?" questions, picks) | `/account/opportunities` their own board: Browse, and My applications at `?view=mine` | `/account/settings` Account | `/account/sign-in`, `/account/sign-up` | `/account/welcome` one question after sign-up: startup or developer | `/account/notifications` what the bell opens | `/account/reset/[token]` one-time set-password link
-- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (everyone who opened an application or asked for help, and totals by opportunity)
+- `/account` the student dashboard: Home (next deadline, "How did it go?" questions, picks) | `/account/opportunities` their own board: Browse, and My applications at `?view=mine` | `/account/settings` Account | `/account/sign-in`, `/account/sign-up` | `/account/welcome` one question after sign-up: startup or developer | `/account/notify` then "Turn on notifications", which can be skipped | `/account/notifications` what the bell opens | `/account/reset/[token]` one-time set-password link
+- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link, publish several drafts at once) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (everyone who opened an application or asked for help, and totals by opportunity)
 
 ## Accounts and applicant tracking
 Needs `DATABASE_URL`: in demo mode these pages show a short note instead, because demo mode lets anyone into the admin area, and Apply now goes straight to the organiser.
@@ -55,6 +64,16 @@ Needs `DATABASE_URL`: in demo mode these pages show a short note instead, becaus
 - **Applicants** (admins): see who opened what, when, and how it went. Filter by answer, startup or developer, opportunity, help stage and help needed, or switch to totals by opportunity. For requests, set the stage (New, Helping, Submitted, Won, Not selected), the assigned exec and private notes. Students never see notes or the assigned exec. Message on WhatsApp, add a person by hand, download a CSV.
 - **Forgotten passwords:** confirm the person on their saved WhatsApp number, then make a one-time link on their record (it works once, for 1 hour) and send it on WhatsApp. People added by hand use the same link to set their first password.
 - **Sessions** carry a role. Admins and students have separate cookies, and admin pages, server actions and the CSV download accept only an admin session, so a student can never reach `/admin`. Sessions from before this change carry no role, so admins sign in once more.
+
+## Phone notifications
+Phone messages come from the bell: anything sent to a phone is also in the bell, and nothing is sent twice.
+- **When something is sent.** Publishing a listing for the first time tells the people it is for, once. Editing, closing or publishing it again sends nothing. **Publish drafts** on `/admin/opportunities` publishes several together and sends each person one message. Once a day, a job sends "How did it go?" and deadlines that are 2 days away or less, as one message per person. Moving a deadline later reminds people again before the new one.
+- **The daily job** is `/api/daily`, set in `vercel.json` for 08:00 UTC (09:00 in Lagos). On Vercel's free plan it can start at any time in that hour. It only answers requests that carry `CRON_SECRET`.
+- **Turning it on.** People are asked after sign-up, on Home and in Account. The browser's own question appears only when they tap the button. iPhones and iPads need iOS 16.4 or later and the site added to the home screen first, so they see those steps instead.
+- **What is stored** for each device: the address and two keys its browser gives out for messages, and whose it is. It is removed when they turn it off, sign out, delete their account or someone else signs in there, and when the push service says the device is gone.
+- **If sending fails**, publishing still works, the problem is in the Vercel logs, and the item stays in the bell. It is not sent again.
+- **Home screen app:** `src/app/manifest.ts` and `public/sw.js`. The service worker only shows messages. It keeps no pages, so nothing signed-in is stored and the app needs a connection.
+- **Icons** are made from `public/logo.png` by `node scripts/make-icons.mjs`. The logo is 80 by 80, so the largest icons look a little soft. Put in one of 512 pixels or more and run it again.
 
 ## Sharing to WhatsApp
 WhatsApp links cannot attach images. On a phone, **Share flier + message** opens the share sheet with both, so choose WhatsApp and then the group. On a computer it downloads the flier and copies the message to paste as the caption.
