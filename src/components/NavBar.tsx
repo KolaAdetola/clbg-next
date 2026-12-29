@@ -5,11 +5,11 @@ import { useLayoutEffect, useRef } from 'react'
 import type { HeaderStudent } from './Header'
 import Bell from './Bell'
 import MobileMenu from './MobileMenu'
-import { Logo } from './AdminTopBar'
+import { Logo } from './TopBar'
 import { SECTIONS, SectionLink, useCurrentSection, type Section } from './SectionLink'
 
 // Public top bar: links to the home page sections, then "Browse opportunities" (the full board at /opportunities).
-// Below lg the links and the button move into the menu. Signed-in admin pages render their own shell, so this bar steps aside there.
+// Below lg the links and the button move into the menu. The exec and student dashboards have their own top bar, so this one steps aside there.
 // `deadlines` is false when nothing is open: the home page then has no Deadlines section, so the link goes too.
 export default function NavBar({ email, demo, deadlines, student }: { email: string | null; demo: boolean; deadlines: boolean; student: HeaderStudent | null }) {
   const p = usePathname()
@@ -32,8 +32,7 @@ export default function NavBar({ email, demo, deadlines, student }: { email: str
         </Link>
         <NavLinks sections={sections} current={current} home={home} go={go} />
         <div className="ml-auto flex items-center gap-1 lg:gap-1.5">
-          {student && <Link href="/account" aria-current={p === '/account' ? 'page' : undefined}
-            className={'hidden min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium transition-colors hover:text-navy lg:flex ' + (p === '/account' ? 'text-navy' : 'text-muted')}>My applications</Link>}
+          {student && <Link href="/account" className="hidden min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium text-muted transition-colors hover:text-navy lg:flex">My dashboard</Link>}
           {signIn && <Link href={signIn} className="hidden min-h-[44px] items-center rounded-lg px-3 text-[14.5px] font-medium text-muted transition-colors hover:text-navy lg:flex">Sign in</Link>}
           {student && <Bell unread={student.unread} />}
           <Link href="/opportunities" aria-current={p === '/opportunities' ? 'page' : undefined} className="btn max-lg:hidden">Browse opportunities</Link>

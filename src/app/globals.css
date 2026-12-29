@@ -101,6 +101,11 @@
     .sheet { position: fixed; inset: 0; z-index: 50; overflow-y: auto; overscroll-behavior: contain; border-radius: 0 !important; border: 0 !important; padding-top: calc(20px + env(safe-area-inset-top)); }
     .sheet-foot { position: sticky; bottom: 0; margin: 24px -20px 0; padding: 12px 20px calc(16px + var(--safe-b)); background: #0F1830; border-top: 1px solid #1F2A4D; }
   }
+  /* The public top bar and footer. They step aside while a student's dashboard (StudentShell) is on the page, so signing
+     in or out never shows two top bars. On a listing the apply bar takes the place of the dashboard's phone tabs. */
+  .site-chrome { display: contents; }
+  body:has(.student-frame) .site-chrome { display: none; }
+  @media (max-width: 767.98px) { body:has(.apply-bar) .student-frame .tabbar { display: none; } }
   .tnum { font-variant-numeric: tabular-nums; }
   /* skeleton placeholders for loading.tsx (the shimmer stops under prefers-reduced-motion) */
   .skel { @apply rounded-lg; background: linear-gradient(90deg, #ECEEF3 0%, #F5F6F9 45%, #ECEEF3 90%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }

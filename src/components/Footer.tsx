@@ -5,7 +5,7 @@ import { WHATSAPP_URL, CONTACT_EMAIL } from '@/lib/community'
 const colTitle = 'text-[11px] font-bold uppercase tracking-[.18em] text-muted'
 const colLink = 'inline-flex min-h-[44px] items-center text-[14px] text-navy transition-colors hover:text-crimson mouse:min-h-[30px]'
 
-export default function Footer() {
+export default function Footer({ student = false }: { student?: boolean }) {
   return (
     <footer className="mt-10 border-t border-line text-navy md:mt-14">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-12 md:py-16">
@@ -36,7 +36,7 @@ export default function Footer() {
           <h2 className={colTitle}>Collective Labs</h2>
           <ul className="mt-4">
             <li><Link href="/#how" className={colLink}>How it works</Link></li>
-            <li><Link href="/account" className={colLink}>Sign in</Link></li>
+            <li><Link href="/account" className={colLink}>{student ? 'My dashboard' : 'Sign in'}</Link></li>
             <li className="flex min-h-[44px] items-center text-[14px] text-muted mouse:min-h-[30px]">Nile University of Nigeria</li>
           </ul>
         </div>

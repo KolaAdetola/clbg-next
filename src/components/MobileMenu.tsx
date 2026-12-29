@@ -67,7 +67,7 @@ export default function MobileMenu({ panel, email, demo, sections = [], current 
             {sections.map((s) => (
               <SectionLink key={s.id} id={s.id} home={home} onClick={tap(s.id)} className={item(current === s.id)} aria-current={current === s.id ? 'location' : undefined}>{s.label} <Chevron /></SectionLink>
             ))}
-            {student && <Link href="/account" onClick={close} className={item(pathname === '/account')} aria-current={pathname === '/account' ? 'page' : undefined}>My applications <Chevron /></Link>}
+            {student && <Link href="/account" onClick={close} className={item()}>My dashboard <Chevron /></Link>}
             {signIn && <Link href={signIn} onClick={close} className={item()}>Sign in <Chevron /></Link>}
             <Link href="/opportunities" onClick={close} aria-current={pathname === '/opportunities' ? 'page' : undefined}
               className="mt-2 flex min-h-[52px] w-full items-center justify-center rounded-xl bg-crimson px-4 text-base font-semibold text-white transition-colors active:bg-crimson-dark">Browse opportunities</Link>

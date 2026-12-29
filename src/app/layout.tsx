@@ -32,9 +32,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <Header email={session?.email ?? null} demo={!hasDb} deadlines={deadlines} student={me ? { ready: isReady(me), unread } : null} />
+        <div className="site-chrome"><Header email={session?.email ?? null} demo={!hasDb} deadlines={deadlines} student={me ? { ready: isReady(me), unread } : null} /></div>
         {children}
-        <PublicOnly><Footer /></PublicOnly>
+        <div className="site-chrome"><PublicOnly><Footer student={!!me} /></PublicOnly></div>
       </body>
     </html>
   )

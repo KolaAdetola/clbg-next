@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import { hasDb } from '@/lib/db'
 import { currentStudent, isReady } from '@/lib/auth'
 import { myApplications } from '@/lib/applicants'
-import { showWhatsapp } from '@/lib/people'
 import { trackLabel } from '@/lib/track'
 import { fmtDate, isClosed, savedLink } from '@/lib/util'
 import DeadlinePill from '@/components/DeadlinePill'
@@ -12,8 +11,7 @@ import ApplyButton from '@/components/ApplyButton'
 import AuthCard from '@/components/AuthCard'
 import HowDidItGo from '@/components/HowDidItGo'
 import NeedsDb from '@/components/NeedsDb'
-import { KindSetting } from '@/components/KindPicker'
-import { MarkSubmitted, SignOutButton, DeleteAccount } from '@/components/MyApplicationsClient'
+import { MarkSubmitted } from '@/components/MyApplicationsClient'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'My applications | Collective Labs Opportunities' }
@@ -25,7 +23,7 @@ export default async function MyApplications({ searchParams }: { searchParams: P
   const list = await myApplications(me.id)
   const sent = (await searchParams).sent === '1'
   return (
-    <main className="wrap pb-10 pt-4 md:pt-6">
+    <>
       <div className="card px-5 pb-8 pt-8 sm:px-8 md:px-12 md:pb-12 md:pt-12">
         <h1 className="font-extrabold tracking-[-.03em] [font-size:clamp(30px,4.6vw,46px)]">My applications</h1>
         <p className="mt-2 text-muted">Applications you opened and ones you asked Collective Labs to help with. Open ones come first.</p>
@@ -67,16 +65,6 @@ export default async function MyApplications({ searchParams }: { searchParams: P
         )}
       </div>
 
-      <section aria-labelledby="acct" className="card mt-4 px-5 py-8 sm:px-8 md:mt-6 md:px-12">
-        <h2 id="acct" className="text-[22px] font-extrabold">Your account</h2>
-        <dl className="m-0 mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-3">
-          <div><dt className="text-[13px] text-[#596277]">Name</dt><dd className="m-0 font-semibold">{me.name}</dd></div>
-          <div className="min-w-0"><dt className="text-[13px] text-[#596277]">Email</dt><dd className="m-0 truncate font-semibold">{me.email}</dd></div>
-          <div><dt className="text-[13px] text-[#596277]">WhatsApp</dt><dd className="m-0 font-semibold">{showWhatsapp(me.whatsapp) || 'Not given'}</dd></div>
-        </dl>
-        <div className="mt-6"><KindSetting kind={me.kind} /></div>
-        <div className="mt-4 flex flex-wrap items-start gap-2"><SignOutButton /><DeleteAccount /></div>
-      </section>
-    </main>
+    </>
   )
 }

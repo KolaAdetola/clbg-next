@@ -16,7 +16,7 @@ export default function NotificationList({ items, kind }: { items: Notification[
   const [fresh] = useState(() => new Set(items.filter((n) => !n.read_at).map((n) => n.id)))
   useEffect(() => { if (fresh.size) markReadAction().then(() => router.refresh()).catch(() => {}) }, [fresh, router])
   return (
-    <ul className="m-0 mt-8 list-none divide-y divide-line border-y border-line p-0">
+    <ul className="m-0 list-none divide-y divide-line p-0">
       {items.map((n) => {
         const open = !isClosed({ status: n.opp_status, deadline: n.deadline })
         const closes = open ? `Closes ${day(n.deadline)}.` : 'This one has closed.'
