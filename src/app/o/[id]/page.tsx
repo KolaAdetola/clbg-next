@@ -26,18 +26,21 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
     : !me ? 'You need a free account to apply.'
     : opened ? `You opened this application on ${fmtDate(opened.clicked_at, { year: undefined })}.`
     : "Apply now opens the organiser's page."
+  // inside the dashboard the sidebar takes some of the width, so the two columns start later and tablets get the apply panel first
+  const board = me ? '/account/opportunities' : '/opportunities'
+  const cols = me ? 'lg:grid-cols-[1.6fr_1fr]' : 'md:grid-cols-[1.6fr_1fr]', side = me ? 'md:max-lg:order-first lg:sticky lg:top-[92px]' : 'md:sticky md:top-[92px]'
   const seen = me && 'Collective Labs can see that you opened it, not what you send.'
   return (
-    <main>
+    <main className={me ? 'pb-6 md:pb-8' : undefined}>
       <section className="wrap pt-4 md:pt-6">
         <div className="card px-5 pb-10 pt-7 sm:px-8 md:px-12 md:pb-12">
-          <Link href="/opportunities" className="-mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-muted hover:text-navy">&larr; All opportunities</Link>
+          <Link href={board} className="-mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-muted hover:text-navy">&larr; All opportunities</Link>
           <div className="mb-3 mt-1.5 flex flex-wrap items-center gap-2.5"><span className="tag">{o.type}</span><DeadlinePill o={{ deadline: o.deadline, status: o.status }} /></div>
           <h1 className="max-w-[22ch] [font-size:clamp(30px,4.6vw,46px)] font-extrabold tracking-[-.03em]">{o.title}</h1>
           {o.organiser && <p className="mt-3 text-base text-muted">by {o.organiser}</p>}
         </div>
       </section>
-      <div className="wrap mt-4 grid gap-4 md:mt-6 md:grid-cols-[1.6fr_1fr] md:gap-6">
+      <div className={`wrap mt-4 grid gap-4 md:mt-6 ${cols} md:gap-6`}>
         <div className="grid content-start gap-4 md:gap-6">
           {o.description && <p className="panel m-0 whitespace-pre-wrap text-[17.5px] leading-[1.7] text-[#27304a] md:p-8">{o.description}</p>}
           <dl className="panel m-0 grid gap-5 md:p-8">
@@ -52,9 +55,9 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           {!closed && ok && <div className="panel md:hidden"><ApplyNote about={about} seen={seen} opened={!!opened} /><GetHelp id={o.id} /></div>}
         </div>
         {/* on phones an open opportunity uses the sticky apply bar below instead of this panel */}
-        <aside className={'panel self-start md:sticky md:top-[92px] ' + (!closed && ok ? 'max-md:hidden' : '')}>
+        <aside className={`panel self-start ${side} ` + (!closed && ok ? 'max-md:hidden' : '')}>
           {closed ? (
-            <><h3 className="text-lg font-bold">Closed</h3><p className="text-muted">This one is no longer open. <Link href="/opportunities" className="inline-flex min-h-[44px] items-center font-semibold text-crimson">Browse open opportunities</Link></p></>
+            <><h3 className="text-lg font-bold">Closed</h3><p className="text-muted">This one is no longer open. <Link href={board} className="inline-flex min-h-[44px] items-center font-semibold text-crimson">Browse open opportunities</Link></p></>
           ) : (
             <>
               <span className="kicker mb-3 block">Time left to apply</span>
