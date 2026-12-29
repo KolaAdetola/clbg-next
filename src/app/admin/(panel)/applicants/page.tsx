@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { hasDb, listOpportunities } from '@/lib/db'
 import { listApplicants, opportunityCounts, type Applicant } from '@/lib/applicants'
-import { ANSWERS, STAGES_APPLICANT, answerLabel, answerTone, isKind, kindLabel, stageTone, whatsappTo } from '@/lib/people'
+import { ANSWERS, STAGES_APPLICANT, answerLabel, answerTone, initials, isKind, kindLabel, messageLabel, stageTone, whatsappTo } from '@/lib/people'
 import { fmtDate } from '@/lib/util'
 import PageBand from '@/components/PageBand'
 import EmptyState from '@/components/EmptyState'
@@ -76,29 +76,47 @@ export default async function Applicants({ searchParams }: { searchParams: SP })
         </nav>
       </div>
       {!list.length ? <Nobody filtered={filtered} /> : (
-        <div className="tablewrap"><table>
-          <thead><tr><th>Person</th><th>Type</th><th>Opportunity</th><th>Opened</th><th>Answer</th><th>Help stage</th><th><span className="sr-only">Message</span></th></tr></thead>
-          <tbody>{list.map((a) => {
-            const wa = whatsappTo(a)
-            return (
-              <tr key={a.id}>
-                <td className="cell-main xl:max-w-[220px]">
-                  <Link href={`/admin/applicants/${a.id}`} className="inline-flex min-h-[44px] max-w-full items-center font-semibold text-navy hover:underline"><span className="truncate">{a.name}</span></Link>
-                  {a.team_name && <span className="-mt-2 block truncate text-[13px] text-[#596277]">{a.team_name}</span>}
-                </td>
-                <td data-label="Type">{kindLabel(a.kind)}</td>
-                <td className="max-xl:basis-full max-xl:font-medium xl:max-w-[260px]">{a.title}</td>
-                <td data-label="Opened" className="whitespace-nowrap">{a.clicked_at ? day(a.clicked_at) : 'Not opened'}</td>
-                <td data-label="Answer">{a.answer || a.clicked_at ? <span className={'pill ' + (a.answer ? answerTone[a.answer] : '')}>{answerLabel(a.answer)}</span> : 'Not asked'}</td>
-                <td data-label="Help stage">{a.stage ? <span className={`pill ${stageTone[a.stage] || ''}`}>{a.stage}</span> : 'Not asked for'}{a.assigned_email && <span className="ml-2 text-[13px] text-[#596277] xl:ml-0 xl:mt-1 xl:block">{a.assigned_email.split('@')[0]}</span>}</td>
-                {/* people added by hand may have no number */}
-                <td className={'cell-actions xl:text-right ' + (wa ? '' : 'max-xl:hidden')}>{wa && <a className="btn btn-sm btn-ghost max-xl:w-full" href={wa} target="_blank" rel="noreferrer" aria-label={`Message ${a.name} on WhatsApp`}>WhatsApp</a>}</td>
-              </tr>
-            )
-          })}</tbody>
-        </table></div>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] gap-3 p-0">{list.map((a) => <ApplicantCard key={a.id} a={a} />)}</ul>
       )}
     </>
+  )
+}
+
+function ApplicantCard({ a }: { a: Applicant }) {
+  const wa = whatsappTo(a)
+  return (
+    <li className="card flex min-w-0 flex-col p-4">
+      <div className="flex items-center justify-between gap-3">
+        <Link href={`/admin/applicants/${a.id}`} className="group flex min-h-[44px] min-w-0 items-center gap-3 rounded-[10px]">
+          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-off font-head text-[13px] font-bold text-navy ring-1 ring-line">{initials(a.name)}</span>
+          <span className="min-w-0 leading-snug">
+            <span className="line-clamp-2 font-semibold text-navy [overflow-wrap:anywhere] group-hover:underline">{a.name}</span>
+            <span className="mt-0.5 flex text-[13px] text-[#596277]">
+              {a.team_name && <><span className="truncate">{a.team_name}</span><span className="shrink-0 whitespace-pre"> · </span></>}
+              <span className="shrink-0">{a.kind ? kindLabel(a.kind) : 'Type not given'}</span>
+            </span>
+          </span>
+        </Link>
+        <span className={'pill shrink-0 ' + (a.answer ? answerTone[a.answer] : '')}>{a.answer || a.clicked_at ? answerLabel(a.answer) : 'Not asked'}</span>
+      </div>
+      <div className="mt-3 flex flex-1 flex-col border-t border-line pt-3 text-[13px] text-[#596277]">
+        <p className="m-0 line-clamp-2 text-[14.5px] font-medium leading-snug text-navy [overflow-wrap:anywhere]">{a.title}</p>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-1.5">
+          <div className="min-w-0">
+            <p className="m-0">{a.clicked_at ? `Clicked Apply ${day(a.clicked_at)}` : 'Has not clicked Apply'}</p>
+            {a.stage && (
+              <p className="m-0 mt-1.5 flex items-center gap-2">
+                <span className={`pill shrink-0 ${stageTone[a.stage] || ''}`}><span className="sr-only">Help stage: </span>{a.stage}</span>
+                {a.assigned_email && <span className="truncate"><span className="sr-only">Assigned to </span>{a.assigned_email.split('@')[0]}</span>}
+              </p>
+            )}
+          </div>
+          {/* people added by hand may have no number */}
+          {wa ? <a className="btn btn-sm btn-ghost shrink-0" href={wa} target="_blank" rel="noreferrer" aria-label={`${messageLabel(a)}: message ${a.name} on WhatsApp`}>{messageLabel(a)}</a>
+            : <span className="shrink-0">No WhatsApp number</span>}
+        </div>
+      </div>
+    </li>
   )
 }
 

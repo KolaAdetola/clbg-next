@@ -120,7 +120,7 @@ const ALIASES = {
   description: ['description', 'details', 'about', 'summary'],
 }
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim()
-const keyFor = (h) => { const n = norm(h); return Object.keys(ALIASES).find((k) => ALIASES[k].includes(n)) }
+export const keyFor = (h) => { const n = norm(h); return Object.keys(ALIASES).find((k) => ALIASES[k].includes(n)) }
 
 // Every imported deadline becomes 23:59 Lagos time on its calendar date, whatever the browser's time zone.
 // Returns an ISO string, or null if the value is not a real date.
@@ -128,14 +128,22 @@ export function parseDeadline(v: any): string | null {
   if (v == null || v === '') return null
   // Excel date cells arrive as Dates at midnight UTC, so read the UTC calendar date
   if (v instanceof Date) return isNaN(v.getTime()) ? null : lagosEnd(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate())
-  const s = String(v).trim()
-  let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/) // dd/mm/yyyy (Nigerian format)
-  if (m) return lagosEnd(+m[3], +m[2], +m[1])
-  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T ])/) // yyyy-mm-dd
+  const s = String(v).trim().toLowerCase().replace(TIME, '').replace(/(\d)(?:st|nd|rd|th)\b/, '$1')
+  let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})$/) // dd/mm/yyyy (Nigerian format)
+  if (m) return lagosEnd(year(m[3]), +m[2], +m[1])
+  m = s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/) // yyyy-mm-dd
   if (m) return lagosEnd(+m[1], +m[2], +m[3])
-  const d = new Date(s) // other written dates, e.g. "31 January 2027": take the date as written
-  return isNaN(d.getTime()) ? null : lagosEnd(d.getFullYear(), d.getMonth() + 1, d.getDate())
+  m = s.match(/^(?:[a-z]+,? )?(\d{1,2})[ -](?:of )?([a-z]{3,9})[ ,-]+(\d{4}|\d{2})$/) // 31 January 2027, 31-Jan-27
+  if (m) return lagosEnd(year(m[3]), monthOf(m[2]), +m[1])
+  m = s.match(/^(?:[a-z]+,? )?([a-z]{3,9}) (\d{1,2})[ ,]+(\d{4})$/) // January 31, 2027
+  // anything else, such as "31 January" with no year or "Rolling", is left for a person to read: new Date() would guess
+  return m ? lagosEnd(+m[3], monthOf(m[1]), +m[2]) : null
 }
+// a time written after a date is dropped, because every deadline is the end of its day
+const TIME = /(?:,? (?:at )?|t)\d{1,2}(?::\d{2}(?::\d{2}(?:\.\d+)?)?(?: ?[ap]m)?| ?[ap]m)(?:z|[+-]\d{2}:?\d{2}| \(?[a-z]{2,4}\)?)?$/
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+const monthOf = (s: string) => MONTHS.findIndex((m) => m.startsWith(s)) + 1 // 0 is not a month, so lagosEnd refuses it
+const year = (s: string) => (s.length === 2 ? 2000 + +s : +s)
 function lagosEnd(y: number, mo: number, d: number) {
   const t = new Date(Date.UTC(y, mo - 1, d))
   if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null // e.g. 31/02/2027
@@ -147,7 +155,7 @@ function build(obj: any) {
   for (const [h, v] of Object.entries(obj)) {
     const k = keyFor(h)
     if (!k || v == null || String(v).trim() === '') continue
-    if (k === 'deadline') o.deadline = parseDeadline(v)
+    if (k === 'deadline') { o.deadline = parseDeadline(v); if (!o.deadline) o.deadline_text = String(v).trim() }
     else if (k === 'audience') o.audience = parseAudience(v)
     else if (k === 'type') o.type = TYPES.find((t) => t.toLowerCase() === String(v).trim().toLowerCase()) || 'Other'
     else if (k === 'sectors') o.sectors = String(v).split(/[,;]/).map((x) => x.trim()).filter(Boolean)
@@ -158,26 +166,27 @@ function build(obj: any) {
   return o
 }
 
+// Rows without a title are kept, so the preview can say why they are skipped.
 export function rowsToOpportunities(rows: any) {
   if (!rows.length) return []
   const head = rows[0].map((h) => String(h ?? ''))
-  return rows.slice(1).map((r) => build(Object.fromEntries(head.map((h, i) => [h, r[i] instanceof Date ? r[i] : r[i]])))).filter((o) => o.title)
+  return rows.slice(1).filter((r) => r.some((c) => String(c ?? '').trim())).map((r) => build(Object.fromEntries(head.map((h, i) => [h, r[i]]))))
 }
 
 // Markdown format: each opportunity is a "## Title" block followed by "Key: value" lines.
 export function markdownToOpportunities(md: any) {
-  const blocks = md.split(/^\s*##\s+/m).slice(1)
+  const blocks = md.replace(/\r\n?/g, '\n').split(/^\s*##[ \t]+/m).slice(1)
   return blocks.map((b) => {
     const [first, ...rest] = b.split('\n')
     const obj = { title: first.trim() }
     let last = null
     for (const line of rest) {
-      const m = line.match(/^\s*[-*]?\s*\**([A-Za-z' ]+?)\**\s*:\s*(.*)$/)
+      const m = line.match(/^\s*[-*]?\s*\**([A-Za-z' ]+?)\**\s*:\**\s*(.*)$/)
       if (m && keyFor(m[1])) { last = m[1]; obj[last] = m[2].trim() }
       else if (last && line.trim()) obj[last] += ' ' + line.trim()
     }
     return build(obj)
-  }).filter((o) => o.title)
+  })
 }
 
 export function download(filename: any, text: any, mime: any = 'text/csv') {

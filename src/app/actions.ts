@@ -5,6 +5,7 @@ import { after } from 'next/server'
 import { requireAdmin, signIn, signOut } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures } from '@/lib/ratelimit'
 import * as db from '@/lib/db'
+import { IMPORT_LIMIT } from '@/lib/import'
 import { parseAudience } from '@/lib/people'
 import { announce, pushKey } from '@/lib/push'
 import type { OppInput } from '@/lib/types'
@@ -68,7 +69,7 @@ export async function importAction(list: OppInput[]) {
   await requireAdmin()
   let items: OppInput[]
   // validate every row first, so a bad row cannot leave a half-finished import
-  try { items = list.slice(0, 200).map((o) => clean({ ...o, status: 'draft' })) } catch (e: any) { return { ok: false, error: e.message } }
+  try { items = list.slice(0, IMPORT_LIMIT).map((o) => clean({ ...o, status: 'draft' })) } catch (e: any) { return { ok: false, error: e.message } }
   for (const o of items) await db.saveOpportunity(o)
   refresh(); return { ok: true, n: items.length }
 }

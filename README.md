@@ -53,7 +53,7 @@ Neither one reads `DATABASE_URL`, and both refuse to connect to Neon, so the liv
 - `/` public board with deadline countdowns, type/sector/stage filters and search, plus "Picked for you" for people who are signed in
 - `/opportunities` the full board for visitors (signed-in students are sent to `/account/opportunities`) | `/o/[id]` details page with live countdown, Apply now and Get help from Collective Labs | `/o/[id]/apply` records that a signed-in person opened the application, then sends them to the listing's saved link
 - `/account` the student dashboard: Home (next deadline, "How did it go?" questions, picks) | `/account/opportunities` their own board: Browse, and My applications at `?view=mine` | `/account/settings` Account | `/account/sign-in`, `/account/sign-up` | `/account/welcome` one question after sign-up: startup or developer | `/account/notify` then "Turn on notifications", which can be skipped | `/account/notifications` what the bell opens | `/account/reset/[token]` one-time set-password link
-- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link, publish several drafts at once) | `/admin/import` (.xlsx, .csv, .md) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (everyone who opened an application or asked for help, and totals by opportunity)
+- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link, publish several drafts at once) | `/admin/import` (upload .xlsx, .csv or .md, or paste Markdown or sheet cells; rows are previewed before saving) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (everyone who opened an application or asked for help, and totals by opportunity)
 
 ## Accounts and applicant tracking
 Needs `DATABASE_URL`: in demo mode these pages show a short note instead, because demo mode lets anyone into the admin area, and Apply now goes straight to the organiser.
@@ -79,7 +79,9 @@ Phone messages come from the bell: anything sent to a phone is also in the bell,
 WhatsApp links cannot attach images. On a phone, **Share flier + message** opens the share sheet with both, so choose WhatsApp and then the group. On a computer it downloads the flier and copies the message to paste as the caption.
 
 ## Import file format
-Sheet or CSV: first row headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, For (Startups, Developers or Both; Both if left out), Sectors, Stages, Description. Dates like 31/12/2026 are read day/month/year. Markdown: one `## Title` heading per opportunity followed by `Key: value` lines. Imports land as drafts for review.
+Upload a file, or paste Markdown or cells copied from Excel or Google Sheets. The page works out which was pasted (`src/lib/import.ts`).
+
+Sheet, CSV or pasted cells: first row headers. Recognised: Title, Type, Organiser, Offer (or Prize), Eligibility, Deadline, Link, For (Startups, Developers or Both; Both if left out), Sectors, Stages, Description. Dates are read day first (31/12/2026, 31/12/26) or written out (31 December 2026), and need a year. Markdown: one `## Title` heading per opportunity followed by `Key: value` lines. The preview shows every row: those without a title or a readable deadline are skipped, and missing links, passed deadlines and unused columns are pointed out. Up to 200 are saved at a time, as drafts for review.
 
 ## Notes
 - Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
