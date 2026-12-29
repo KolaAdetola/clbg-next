@@ -14,7 +14,7 @@ const local = await startLocalNeon(new Blob([readFileSync(inject('snapshot' as n
 guardFetch(async (init: any) => { const r = await local.handle(init.body); return new Response(r.body, { status: r.status }) }, { only: true })
 
 // `sent` is every phone message a test caused; `push` answers in place of the push service and may throw
-const world = { jar: new Map<string, string>(), ip: '10.0.0.1', loadSchema: local.loadSchema, sent: [] as any[], push: null as null | ((endpoint: string) => unknown) }
+const world = { jar: new Map<string, string>(), ip: '10.0.0.1', loadSchema: local.loadSchema, sent: [] as any[], push: null as null | ((endpoint: string) => unknown), after: [] as (() => unknown)[] }
 ;(globalThis as any).__world = world
 
 vi.mock('next/cache', () => ({ revalidatePath: () => {}, revalidateTag: () => {} }))
@@ -29,6 +29,9 @@ vi.mock('next/headers', () => {
     }),
   }
 })
+
+// Work an action leaves for after its response. afterResponse() in helpers.ts runs it.
+vi.mock('next/server', async (original) => ({ ...(await original() as any), after: (fn: () => unknown) => { (globalThis as any).__world.after.push(fn) } }))
 
 // Phone messages are recorded, never sent: web-push talks to the push services over the network itself, past the fetch guard
 vi.mock('web-push', () => {

@@ -3,12 +3,11 @@ import { markReadAction } from '@/app/account/actions'
 import { claimDue, listNotifications, syncNotifications, unreadCount } from '@/lib/notifications'
 import { sendAll } from '@/lib/push'
 import { messageFor } from '@/lib/push-text'
-import { failPush, inDays, makeOpp, makeStudent, q, resetDb, sent, signInAs } from './support/helpers'
+import { failPush, inDays, makeDevice as device, makeOpp, makeStudent, q, resetDb, sent, signInAs } from './support/helpers'
 
 const HOUR = 1 / 24
 const ALL = ['follow_up', 'deadline', 'new_opportunity'] as any
 const person = (over = {}) => makeStudent({ kind: 'startup', tracking_consent_at: inDays(-20), ...over })
-const device = (s: any, name: string, days = -30) => q('insert into push_subscriptions (student_id, endpoint, p256dh, auth, created_at) values ($1,$2,$3,$4,$5)', [s.id, `https://fcm.googleapis.com/${name}`, 'B'.repeat(87), 'a'.repeat(22), inDays(days)])
 const devices = async () => (await q('select endpoint from push_subscriptions order by endpoint')).map((d) => d.endpoint.split('/').pop())
 const old = { published_at: inDays(-30) } // from before they agreed, so it is never announced as new
 const opened = async (s: any, hoursAgo: number, over = {}, click = {}) => {

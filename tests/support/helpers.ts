@@ -2,7 +2,7 @@ import { neon } from '@neondatabase/serverless'
 import { SignJWT } from 'jose'
 import { TEST_URL } from './guard.mjs'
 
-const world = () => (globalThis as any).__world as { jar: Map<string, string>; ip: string; loadSchema: () => Promise<void>; sent: Sent[]; push: null | ((endpoint: string) => unknown) }
+const world = () => (globalThis as any).__world as { jar: Map<string, string>; ip: string; loadSchema: () => Promise<void>; sent: Sent[]; push: null | ((endpoint: string) => unknown); after: (() => unknown)[] }
 export type Sent = { endpoint: string; title: string; body: string; url: string; tag: string; options: any }
 const db = neon(TEST_URL)
 
@@ -17,9 +17,12 @@ export async function resetDb() {
   world().jar.clear()
   world().sent = []
   world().push = null
+  world().after = []
   world().ip = `10.0.${Math.floor(++ip / 250)}.${ip % 250}`
 }
 export const jar = () => world().jar
+/** Runs what the actions so far left for after their response. */
+export const afterResponse = async () => { for (const fn of world().after.splice(0)) await fn() }
 /** The phone messages sent since resetDb(). */
 export const sent = () => world().sent
 /** Makes the push service answer with an error status, for the addresses that `match`. */
@@ -40,6 +43,10 @@ export const makeOpp = (over: Record<string, any> = {}) =>
 export const makeStudent = (over: Record<string, any> = {}) =>
   insert('students', { name: 'Ada Obi', email: `person${++n}@test.local`, whatsapp: '2348031234567', consent_at: new Date().toISOString(), ...over })
 export const makeAdmin = (over: Record<string, any> = {}) => insert('admins', { email: `exec${++n}@test.local`, password_hash: 'x', ...over })
+
+/** A device with notifications on, turned on `days` from now (so -30 is a month ago). */
+export const makeDevice = (student: { id: string }, name: string, days = -30) =>
+  insert('push_subscriptions', { student_id: student.id, endpoint: `https://fcm.googleapis.com/${name}`, p256dh: 'B'.repeat(87), auth: 'a'.repeat(22), created_at: inDays(days) })
 
 /** Puts a valid session cookie in the jar. */
 export async function signInAs(role: 'student' | 'admin', row: { id: string; email: string; name?: string }) {

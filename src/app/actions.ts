@@ -1,10 +1,12 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { requireAdmin, signIn, signOut } from '@/lib/auth'
 import { retryAfter, recordFailure, clearFailures } from '@/lib/ratelimit'
 import * as db from '@/lib/db'
 import { parseAudience } from '@/lib/people'
+import { announce, pushKey } from '@/lib/push'
 import type { OppInput } from '@/lib/types'
 
 const clean = (o: OppInput): OppInput => {
@@ -26,6 +28,8 @@ const clean = (o: OppInput): OppInput => {
   }
 }
 const refresh = () => { revalidatePath('/'); revalidatePath('/admin', 'layout') }
+// Phone messages go out after the exec has their answer, so a slow or failed send never holds up or undoes publishing
+const tell = (ids: string[]) => { if (ids.length && pushKey()) after(() => announce(ids).then(() => {}, (e) => console.error('Phone messages not sent:', e?.message))) }
 
 export async function loginAction(email: string, password: string) {
   const h = await headers()
@@ -42,10 +46,20 @@ export async function logoutAction() { await signOut(); revalidatePath('/', 'lay
 
 export async function saveOpportunityAction(o: OppInput) {
   await requireAdmin()
-  try { await db.saveOpportunity(clean(o)); refresh(); return { ok: true } } catch (e: any) { return { ok: false, error: e.message } }
+  try { const first = await db.saveOpportunity(clean(o)); refresh(); if (first) tell([first]); return { ok: true } } catch (e: any) { return { ok: false, error: e.message } }
 }
 export async function setStatusAction(id: string, status: string) {
-  await requireAdmin(); await db.setStatus(id, status); refresh()
+  await requireAdmin()
+  const first = await db.setStatus(id, status)
+  refresh(); if (first) tell([first])
+}
+/** Publishes the drafts an exec ticked. People get one message about all of them, not one each. */
+export async function publishDraftsAction(ids: string[]): Promise<{ ok: boolean; n?: number; error?: string }> {
+  await requireAdmin()
+  const { published, first } = await db.publishDrafts((Array.isArray(ids) ? ids : []).slice(0, 200).map(String))
+  if (!published) return { ok: false, error: 'Nothing was published. Those drafts may have changed: reload the page and try again.' }
+  refresh(); tell(first)
+  return { ok: true, n: published }
 }
 export async function deleteOpportunityAction(id: string) {
   await requireAdmin(); await db.deleteOpportunity(id); refresh()

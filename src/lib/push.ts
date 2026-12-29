@@ -2,7 +2,7 @@ import 'server-only'
 import { cookies } from 'next/headers'
 import { sendNotification } from 'web-push'
 import { hasDb, sql } from './db'
-import type { Due } from './notifications'
+import { claimDue, syncNotifications, type Due } from './notifications'
 import { messageFor } from './push-text'
 
 /*
@@ -104,4 +104,13 @@ export async function sendAll(items: Due[]): Promise<Sent> {
     if (gone.length) await sql`delete from push_subscriptions where id = any(${gone}::uuid[])`
   } catch (e: any) { console.error('Phone messages stopped:', e?.message) }
   return total
+}
+
+const NONE: Sent = { people: 0, sent: 0, failed: 0, removed: 0 }
+
+/** Tells the people they are for about listings published just now: one message each, however many there are. */
+export async function announce(ids: string[]): Promise<Sent> {
+  if (!pushKey() || !ids.length) return NONE
+  await syncNotifications(null)
+  return sendAll(await claimDue(['new_opportunity'], ids))
 }
