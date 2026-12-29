@@ -26,7 +26,7 @@ export default async function Notifications() {
           <div className="px-5 py-14 text-center">
             <p className="m-0 font-semibold">Nothing yet.</p>
             <p className="mx-auto mb-5 mt-1 max-w-[46ch] text-muted">New opportunities for you, deadlines within 2 days and &ldquo;How did it go?&rdquo; questions will show here.</p>
-            <Link href="/opportunities" className="btn">Browse opportunities</Link>
+            <Link href="/account/opportunities" className="btn">Browse opportunities</Link>
           </div>
         )}
       </div>

@@ -9,7 +9,7 @@ import { HELP, STAGES_APPLICANT, normaliseWhatsapp, validEmail, type ApplicantSt
 type Result = { ok: boolean; error?: string }
 const OFF = { ok: false, error: 'Applicant tracking needs the database (DATABASE_URL).' }
 const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
-const done = (id?: string) => { revalidatePath('/admin/applicants'); if (id) revalidatePath(`/admin/applicants/${id}`); revalidatePath('/account') }
+const done = (id?: string) => { revalidatePath('/admin/applicants'); if (id) revalidatePath(`/admin/applicants/${id}`); revalidatePath('/account', 'layout') }
 
 type TrackingForm = { stage: string; assigned_admin_id: string; notes: string }
 const tracking = (f: TrackingForm) => ({ stage: f.stage as ApplicantStage, assigned_admin_id: f.assigned_admin_id || null, notes: str(f.notes, 4000) || null })

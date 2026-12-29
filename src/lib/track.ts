@@ -2,7 +2,7 @@ import type { MyApplication } from './applicants'
 import type { Kind } from './people'
 import type { PublicOpportunity } from './types'
 import { picksFor } from './picks'
-import { isClosed } from './util'
+import { TYPES, isClosed } from './util'
 
 /*
  * What a signed-in student's dashboard shows, worked out from their own records and the public list.
@@ -55,6 +55,15 @@ export function homeFor(rows: MyApplication[], list: PublicOpportunity[], kind: 
 export const searchEntries = (list: PublicOpportunity[]): SearchEntry[] =>
   list.filter(isOpen).map((o) => ({ id: String(o.id), title: o.title, organiser: o.organiser || '', type: o.type }))
 
+type Param = string | string[] | undefined
+const one = (v: Param) => (Array.isArray(v) ? v[0] : v) || ''
+
+/** The search and category in a board address. An unknown category shows everything. */
+export function boardFilters(sp: { q?: Param; type?: Param }): { q: string; type: string } {
+  const wanted = one(sp.type).trim().toLowerCase()
+  return { q: one(sp.q).trim().slice(0, 80), type: TYPES.find((t) => t.toLowerCase() === wanted) || 'All' }
+}
+
 /** A student's own Opportunities page, keeping a search or category they arrived with. */
 export function boardPath(q: string, type: string): string {
   const p = new URLSearchParams()
@@ -64,4 +73,4 @@ export function boardPath(q: string, type: string): string {
 }
 
 /** The two views of that page. Anything unexpected in the address shows Browse. */
-export const viewOf = (v?: string | string[]): 'browse' | 'mine' => ((Array.isArray(v) ? v[0] : v) === 'mine' ? 'mine' : 'browse')
+export const viewOf = (v?: Param): 'browse' | 'mine' => (one(v) === 'mine' ? 'mine' : 'browse')

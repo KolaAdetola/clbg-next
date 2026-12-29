@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { myApplications } from '@/lib/applicants'
 import { publicList } from '@/lib/board'
 import { recordClick } from '@/lib/clicks'
-import { boardPath, homeFor, labelsFor, searchEntries, trackLabel, viewOf } from '@/lib/track'
+import { boardFilters, boardPath, homeFor, labelsFor, searchEntries, trackLabel, viewOf } from '@/lib/track'
 import { inDays, makeOpp, makeStudent, q, resetDb } from './support/helpers'
 
 const HOUR = 1 / 24
@@ -64,6 +64,9 @@ it('search holds open listings only, and never the outside link', () => {
 })
 it.each([['', 'All', ''], ['ai & data', 'All', '?q=ai+%26+data'], ['', 'Grant', '?type=Grant'], ['x', 'Grant', '?q=x&type=Grant']])('board address for %j, %j', (text, type, want) =>
   expect(boardPath(text, type)).toBe('/account/opportunities' + want))
+it.each([
+  [{}, '', 'All'], [{ q: ' ai ', type: 'grant' }, 'ai', 'Grant'], [{ q: ['a', 'b'], type: ['Event', 'x'] }, 'a', 'Event'], [{ type: 'nonsense' }, '', 'All'], [{ q: 'x'.repeat(200) }, 'x'.repeat(80), 'All'],
+])('reads the search and category from %j', (sp, text, type) => expect(boardFilters(sp as any)).toEqual({ q: text, type }))
 it.each([[undefined, 'browse'], ['mine', 'mine'], ['xyz', 'browse'], [['mine', 'x'], 'mine'], [['x', 'mine'], 'browse']])('view %j is %s', (v, want) => expect(viewOf(v as any)).toBe(want))
 
 describe('with real records', () => {

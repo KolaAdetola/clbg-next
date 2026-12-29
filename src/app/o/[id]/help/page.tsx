@@ -33,7 +33,7 @@ export default async function Help({ params }: { params: Promise<{ id: string }>
   const had = await myRequestFor(s.id, o.id)
   if (had) return shell(<>
     <p className="mt-3 text-muted">You asked for help with this one on {fmtDate(had.created_at)}. A Collective Labs exec will contact you on WhatsApp.</p>
-    <Link href="/account" className="btn mt-6">See My applications</Link>
+    <Link href="/account/opportunities?view=mine" className="btn mt-6">See My applications</Link>
   </>)
   return shell(<>
     <p className="mb-7 mt-3 max-w-[56ch] text-muted">Tell us about your idea and what you need for <b className="font-semibold text-navy">{o.title}</b>. A Collective Labs exec will contact you on WhatsApp. You still apply on the organiser&rsquo;s own page.</p>

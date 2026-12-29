@@ -14,7 +14,7 @@ export default function HelpForm({ opportunityId }: { opportunityId: string }) {
     e.preventDefault(); setErr('')
     start(async () => {
       const r = await attempt(() => requestHelpAction(opportunityId, v))
-      if (r.ok) { router.push('/account?sent=1'); router.refresh() } else setErr(r.error || 'Something went wrong. Please try again.')
+      if (r.ok) { router.push('/account/opportunities?view=mine&sent=1'); router.refresh() } else setErr(r.error || 'Something went wrong. Please try again.')
     })
   }
   return (

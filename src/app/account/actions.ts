@@ -89,7 +89,7 @@ export async function requestHelpAction(opportunityId: string, f: { applicant_ty
   if (!help.length) return { ok: false, error: 'Choose at least one thing you need help with.' }
   const made = await people.createRequest(s.id, o.id, { applicant_type: f.applicant_type === 'startup' ? 'startup' : 'student', team_name: str(f.team_name, 120) || null, idea, help })
   if (!made) return { ok: false, error: 'You have already asked for help with this one. See My applications.' }
-  revalidatePath('/account'); revalidatePath('/admin', 'layout')
+  revalidatePath('/account', 'layout'); revalidatePath('/admin', 'layout')
   return { ok: true, next: '/account' }
 }
 
@@ -97,7 +97,7 @@ export async function markSubmittedAction(requestId: string): Promise<Result> {
   const s = await currentStudent()
   if (!s) return OUT
   const ok = await people.markSubmitted(s.id, requestId)
-  revalidatePath('/account'); revalidatePath('/admin', 'layout')
+  revalidatePath('/account', 'layout'); revalidatePath('/admin', 'layout')
   return ok ? { ok } : { ok, error: 'This one can no longer be changed.' }
 }
 
