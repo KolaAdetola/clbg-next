@@ -29,6 +29,8 @@ export function retryAfter(who: Who, ip: string, email: string): number {
   return Math.ceil(wait / 1000)
 }
 
+export const tooMany = (wait: number) => `Too many failed attempts. Try again in ${Math.ceil(wait / 60)} minute${wait > 60 ? 's' : ''}.`
+
 export function recordFailure(who: Who, ip: string, email: string) {
   const now = Date.now()
   if (hits.size > 5000) for (const [k, h] of hits) if (h.reset <= now) hits.delete(k)

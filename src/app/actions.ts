@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { requireAdmin, signIn, signOut } from '@/lib/auth'
-import { retryAfter, recordFailure, clearFailures } from '@/lib/ratelimit'
+import { retryAfter, recordFailure, clearFailures, tooMany } from '@/lib/ratelimit'
 import * as db from '@/lib/db'
 import { IMPORT_LIMIT } from '@/lib/import'
 import { parseAudience } from '@/lib/people'
@@ -38,7 +38,7 @@ export async function loginAction(email: string, password: string) {
   const ip = h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || 'local'
   const key = String(email || '').trim().toLowerCase()
   const wait = retryAfter('admin', ip, key)
-  if (wait) return { ok: false, error: `Too many failed attempts. Try again in ${Math.ceil(wait / 60)} minute${wait > 60 ? 's' : ''}.` }
+  if (wait) return { ok: false, error: tooMany(wait) }
   const ok = await signIn(email, password)
   if (ok) clearFailures('admin', ip, key); else recordFailure('admin', ip, key)
   return { ok, error: '' }

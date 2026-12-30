@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { adminPage } from '@/lib/auth'
 import { listOpportunities } from '@/lib/db'
 import PublishDrafts from '@/components/PublishDrafts'
 import RowActions from '@/components/RowActions'
@@ -11,6 +12,7 @@ import { isClosed, savedLink } from '@/lib/util'
 export const dynamic = 'force-dynamic'
 
 export default async function Opps() {
+  await adminPage()
   const list = await listOpportunities(true)
   const open = list.filter((o) => o.status === 'published' && !isClosed(o)).length
   const drafts = list.filter((o) => o.status === 'draft' && !isClosed(o)).map((o) => ({ id: o.id, title: o.title, audience: o.audience, deadline: o.deadline, link: !!savedLink(o) }))

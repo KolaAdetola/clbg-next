@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache'
 import { hasDb, getOpportunity } from '@/lib/db'
 import { afterSignIn, currentStudent, hasType, startStudentSession, signOutStudent, hashPassword, checkPassword } from '@/lib/auth'
-import { retryAfter, recordFailure, clearFailures, take, minutesLeft } from '@/lib/ratelimit'
+import { retryAfter, recordFailure, clearFailures, take, minutesLeft, tooMany } from '@/lib/ratelimit'
 import { clientIp, safeNext } from '@/lib/request-info'
 import * as people from '@/lib/applicants'
 import { answerClick, stuckClick } from '@/lib/clicks'
@@ -79,7 +79,7 @@ export async function studentSignInAction(email: string, password: string, next?
   if (!hasDb) return OFF
   const ip = await clientIp(), key = str(email, 200).toLowerCase()
   const wait = retryAfter('student', ip, key)
-  if (wait) return { ok: false, error: `Too many failed attempts. Try again in ${Math.ceil(wait / 60)} minute${wait > 60 ? 's' : ''}.` }
+  if (wait) return { ok: false, error: tooMany(wait) }
   const s = await people.findStudentByEmail(str(email, 200))
   const ok = await checkPassword(String(password || ''), s?.password_hash)
   if (!s || !s.password_hash || !ok) { recordFailure('student', ip, key); return { ok: false, error: 'Wrong email or password.' } }

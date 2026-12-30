@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFFFF', viewportFit: 'cover' }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = await getAdminSession()
+  const session = await getAdminSession().catch(() => null)
   const me = await currentStudent().catch(() => null)
   const unread = me ? await freshCount(me.id).catch(() => 0) : 0
   // The navbar hides its Deadlines link when nothing is open (the home page then has no Deadlines section).

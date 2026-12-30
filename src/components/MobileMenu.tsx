@@ -7,7 +7,7 @@ import { SectionLink, type Section } from './SectionLink'
 
 // Phone navigation: a menu button that drops a full-width panel below the header.
 // It floats over the page (absolute), so opening it never shifts the layout.
-// On admin pages the bottom tab bar holds Deadlines, Opportunities and Import, so this menu does not repeat them.
+// On admin pages the bottom tab bar holds Deadlines, Opportunities and Import, so this menu does not repeat them. It has Admins, which has no tab.
 // On public pages it holds the home page section links and Browse opportunities.
 export default function MobileMenu({ panel, email, demo, sections = [], current = null, home = false, onJump, student = false, signIn = null }:
   { panel: boolean; email: string | null; demo: boolean; sections?: Section[]; current?: string | null; home?: boolean; onJump?: (id: string) => void; student?: boolean; signIn?: string | null }) {
@@ -52,7 +52,8 @@ export default function MobileMenu({ panel, email, demo, sections = [], current 
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               New opportunity
             </Link>
-            <Link href="/" onClick={close} className={item() + ' mt-1'}>View public board <Chevron /></Link>
+            <Link href="/admin/admins" onClick={close} aria-current={pathname === '/admin/admins' ? 'page' : undefined} className={item(pathname === '/admin/admins') + ' mt-1'}>Admins and your password <Chevron /></Link>
+            <Link href="/" onClick={close} className={item()}>View public board <Chevron /></Link>
             <div className="mt-2 border-t border-line px-4 pb-1 pt-3">
               <div className="text-xs text-muted">Signed in as</div>
               <div className="truncate text-sm font-semibold text-navy">{email}</div>

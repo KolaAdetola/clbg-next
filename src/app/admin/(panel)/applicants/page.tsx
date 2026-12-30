@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { adminPage } from '@/lib/auth'
 import { hasDb, listOpportunities } from '@/lib/db'
 import { listApplicants, opportunityCounts, type Applicant } from '@/lib/applicants'
 import { ANSWERS, STAGES_APPLICANT, answerLabel, answerTone, initials, isKind, kindLabel, messageLabel, stageTone, whatsappTo } from '@/lib/people'
@@ -20,6 +21,7 @@ const day = (d: string) => fmtDate(d, { month: 'short', year: undefined })
 
 // Everyone who opened an application or asked Collective Lab for help, in one list, or counted per opportunity.
 export default async function Applicants({ searchParams }: { searchParams: SP }) {
+  await adminPage()
   if (!hasDb) return <><PageBand title="Applicants" /><div className="card p-6"><NeedsDb what="Applicant tracking" /></div></>
   const sp = await searchParams
   const one = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) || '' }

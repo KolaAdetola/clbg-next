@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { updateApplicantAction, createResetLinkAction } from '@/app/admin/(panel)/applicants/actions'
 import { attempt } from '@/lib/attempt'
 import { STAGES_APPLICANT } from '@/lib/people'
+import OneTimeLink from './OneTimeLink'
 
 // Stage, assigned exec and private notes for one request. Students never see these.
 export function ApplicantEditor({ id, stage, assigned, notes, admins }: { id: string; stage: string; assigned: string; notes: string; admins: { id: string; email: string }[] }) {
@@ -44,7 +45,6 @@ export function ApplicantEditor({ id, stage, assigned, notes, admins }: { id: st
 export function ResetLink({ id, hasPassword }: { id: string; hasPassword: boolean }) {
   const [link, setLink] = useState<{ url: string; wa: string | null; name: string } | null>(null)
   const [err, setErr] = useState('')
-  const [copied, setCopied] = useState(false)
   const [pending, start] = useTransition()
   const make = () => start(async () => {
     setErr(''); const r = await attempt(() => createResetLinkAction(id))
@@ -57,14 +57,7 @@ export function ResetLink({ id, hasPassword }: { id: string; hasPassword: boolea
       {!link ? (
         <button type="button" className="btn btn-ghost w-full sm:w-auto" onClick={make} disabled={pending}>{pending ? 'Making link...' : hasPassword ? 'Make a password reset link' : 'Make a set-password link'}</button>
       ) : (
-        <div className="rounded-[12px] border border-line bg-off p-3.5">
-          <p className="m-0 break-all text-[13px] text-navy">{link.url}</p>
-          <p className="mb-3 mt-1 text-[12.5px] text-muted">Works once, for 1 hour. Making a new link cancels this one.</p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            {link.wa && <a className="btn" href={`https://wa.me/${link.wa}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Send on WhatsApp</a>}
-            <button type="button" className="btn btn-ghost" onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch {} }}>{copied ? 'Copied' : 'Copy message'}</button>
-          </div>
-        </div>
+        <OneTimeLink url={link.url} text={text} to={link.wa} note="Works once, for 1 hour. Making a new link cancels this one." />
       )}
       {err && <div role="alert" className="notice notice-err">{err}</div>}
     </div>

@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it } from 'vitest'
 import bcrypt from 'bcryptjs'
 import * as siteActions from '@/app/actions'
+import * as adminActions from '@/app/admin/(panel)/admins/actions'
 import * as applicantActions from '@/app/admin/(panel)/applicants/actions'
 import { GET as csv } from '@/app/admin/(panel)/applicants/export/route'
 import { signUpAction, studentSignInAction } from '@/app/account/actions'
@@ -100,10 +101,14 @@ describe('a student session in the admin', () => {
     const admin = await signInAs('admin', await makeAdmin())
     expect((await visit('/admin', `clbg_admin=${admin}`)).headers.get('location')).toBeNull()
   })
+  it('is not needed to set a password from a link, and that opens nothing else', async () => {
+    expect((await visit('/admin/set-password/abc123', '')).headers.get('location')).toBeNull()
+    for (const path of ['/admin/set-password', '/admin/set-password/', '/admin/set-password/a/b', '/admin/admins', '/admin/login/x']) expect((await visit(path, '')).headers.get('location'), path).toBe('https://site.test/admin/login')
+  })
 
   // Every exported action is found by looping over the modules, so a new one is covered as soon as it is written
   const open = ['loginAction', 'logoutAction']
-  const guarded = [...Object.entries(siteActions), ...Object.entries(applicantActions)].filter(([n]) => !open.includes(n)) as [string, (...a: any[]) => Promise<unknown>][]
+  const guarded = [...Object.entries(siteActions), ...Object.entries(applicantActions), ...Object.entries(adminActions)].filter(([n]) => !open.includes(n)) as [string, (...a: any[]) => Promise<unknown>][]
   it.each(guarded)('is refused by %s', async (_name, action) => {
     const token = await signInAs('student', await makeStudent())
     await expect(action()).rejects.toThrow('Not signed in as an admin')

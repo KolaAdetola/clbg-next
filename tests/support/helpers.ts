@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import { SignJWT } from 'jose'
 import { TEST_URL } from './guard.mjs'
@@ -56,9 +57,10 @@ export const makeDevice = (student: { id: string }, name: string, days = -30) =>
 /** What a browser hands over when notifications are turned on. */
 export const phone = (name: string) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } })
 
-/** Puts a valid session cookie in the jar. */
-export async function signInAs(role: 'student' | 'admin', row: { id: string; email: string; name?: string }) {
-  const token = await new SignJWT({ sub: row.id, email: row.email, name: row.name || '', role }).setProtectedHeader({ alg: 'HS256' })
+/** Puts a valid session cookie in the jar. An admin's also carries `v`, which ties it to their current password. */
+export async function signInAs(role: 'student' | 'admin', row: { id: string; email: string; name?: string; password_hash?: string | null }, over: Record<string, unknown> = {}) {
+  const v = role === 'admin' ? createHash('sha256').update(row.password_hash || '').digest('hex').slice(0, 16) : undefined
+  const token = await new SignJWT({ sub: row.id, email: row.email, name: row.name || '', role, v, ...over }).setProtectedHeader({ alg: 'HS256' })
     .setAudience(role).setIssuedAt().setExpirationTime('7d').sign(new TextEncoder().encode(process.env.AUTH_SECRET))
   jar().set(role === 'admin' ? 'clbg_admin' : 'clbg_student', token)
   return token
