@@ -1,9 +1,11 @@
 import PageBand from '@/components/PageBand'
+import { adminPage } from '@/lib/auth'
 import ImportClient from '@/components/ImportClient'
 
 export const metadata = { title: 'Import opportunities | Collective Lab Opportunities' }
 
-export default function Import() {
+export default async function Import() {
+  await adminPage()
   return (
     <>
       <PageBand title="Import opportunities">

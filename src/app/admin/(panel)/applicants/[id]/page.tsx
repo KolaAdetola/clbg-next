@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { adminPage } from '@/lib/auth'
 import { hasDb } from '@/lib/db'
 import { getApplicant, listAdmins } from '@/lib/applicants'
 import { answerLabel, answerTone, kindLabel, showWhatsapp, stageTone, whatsappTo } from '@/lib/people'
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Applicant | Collective Lab Opportunities' }
 
 export default async function ApplicantPage({ params }: { params: Promise<{ id: string }> }) {
+  await adminPage()
   if (!hasDb) return <div className="card p-6"><NeedsDb what="Applicant tracking" /></div>
   const { id } = await params
   const [a, admins] = await Promise.all([getApplicant(id), listAdmins()])

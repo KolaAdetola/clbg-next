@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { adminPage } from '@/lib/auth'
 import { hasDb, listOpportunities } from '@/lib/db'
 import PageBand from '@/components/PageBand'
 import NeedsDb from '@/components/NeedsDb'
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Add a person | Collective Lab Opportunities' }
 
 export default async function NewApplicant() {
+  await adminPage()
   const opps = hasDb ? (await listOpportunities(true)).filter((o) => o.status !== 'draft').map((o) => ({ id: String(o.id), title: o.title })) : []
   return (
     <>

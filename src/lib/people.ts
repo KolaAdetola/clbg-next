@@ -56,3 +56,4 @@ export function normaliseWhatsapp(input: string): string | null {
 export const showWhatsapp = (d?: string | null) => (d ? '+' + d : '')
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)
 export const MIN_PASSWORD = 8
+export const MIN_ADMIN_PASSWORD = 10

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { signOutHere } from '@/lib/this-device'
 import { logoutAction, resetDemoAction } from '@/app/actions'
 
-// Desktop account menu: who is signed in, the public board, demo reset and sign out. Students also get their Account page.
+// Desktop account menu: who is signed in, the public board, demo reset and sign out. Admins can change their password, and students get their Account page.
 // A disclosure (button + panel): Escape or a click outside closes it, arrow keys move between items.
 export default function AccountMenu({ email, demo, student = false }: { email: string; demo: boolean; student?: boolean }) {
   const [open, setOpen] = useState(false)
@@ -55,6 +55,7 @@ export default function AccountMenu({ email, demo, student = false }: { email: s
             <div className="truncate text-sm font-semibold" title={email}>{email}</div>
           </div>
           <div className="mx-1.5 mb-1.5 border-t border-line" />
+          {!student && !demo && <Link data-item href="/admin/admins#password" className={item}><MenuIcon d="M12 15.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0M11 12.5 19.5 4M16 7.5l3 3" />Change password</Link>}
           {student && <Link data-item href="/account/settings" className={item}><MenuIcon d="M15.7 8a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 0 1 7.4 0M4.8 20a7.2 7.2 0 0 1 14.4 0" />Account</Link>}
           <Link data-item href="/" className={item}>
             <MenuIcon d="M3.5 10.5 12 4l8.5 6.5M6 9v10h12V9" />{student ? 'View public site' : 'View public board'}

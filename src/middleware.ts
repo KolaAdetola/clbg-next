@@ -3,8 +3,9 @@ import { jwtVerify } from 'jose'
 
 // /admin/* needs an admin session: a token in the admin cookie, signed for the "admin" audience with role "admin".
 // A student session (its own cookie, audience "student") never passes, so students are sent to the admin login.
+// Whether the admin still has an account is checked by each page and action (src/lib/auth.ts), which can read the database.
 export async function middleware(req: NextRequest) {
-  if (req.nextUrl.pathname === '/admin/login') return NextResponse.next()
+  if (/^\/admin\/(login|set-password\/[^/]+)$/.test(req.nextUrl.pathname)) return NextResponse.next()
   const token = req.cookies.get('clbg_admin')?.value
   const secret = process.env.AUTH_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-only-secret-change-me-please-0123456789')
   try {

@@ -2,11 +2,14 @@ import 'server-only'
 import { cache } from 'react'
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 import bcrypt from 'bcryptjs'
 import { getAdminByEmail, hasDb } from './db'
+import { getAdmin, stamp, type Admin } from './admins'
 import { getStudent, type StudentRow } from './applicants'
 import { claimDevice, forgetDevice } from './push'
 import { safeNext } from './request-info'
+import { authSecret } from './secret'
 
 /*
  * Two kinds of session, each in its own cookie and each signed for its own role:
@@ -14,8 +17,9 @@ import { safeNext } from './request-info'
  *  - student: cookie clbg_student, audience "student", role "student"
  * Admin checks (middleware, admin layout, every server action, the CSV download) accept only the first.
  * A student token cannot pass them, even if someone copies it into the admin cookie, because the
- * audience and role are part of the signed token. Admin tokens from before roles existed carry
- * neither, so those admins simply sign in again once.
+ * audience and role are part of the signed token.
+ * An admin session is also checked against the account each time: it ends when that admin is removed, or when
+ * their password changes (`v` is the password it was made with). Older sessions carry no `v`, so those admins sign in once more.
  */
 export const COOKIE = 'clbg_admin'
 export const STUDENT_COOKIE = 'clbg_student'
@@ -23,11 +27,7 @@ export type Role = 'admin' | 'student'
 export type AdminSession = { role: 'admin'; id: string | null; email: string }
 export type StudentSession = { role: 'student'; id: string; email: string; name: string }
 
-const secretStr = process.env.AUTH_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-only-secret-change-me-please-0123456789')
-const key = () => {
-  if (!secretStr) throw new Error('AUTH_SECRET is not set')
-  return new TextEncoder().encode(secretStr)
-}
+const key = () => new TextEncoder().encode(authSecret())
 const WEEK = 60 * 60 * 24 * 7
 const cookieOpts = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: WEEK }
 
@@ -47,12 +47,23 @@ async function read(cookie: string, role: Role) {
 }
 
 /* ---------- admins ---------- */
-export async function getAdminSession(): Promise<AdminSession | null> {
+/** Read once per request. In demo mode there are no accounts to check. */
+export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   const p = await read(COOKIE, 'admin')
-  return p ? { role: 'admin', id: p.sub ? String(p.sub) : null, email: String(p.email) } : null
+  if (!p) return null
+  if (!hasDb) return { role: 'admin', id: null, email: String(p.email) }
+  const a = await getAdmin(p.sub)
+  return a && p.v === stamp(a) ? { role: 'admin', id: a.id, email: a.email } : null
+})
+
+/** Every admin page calls this before it reads anything. The layout alone is not enough: it does not run again when someone moves between admin pages. */
+export async function adminPage(): Promise<AdminSession> {
+  return (await getAdminSession()) ?? redirect('/admin/login')
 }
 
-/** Every admin page, server action and download calls this. Throws for students and signed-out visitors. */
+export const startAdminSession = (a: Admin) => issue('admin', { sub: a.id, email: a.email, v: stamp(a) }, COOKIE)
+
+/** Every admin server action calls this. Throws for students and signed-out visitors. */
 export async function requireAdmin(): Promise<AdminSession> {
   const s = await getAdminSession()
   if (!s) throw new Error('Not signed in as an admin')
@@ -61,15 +72,12 @@ export async function requireAdmin(): Promise<AdminSession> {
 
 export async function signIn(email: string, password: string): Promise<boolean> {
   email = (email || '').trim().toLowerCase()
-  let id: string | null = null
-  if (hasDb) {
-    const a = await getAdminByEmail(email)
-    // compare against a dummy hash when the user does not exist, to keep timing similar
-    const ok = await bcrypt.compare(password || '', a?.password_hash || DUMMY_HASH)
-    if (!a || !ok) return false
-    id = a.id
-  }
-  await issue('admin', { email: email || 'demo-admin@collectivelab.local', ...(id ? { sub: id } : {}) }, COOKIE)
+  if (!hasDb) { await issue('admin', { email: email || 'demo-admin@collectivelab.local' }, COOKIE); return true }
+  const a = await getAdminByEmail(email)
+  // compare against a dummy hash when there is no such admin, or no password yet, to keep timing similar
+  const ok = await bcrypt.compare(password || '', a?.password_hash.startsWith('$2') ? a.password_hash : DUMMY_HASH)
+  if (!a || !ok) return false
+  await startAdminSession(a)
   return true
 }
 

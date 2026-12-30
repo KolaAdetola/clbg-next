@@ -9,8 +9,8 @@ import AdminFrame from '@/components/AdminFrame'
 import DemoBanner from '@/components/DemoBanner'
 import { cookies } from 'next/headers'
 
-// Admin shell. Desktop: a full-height, retractable sidebar (logo + Deadlines, Opportunities, Applicants, Import) and, to its right,
-// the white top bar over the content. Phones: no sidebar; the top bar plus the bottom tab bar.
+// Admin shell. Desktop: a full-height, retractable sidebar (logo + Deadlines, Opportunities, Applicants, Import, Admins) and, to its right,
+// the white top bar over the content. Phones: no sidebar; the top bar plus the bottom tab bar, with Admins in the menu.
 // The content column clips sideways overflow, so full-width bars inside it (.bleed-bar) stop at the sidebar.
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const s = await getAdminSession()
@@ -25,6 +25,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <SideLink variant="side" icon="list" href="/admin/opportunities">Opportunities</SideLink>
       <SideLink variant="side" icon="people" href="/admin/applicants">Applicants</SideLink>
       <SideLink variant="side" icon="import" href="/admin/import">Import</SideLink>
+      <SideLink variant="side" icon="key" href="/admin/admins">Admins</SideLink>
     </>}>
       <div className="min-w-0 [overflow-x:clip]">
         {!hasDb && <DemoBanner inPanel />}

@@ -26,11 +26,11 @@ With no `DATABASE_URL`, sample data is kept in `.data/demo.json` and the admin n
    - `NEXT_PUBLIC_SITE_URL` (your final address, printed on share links)
 3. Create the tables: `npm run db:setup` (or paste `db/schema.sql` into the Neon SQL Editor). It is safe to run again after an update: tables and columns are added only if they are missing, so existing rows are kept.
    **Run `npm run db:setup` before deploying this version.** It adds level, faculty and department to accounts, and what phone notifications need. Without it nobody can sign up or sign in, pages fail for people who are signed in, and Applicants does not open.
-4. Create each exec's login (min 10 characters):
+4. Create the first exec's login (min 10 characters):
    ```bash
    npm run admin:create -- you@example.com 'a-strong-password'
    ```
-   Run it again for each exec. Running it for an existing email resets that password.
+   That exec adds the others on `/admin/admins`. Running this again for an existing email resets that password, which is the way back in if every admin is locked out.
 5. Deploy to Vercel: import the repo and add the same three environment variables. `NEXT_PUBLIC_SITE_URL` must be your real `https://` address: every WhatsApp message, flier and QR code uses it.
 6. **Phone notifications:** run `npm run push:keys` once and add what it prints on Vercel, for **Production only**, so a preview can never message real people:
 
@@ -53,7 +53,7 @@ Neither one reads `DATABASE_URL`, and both refuse to connect to Neon, so the liv
 - `/` public board with deadline countdowns, type/sector/stage filters and search, plus "Picked for you" for people who are signed in
 - `/opportunities` the full board for visitors (signed-in students are sent to `/account/opportunities`) | `/o/[id]` details page with live countdown, Apply now and Get help from Collective Lab | `/o/[id]/apply` records that a signed-in person opened the application, then sends them to the listing's saved link
 - `/account` the student dashboard: Home (next deadline, "How did it go?" questions, picks) | `/account/opportunities` their own board: Browse, and My applications at `?view=mine` | `/account/settings` Account | `/account/sign-in`, `/account/sign-up` | `/account/welcome` the questions after sign-up, asked once: startup or developer, and level, faculty and department | `/account/notify` then "Turn on notifications", which can be skipped | `/account/notifications` what the bell opens | `/account/reset/[token]` one-time set-password link
-- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link, publish several drafts at once) | `/admin/import` (upload .xlsx, .csv or .md, or paste Markdown or sheet cells; rows are previewed before saving) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (everyone who opened an application or asked for help, and totals by opportunity)
+- `/admin` Deadlines | `/admin/opportunities` manage (post, edit, open/close, delete, copy link, publish several drafts at once) | `/admin/import` (upload .xlsx, .csv or .md, or paste Markdown or sheet cells; rows are previewed before saving) | `/admin/flier/[id]` flier + message studio (New opportunity and Deadline reminder modes; Navy, Crimson, Light and Gold frame themes; every flier carries a QR code that opens the listing page) | `/admin/applicants` Applicants (everyone who opened an application or asked for help, and totals by opportunity) | `/admin/admins` Admins (add, remove, password links, change your own password) | `/admin/set-password/[token]` where those links lead
 
 ## Accounts and applicant tracking
 Needs `DATABASE_URL`: in demo mode these pages show a short note instead, because demo mode lets anyone into the admin area, and Apply now goes straight to the organiser.
@@ -64,7 +64,8 @@ Needs `DATABASE_URL`: in demo mode these pages show a short note instead, becaus
 - **Applicants** (admins): see who opened what, when, and how it went. Each person's email, level, faculty and department are on their card and in the CSV. Filter by answer, startup or developer, level, faculty, opportunity, help stage and help needed, or switch to totals by opportunity. For requests, set the stage (New, Helping, Submitted, Won, Not selected), the assigned exec and private notes. Students never see notes or the assigned exec. Message on WhatsApp, add a person by hand, download a CSV.
 - **Faculties and departments** are one list in `src/lib/studies.ts`, taken from the faculty pages on nileuniversity.edu.ng, which list courses rather than departments. Edit that file to change the choices. The levels are there too, but a new level also needs the check on the `level` column in `db/schema.sql` changed. "Other" lets people type a department that is missing, and accounts keep what they saved.
 - **Forgotten passwords:** confirm the person on their saved WhatsApp number, then make a one-time link on their record (it works once, for 1 hour) and send it on WhatsApp. People added by hand use the same link to set their first password.
-- **Sessions** carry a role. Admins and students have separate cookies, and admin pages, server actions and the CSV download accept only an admin session, so a student can never reach `/admin`. Sessions from before this change carry no role, so admins sign in once more.
+- **Sessions** carry a role. Admins and students have separate cookies, and admin pages, server actions and the CSV download accept only an admin session, so a student can never reach `/admin`. An admin session is also checked against the account on every page, action and download: it ends when that admin is removed or their password changes. Sessions from before this check are refused, so admins sign in once more.
+- **Admins** are managed on `/admin/admins`. Every admin has the same access, including adding and removing others. Someone new gets a link to set their own password (it works once, for 24 hours), and so does an admin who forgot theirs. Links are signed, not stored: they stop working once a password is set, or when the person is removed. Nobody can remove themselves, so there is always one admin left.
 
 ## Phone notifications
 Phone messages come from the bell: anything sent to a phone is also in the bell, and nothing is sent twice.
@@ -86,6 +87,6 @@ Sheet, CSV or pasted cells: first row headers. Recognised: Title, Type, Organise
 
 ## Notes
 - Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
-- `/admin/*` is protected by middleware (`src/middleware.ts`), the admin layout and every server action, each checking for an admin session on its own.
+- `/admin/*` is protected by middleware (`src/middleware.ts`), and every admin page and server action checks for a current admin on its own. A new admin page must start with `await adminPage()`, because the layout does not run again between pages; `tests/admins.test.ts` fails if one does not.
 - Login attempts are rate limited in memory (`src/lib/ratelimit.ts`), per 15 minutes: 5 failed attempts per IP + email, and per IP 20 for admins and 100 for students, counted apart so students cannot lock an admin out. Sign-ups are limited to 60 an hour per IP, because everyone on campus Wi-Fi can share one. On Vercel each server instance keeps its own count and a cold start resets it, so this slows guessing but is not a hard guarantee. For a hard limit, add a Vercel Firewall rate-limit rule on `/admin/login`.
 - Logo: put the file at `public/logo.png`. It is used in the header and as a small mark on fliers; without it the "CL" mark is shown. The file is detected when the site builds or `npm run dev` starts, so restart the dev server after adding it.

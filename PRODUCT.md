@@ -47,7 +47,7 @@ Every opportunity is checked by Collective Lab, the list is made for Nile Univer
 - Home screen app: opens at the student dashboard. It needs a connection and keeps no copy of any page.
 - Opportunity fields: title, type, who it is for (startups, developers or both), organiser, offer (what winning is worth), eligibility, deadline, external link, sectors, stages, description, status (draft, published, closed).
 - Deadlines are entered as a date and end at 23:59 Lagos time (WAT, UTC+1). All dates are shown in Lagos time.
-- The public site has no links to the admin. `/admin/*` needs an exec login.
+- The public site has no links to the admin. `/admin/*` needs an exec login. Execs add and remove each other on `/admin/admins`; a new exec sets their own password from a one-time link, and someone removed is signed out straight away.
 - Stack in place: Next.js 15 (App Router), Tailwind CSS 3, Neon Postgres, server actions for writes. Demo mode runs without a database.
 
 ## Brand Commitments

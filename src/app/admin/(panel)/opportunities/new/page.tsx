@@ -1,2 +1,3 @@
+import { adminPage } from '@/lib/auth'
 import OppForm from '@/components/OppForm'
-export default function New() { return <OppForm /> }
+export default async function New() { await adminPage(); return <OppForm /> }

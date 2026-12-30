@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { adminPage } from '@/lib/auth'
 import { listOpportunities } from '@/lib/db'
 import EmptyState from '@/components/EmptyState'
 import Icon from '@/components/Icon'
@@ -29,6 +30,7 @@ function Group({ title, hint, items, reminder = false }: { title: string; hint?:
 }
 
 export default async function Deadlines() {
+  await adminPage()
   const list = await listOpportunities(true)
   const open = list.filter((o) => o.status === 'published' && !isClosed(o))
   const drafts = list.filter((o) => o.status === 'draft')
